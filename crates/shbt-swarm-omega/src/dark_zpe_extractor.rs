@@ -537,7 +537,7 @@ impl AsymptoticDeSitterHorizonEngine {
                 1.0
             } else {
                 let chi = omega_l_a / denom;
-                if chi < 0.0 { 0.0 } else if chi > 1.0 { 1.0 } else { chi }
+                chi.clamp(0.0, 1.0)
             }
         }
     }

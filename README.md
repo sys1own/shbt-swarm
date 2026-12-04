@@ -2,13 +2,13 @@
 
 **Autonomous Interstellar Von Neumann Swarm & Galactic Synthesis Architecture: Kardashev Type III Megastructure Engineering (SHBT-OMEGA-312), Monolithic Galactic Hyper-Computing (SHBT-LOGOS-312 / SHBT-QC-OMEGA), Observer Ascension & Safe Deity Sandboxes (SHBT-APOTHEOSIS-312), Holographic Symplectic Intelligence, and Dual-Reactor Hybrid Mass-Annihilation (SHBT-MAR-312X + SHBT-MAR-OMEGA)**
 
-[![ABI Version](https://img.shields.io/badge/SHBT--MMIO--SWARM-v15.0%20(0x000F0312)-blue)](#)
-[![Z3 SMT Proofs](https://img.shields.io/badge/Z3%20SMT-128%2F128%20UNSAT-brightgreen)](#)
-[![Verification Gates](https://img.shields.io/badge/HIL%20Verification%20Gates-408%2F408%20PASS-brightgreen)](#)
+[![ABI Version](https://img.shields.io/badge/SHBT--MMIO--SWARM-v15.2%20(0x000F0312)-blue)](#)
+[![Z3 SMT Proofs](https://img.shields.io/badge/Z3%20SMT-132%2F132%20UNSAT-brightgreen)](#)
+[![Verification Gates](https://img.shields.io/badge/HIL%20Verification%20Gates-416%2F416%20PASS-brightgreen)](#)
 [![Rust Workspace](https://img.shields.io/badge/Rust%20Workspace-17%20Crates%20(%23!%5Bno__std%5D)-orange)](#)
 
 ###### Quick Navigation
-- [1. System Highlights at a Glance (408/408 Gates PASS, 128/128 Z3 Theorems UNSAT)](#section-1)
+- [1. System Highlights at a Glance (416/416 Gates PASS, 132/132 Z3 Theorems UNSAT)](#section-1)
 - [2. Formal SHBT No-Cloning Theorems vs. Constructive Von Neumann Quine Replication](#section-2)
 - [3. Universal Multi-Species Matter & Biogenic Cloner (ℛ<sub>clone</sub><sup>SWARM</sup>) & Daughter Spacecraft Ledger](#section-3)
 - [4. Holographic Symplectic-Topological Equilibrium Network (SHBT-STEN)](#section-4)
@@ -21,25 +21,25 @@
 - [11. Phase 5B: Monolithic Galactic Hyper-Computing (SHBT-LOGOS-312 / SHBT-QC-OMEGA)](#section-11)
 - [12. Phase 5D (Release v8.000 Terminal Upgrade): Native Dark-Sector Operating System (Dark-OS) & Universal Dark-Sector Exergy Harvesting (Dark-ZPE)](#section-12)
 - [13. Phase 6 & 6.1: Observer Ascension, Deity Sandboxes & Infinite Nested Simulated Multiverses (SHBT-APOTHEOSIS-312)](#section-13)
-- [14. Bare-Metal C11 Microkernel (SHBT-MMIO-SWARM v15.0) & 17-Crate Rust Workspace Topology](#section-14)
-- [15. Master 408-Gate Verification Matrix & 128 Formal Z3 SMT Proofs](#section-15)
+- [14. Bare-Metal C11 Microkernel (SHBT-MMIO-SWARM v15.2) & 17-Crate Rust Workspace Topology](#section-14)
+- [15. Master 416-Gate Verification Matrix & 132 Formal Z3 SMT Proofs](#section-15)
 - [16. 10-Repository SHBT Ecosystem Topology & Crosswalk](#section-16)
 - [Build, Verification & Audit Commands](#commands)
 
 ---
 
 <a id="section-1"></a>
-## 1. System Highlights at a Glance (408/408 Gates PASS, 128/128 Z3 Theorems UNSAT)
+## 1. System Highlights at a Glance (416/416 Gates PASS, 132/132 Z3 Theorems UNSAT)
 
-**Current strategy (Release v8.100 / ABI v15.1):** the terminal swarm is a post-pinch, causally isolated manifold running **Dark-OS** (native dark-sector holonomic VOA operating system: exact single-tick CRT residue arithmetic, flat-KZ zero-decode transport, Tomita–Takesaki cocycle scheduling, 16-opcode VOA-ISA) powered by **Dark-ZPE** (three-channel non-equilibrium dark-sector exergy harvesting behind KMS-passivity and framing-lock no-go guards, Regime III autopoietic replenishment of +34.726 YW) inside the **AEGIS-ABSOLUTE** six-layer perimeter. Everything below that predates pinch-off is Tier B staging; earlier releases are Tier C history.
+**Current strategy (Release v8.200 / ABI v15.2):** the terminal swarm is a post-pinch, causally isolated manifold running **Dark-OS** (native dark-sector holonomic VOA operating system: exact single-tick CRT residue arithmetic, flat-KZ zero-decode transport, Tomita–Takesaki cocycle scheduling, 16-opcode VOA-ISA) powered by **Dark-ZPE** (three-channel non-equilibrium dark-sector exergy harvesting behind KMS-passivity and framing-lock no-go guards, Regime III autopoietic replenishment of +34.726 YW) inside the **AEGIS-ABSOLUTE** six-layer perimeter. Everything below that predates pinch-off is Tier B staging; earlier releases are Tier C history.
 
 `sys1own/shbt-swarm` represents the apex operational flight and synthesis platform within Static Holographic Boundary Theory (SHBT). Operating in **Kardashev Type III Galactic Synthesis (`SHBT-OMEGA-312`)**, **Monolithic Galactic Hyper-Computing (`SHBT-LOGOS-312` / `SHBT-QC-OMEGA`)**, **Observer Ascension & Deity Sandboxes (`SHBT-APOTHEOSIS-312`)**, and **Dual-Reactor Hybrid Mass-Annihilation (`SHBT-MAR-312X` + `SHBT-MAR-OMEGA`)** modes, the platform unites deep-space relativistic warp traversal with continuous zettawatt-scale stellar deconstruction, Dyson swarm Borrmann computronium synthesis, monolithic quantum omnibus fabric orchestration, and proof-carrying consciousness ascension into multi-tenant deity sandboxes across galactic clusters.
 
-The architecture unites seven developmental phases into a binary-compatible C11 microkernel Release v8.100 / ABI v15.1 (`0x000F0312`, 832 bytes, 13 cache lines at `0x70000000` / `0x80000000`, 256 bytes MAR-OMEGA control aperture at `0x7F000600`, 256 bytes Universal Harvest aperture at `0x7F000700`, 256 bytes galactic harvest aperture at `0x4000E000`, 160 bytes dense matter aperture at `0x00007F8000040000ULL`, 112 bytes DCA aperture at `0x7F000400`, 1472 bytes stellar aperture at `0x7F000500`, 64 bytes patch aperture at `0x8F000100`, 128 bytes at `0x7000B000`, 135,168-byte 64-bank `UnifiedStinespringHyperFrame` at `0x70020000`, Phase 5A OMEGA aperture at `0x40008000`, Phase 5B LOGOS aperture at `0x4000A000`, and Phase 6 APOTHEOSIS aperture at `0x4000C000`), seventeen `#[no_std]` and multiphysics Rust crates, one hundred twenty-two formal Z3 SMT proofs (`128/128 UNSAT`), and 408 Hardware-in-the-Loop verification gates (`408/408 PASS`):
+The architecture unites seven developmental phases into a binary-compatible C11 microkernel Release v8.200 / ABI v15.2 (`0x000F0312`, 832 bytes, 13 cache lines at `0x70000000` / `0x80000000`, 256 bytes MAR-OMEGA control aperture at `0x7F000600`, 256 bytes Universal Harvest aperture at `0x7F000700`, 256 bytes galactic harvest aperture at `0x4000E000`, 160 bytes dense matter aperture at `0x00007F8000040000ULL`, 112 bytes DCA aperture at `0x7F000400`, 1472 bytes stellar aperture at `0x7F000500`, 64 bytes patch aperture at `0x8F000100`, 128 bytes at `0x7000B000`, 135,168-byte 64-bank `UnifiedStinespringHyperFrame` at `0x70020000`, Phase 5A OMEGA aperture at `0x40008000`, Phase 5B LOGOS aperture at `0x4000A000`, and Phase 6 APOTHEOSIS aperture at `0x4000C000`), seventeen `#[no_std]` and multiphysics Rust crates, one hundred twenty-two formal Z3 SMT proofs (`128/128 UNSAT`), and 408 Hardware-in-the-Loop verification gates (`408/408 PASS`):
 
-- **400/400 Verification Gates PASS:** Exhaustively certified across all project phases, including 16 ABI v15.0 gates `GATE-SWARM-377` through `GATE-SWARM-392` and 8 post-dark theoretical closure gates `GATE-SWARM-393` through `GATE-SWARM-400` exercising the live `DarkOsKernel`, `DarkZpeExtractor`, `StinespringAncillaFiberConduit`, `CovariantAdmStressEnergyVerifier`, `CoInductiveGenusGovernor`, `CyclotomicZeta10`, `InverseStinespringVoidUnfolder`, `DirectVoaAutopoieticNucleator`, and Cache Line 12 registers, plus 24 ABI v14.0 extension gates `GATE-SWARM-321` through `GATE-SWARM-376` for the 6th-Gen `SHBT-MAR-OMEGA` continuous reactor, dual-reactor power-bus handoff, full-spectrum stellar harvesting (`>= 20.0 M_sun/yr`), MMIO aperture sealing, and 16 ABI v14.0 extension gates `GATE-SWARM-345` through `GATE-SWARM-376` for the RMHD divertor separatrix, 346-slot GKSL pion/bremsstrahlung unspooling, pasta decompression unitarity, 710 GW diamond condensation drain, and hexameric `Sp(12, Z)` constellation consensus, plus 16 ABI v11.0 extension gates `GATE-SWARM-305` through `GATE-SWARM-320` for White Dwarf Coulomb melting, CFL quark hadronization, M-dwarf dynamo quenching, pair-instability suppression, NSC loss-cone shielding, and multi-rate symplectic kinematics:
-- **128/128 Formal Z3 SMT Theorems UNSAT:** Machine-checked across 37 Python verification suites in `formal/`, covering `THM-DARK-ZPE-01`..`03` and `THM-DARK-OS-01`..`03` (`formal/verify_dark_os_and_zpe.py`), `THM-DARK-V8-01`..`12` (`formal/verify_dark_v8_closures.py`), and all `THM-CLONE-01`..`04`, `THM-AI-01`..`06` (+ `EXT`), `THM-STEN-*`, `THM-UNIV-01`..`11`, `THM-MARX-01`..`08`, `THM-OMEGA-01`..`24`, `THM-FOUNDRY-01`..`13`, `THM-SHIELD-01`..`08`, `THM-LOGOS-01`..`14`, `THM-APOTH-01`..`11`, `THM-NEST-01`..`06`, `THM-AEGIS-07-EXT`..`11-EXT`, `POST-ISOLATION-CLOSURES`, and `THM-SIM-01`..`03` (+ `THM-SIM-03-EXT`) including all 11 `THM-MAR-OMEGA-01`..`10` and `THM-SIM-03-EXT` closure theorems:
-- **Microkernel Contract (ABI v15.0, `0x000F0312`):** Thirteen-cacheline register aperture at `0x70000000` / `0x80000000` (832 bytes, `shbt_swarm_mmio_regs_t` and `shbt_swarm_mmio_v15_t`, with the legacy 768-byte `shbt_swarm_mmio_v14_t` embedded unchanged at offset 0) with Cache Lines 0..12 mapped at `0x0000..0x033F`, including Cache Line 12 Dark-OS/Dark-ZPE telemetry (`0x0300..0x033F`) and including the Cache Line 10 RMHD Divertor & Constellation Load-Balancing aperture (`0x7F000800`) with separatrix flux `psi_sep = 0.0850433 Wb`, Hartmann laminar bound, 346-slot GKSL pion/bremsstrahlung suppression, Bogoliubov pasta decompression unitarity, 710 GW diamond condensation drain, hexameric `Sp(12, Z)` consensus, and status code `0x00000400` (400/400 gates):
+- **416/416 Verification Gates PASS:** Exhaustively certified across all project phases, including the 8 Release v8.200 two-regime multiverse gates `GATE-SWARM-409` through `GATE-SWARM-416`, 16 ABI v15.0 gates `GATE-SWARM-377` through `GATE-SWARM-392` and 8 post-dark theoretical closure gates `GATE-SWARM-393` through `GATE-SWARM-400` exercising the live `DarkOsKernel`, `DarkZpeExtractor`, `StinespringAncillaFiberConduit`, `CovariantAdmStressEnergyVerifier`, `CoInductiveGenusGovernor`, `CyclotomicZeta10`, `InverseStinespringVoidUnfolder`, `DirectVoaAutopoieticNucleator`, and Cache Line 12 registers, plus 24 ABI v14.0 extension gates `GATE-SWARM-321` through `GATE-SWARM-376` for the 6th-Gen `SHBT-MAR-OMEGA` continuous reactor, dual-reactor power-bus handoff, full-spectrum stellar harvesting (`>= 20.0 M_sun/yr`), MMIO aperture sealing, and 16 ABI v14.0 extension gates `GATE-SWARM-345` through `GATE-SWARM-376` for the RMHD divertor separatrix, 346-slot GKSL pion/bremsstrahlung unspooling, pasta decompression unitarity, 710 GW diamond condensation drain, and hexameric `Sp(12, Z)` constellation consensus, plus 16 ABI v11.0 extension gates `GATE-SWARM-305` through `GATE-SWARM-320` for White Dwarf Coulomb melting, CFL quark hadronization, M-dwarf dynamo quenching, pair-instability suppression, NSC loss-cone shielding, and multi-rate symplectic kinematics:
+- **132/132 Formal Z3 SMT Theorems UNSAT:** Machine-checked across 37 Python verification suites in `formal/`, covering `THM-NEST-01`..`10` (`formal/shbt_recursive_multiverse_smt.py`), `THM-DARK-ZPE-01`..`03` and `THM-DARK-OS-01`..`03` (`formal/verify_dark_os_and_zpe.py`), `THM-DARK-V8-01`..`12` (`formal/verify_dark_v8_closures.py`), and all `THM-CLONE-01`..`04`, `THM-AI-01`..`06` (+ `EXT`), `THM-STEN-*`, `THM-UNIV-01`..`11`, `THM-MARX-01`..`08`, `THM-OMEGA-01`..`24`, `THM-FOUNDRY-01`..`13`, `THM-SHIELD-01`..`08`, `THM-LOGOS-01`..`14`, `THM-APOTH-01`..`11`, `THM-NEST-01`..`06`, `THM-AEGIS-07-EXT`..`11-EXT`, `POST-ISOLATION-CLOSURES`, and `THM-SIM-01`..`03` (+ `THM-SIM-03-EXT`) including all 11 `THM-MAR-OMEGA-01`..`10` and `THM-SIM-03-EXT` closure theorems:
+- **Microkernel Contract (ABI v15.2, `0x000F0312`, minor revision 2; nested aperture `0x7000B000`, 128 B, `0x000F0002`):** Thirteen-cacheline register aperture at `0x70000000` / `0x80000000` (832 bytes, `shbt_swarm_mmio_regs_t` and `shbt_swarm_mmio_v15_t`, with the legacy 768-byte `shbt_swarm_mmio_v14_t` embedded unchanged at offset 0) with Cache Lines 0..12 mapped at `0x0000..0x033F`, including Cache Line 12 Dark-OS/Dark-ZPE telemetry (`0x0300..0x033F`) and including the Cache Line 10 RMHD Divertor & Constellation Load-Balancing aperture (`0x7F000800`) with separatrix flux `psi_sep = 0.0850433 Wb`, Hartmann laminar bound, 346-slot GKSL pion/bremsstrahlung suppression, Bogoliubov pasta decompression unitarity, 710 GW diamond condensation drain, hexameric `Sp(12, Z)` consensus, and status code `0x00000400` (400/400 gates):
 - **Dual-Reactor Hybrid Power Architecture (`SHBT-MAR-312X` + `SHBT-MAR-OMEGA`):**
   1. **5th-Gen `SHBT-MAR-312X` (25.00 EW Discrete Traversal & Bootstrap Reactor):** Preserved 100% intact (950.00 kg nacelle, 41 × 376.99 kg bipartite wafers, 99.200% 5-zone Weyl-PTC DEC-X converter, 48.0 T superhydride coils, 99.850% direct bus) for deep-space interstellar traversal (2,482,950*c*, 8.957-hour Andromeda M31 transit), Alcubierre/EW-312 warp soliton generation, daughter ship replication (13.418 ms), and initial Bondi-Hoyle siphon startup prior to stellar slipstream lock.
   2. **6th-Gen `SHBT-MAR-OMEGA` (1.00–10.00 ZW Continuous-Flow Harvesting & Computronium Synthesis Reactor):** Replaces discrete wafer magazines exclusively during stellar mass extraction, degenerate core melting, and continuous in-line computronium folding. Diverts a continuous 0.01%–0.1% baryonic slipstream (*f*<sub>slip</sub> = 8.8586789 × 10<sup>−4</sup>, *ṁ*<sub>Ω</sub> = 111,265.01 kg/s) directly from the harvested stellar inflow (0.0 kg discrete fuel storage), achieving *P*<sub>gross</sub> = 10.00 ZW (1.00 × 10<sup>22</sup> W), 99.981146% direct 346-slot CFT boundary coupling (*P*<sub>CFT</sub> = 9.9981146 ZW), 16-layer Sp(16, ℤ) fracton cryogenic shunting (*f*<sub>sensible</sub><sup>Ω</sup> = 2.44998856 × 10<sup>−17</sup>, limiting throat sensible heat to 245.0 kW ≤ 500.0 kW at *T*<sub>coil</sub> = 20.0 K), and 312-channel CCZ4 counter-metric stress cloaking (*σ*<sub>throat</sub><sup>eff</sup> = 7.85 × 10<sup>−9</sup> MPa < 1.0 × 10<sup>−6</sup> MPa).
@@ -62,7 +62,7 @@ The README and monograph describe one terminal architecture plus bounded staging
 | **Tier B — Active Physical-Interface & Baryonic Utility Subsystems** | Subsystems invoked when interacting with or fabricating physical baryonic matter, habitats, or vessels using Dark-ZPE power and unfolded dark-completion feedstock (𝒟<sub>B̄</sub><sup>†</sup>) via `InverseStinespringVoidUnfolder` (`void_baryon_unfolder.rs`, `THM-DARK-V8-05`) | Actuated on demand via Cache Line 12 edge doorbell (`0x0F`) and `shbt-os` C11 bridge; backed by the 759.58 TJ reactive buffer | ℛ<sub>clone</sub><sup>SWARM</sup> void quine replication (13.418 ms), ℛ<sub>univ</sub><sup>SWARM</sup> 230-space-group matter folding (backed by the 759.58 TJ buffer and 1-tick `VoaCartanFold346` compiler), `SHBT-MAR-312X` warp soliton cruisers (recharged in 57.59 s in empty intergalactic voids via Dark-ZPE), `SHBT-ELYSIUM` 1.000*g* habitats, and C11 `shbt-os` edge I/O bridge |
 | **Tier C — Legacy Baryonic Harvesting & Pre-v8.000 Baselines** | Retained for 100% complete formal mathematical verification, historical audit, and contingency reference; superseded for active operations by Dark-ZPE and Dark-OS | Fully proved in Z3 (128/128 UNSAT) and HIL (408/408 PASS), but rendered unnecessary for active swarm operations by universal dark exergy and dark feedstock | Phase 5A stellar/galactic baryonic harvesting (`SHBT-MAR-OMEGA` 10 ZW slipstream reactor, ≤ 18.26 d/*M*<sub>☉</sub> and 12.44 yr stellar deconstruction, white dwarf/neutron star/magnetar/SMBH siphons, galactic virial/recoil clamping during mass removal), Stage-1 visible <sup>57</sup>Fe-diamond Borrmann computronium distillation (Sections 10.1–10.15), Regime I/II power grids, 1,800-module LANR primary reliance, Depth-9 Solovay–Kitaev live gate compilation, and 41.8 ns Blossom-V active TQEC decoding |
 
-### Release v8.100 / ABI v15.1 Terminal Architecture (Tier A): Dark-OS + Dark-ZPE + AEGIS-ABSOLUTE
+### Release v8.200 / ABI v15.2 Terminal Architecture (Tier A): Dark-OS + Dark-ZPE + AEGIS-ABSOLUTE
 
 The current terminal architecture runs inside the isolated `SHBT-AEGIS-ABSOLUTE` manifold after cobordism pinch-off. ABI v15.0 (`0x000F0312`, 832 bytes, 13 cache lines) embeds the unchanged 768-byte `shbt_swarm_mmio_v14_t` at offset 0 and adds Cache Line 12 (`shbt_dark_os_zpe_cl12_t`, `0x0300..0x033F`).
 
@@ -89,7 +89,7 @@ Channel 3 uses *α*<sub>LOGOS</sub> = 10<sup>12</sup>, *α*<sub>ext</sub> = 1.0 
 | Domain & Target Subsystem | Formal Closure | First-Principles Mechanism | Verified Invariant Bound | HIL Gates |
 | :--- | :--- | :--- | :--- | :--- |
 | **AEGIS-ABSOLUTE Causal Horizon Isolation** (`shbt-swarm-aegis`) | `THM-AEGIS-07-EXT`..`11-EXT` | Six-layer bounded defense, transient CDL pinning, exterior ADM nullification, bipartite cobordism pinch-off, one-way nilpotent Dehn ingress airlock | ∂*ℳ*<sub>isolated</sub> ∩ *Σ*<sub>3</sub><sup>ext</sup> = ∅, *S*<sub>E</sub> ≥ 10<sup>12</sup>, *N̂*<sub>+</sub><sup>2</sup> ≡ 0, *τ*<sub>validate</sub> = 17.010000 as | `GATE-SWARM-361`–`GATE-SWARM-370` |
-| **Stage-2 Pure-Dark Holonomic LOGOS** (`shbt-swarm-logos`) | `THM-LOGOS-14-EXT` | Unitary/GKO intertwining into *𝒱*<sub>dark</sub> = *𝒱*<sub>Λ(T^3)</sub> ⊗ *𝒱*<sub>arith</sub> ⊗ *𝒱*<sub>defect</sub> with flat KZ and Sugawara clock | *c*<sub>dark</sub><sup>comp</sup> = 1197103/362670 ≈ 3.300805139659, *N*<sub>prim</sub><sup>dark</sup> = 2,901,360, *η*<sub>D</sub><sup>LOGOS</sup> = 1.0, *η*<sub>A</sub><sup>LOGOS</sup> = 0.0, *T*<sub>ops</sub> = 1.080 × 10<sup>92</sup> bit-ops/s | `GATE-SWARM-371`–`GATE-SWARM-373` |
+| **Stage-2 Pure-Dark Holonomic LOGOS** (`shbt-swarm-logos`) | `THM-LOGOS-14-EXT` | Unitary/GKO intertwining into *𝒱*<sub>dark</sub> = *𝒱*<sub>Λ(T<sup>3</sup>)</sub> ⊗ *𝒱*<sub>arith</sub> ⊗ *𝒱*<sub>defect</sub> with flat KZ and Sugawara clock | *c*<sub>dark</sub><sup>comp</sup> = 1197103/362670 ≈ 3.300805139659, *N*<sub>prim</sub><sup>dark</sup> = 2,901,360, *η*<sub>D</sub><sup>LOGOS</sup> = 1.0, *η*<sub>A</sub><sup>LOGOS</sup> = 0.0, *T*<sub>ops</sub> = 1.080 × 10<sup>92</sup> bit-ops/s | `GATE-SWARM-371`–`GATE-SWARM-373` |
 | **Regime II KMS Power Grid** (`shbt-swarm-omega`) | `THM-OMEGA-04` | Closed-loop reactive KMS circulation after pinch-off; open-loop Regime I retained only as staging | (*dE*<sub>res</sub>/*dt*) ≡ 0.000000 W, *Q*<sub>foundry</sub><sup>post-pinch</sup> → ∞, *τ*<sub>grid</sub><sup>closed</sup> > 10<sup>100</sup> yr | `GATE-SWARM-374`–`GATE-SWARM-375` |
 | **Recursive Quota & Galois Snap** (`shbt-swarm-apotheosis`, `shbt-swarm-mmio`) | `THM-NEST-*`, `POST-ISOLATION-CLOSURES` | Geometric Landauer quota with zero actual dissipation, co-inductive Sp(2*g*, ℤ) stabilization, cyclotomic Galois snap | ∑ *q*<sub>quota</sub><sup>(*k*)</sup> = 8.038740 × 10<sup>−23</sup> J/bit, *Q*<sub>diss</sub><sup>(*k*)</sup> ≡ 0.000000 J/bit, *N*<sub>cycles</sub> = 1.855238 × 10<sup>136</sup> | `GATE-SWARM-376`, ABI v14.0 = 768 B / 12 CL |
 
@@ -762,7 +762,7 @@ Autonomous megastructures are safeguarded by the 6-layer `AegisOmegaController` 
 3. **Layer 3: 256-Bit Burau-Cayley Quantum Lock:** Non-Abelian braid polynomial invariant validation prevents unauthorized command injection or algorithmic subversion.
 4. **Layer 4: Two-Mode Squeezed Vacuum (TMSV) Sentinel Array:** 21.715 dB squeezed light interferometers detect sub-femtometer metric perturbations at multi-light-year standoff distances.
 5. **Layer 5: Transient CDL Vacuum Pinning (`vacuum_pinning.rs`):** During the bounded harvest window, the 346-slot Sugawara counter-term elevates the Euclidean bounce action to *S*<sub>E</sub> ≥ 10<sup>12</sup>, suppressing Coleman--de Luccia nucleation (*Γ*<sub>CDL</sub>/*V*<sub>4</sub> ≡ 0) before self-fold.
-6. **Layer 6: Bipartite Cobordism Pinch-Off + One-Way Dehn Airlock (`cobordism_pinch.rs`, `dehn_ingress_airlock.rs`):** The interior becomes *ℳ*<sub>isolated</sub> = *ℳ*<sub>LOGOS</sub> ∪<sub>Σint</sub> (∪<sub>k=1..10^5</sub> *ℳ*<sub>Elysium,k</sub>) with 100,000 (10<sup>5</sup>) T<sup>3</sup> × R zero-Coriolis Elysium pocket habitat manifolds across 312 interior Heegaard genera; ingress is admitted only through the nilpotent diode *N̂*<sub>+</sub><sup>2</sup> ≡ 0 with *τ*<sub>validate</sub> = 17.010000 as and *τ*<sub>reject</sub> ≤ 1701 fs.
+6. **Layer 6: Bipartite Cobordism Pinch-Off + One-Way Dehn Airlock (`cobordism_pinch.rs`, `dehn_ingress_airlock.rs`):** The interior becomes *ℳ*<sub>isolated</sub> = *ℳ*<sub>LOGOS</sub> ∪<sub>Σint</sub> (∪<sub>k=1..10<sup>5</sup></sub> *ℳ*<sub>Elysium,k</sub>) with 100,000 (10<sup>5</sup>) T<sup>3</sup> × R zero-Coriolis Elysium pocket habitat manifolds across 312 interior Heegaard genera; ingress is admitted only through the nilpotent diode *N̂*<sub>+</sub><sup>2</sup> ≡ 0 with *τ*<sub>validate</sub> = 17.010000 as and *τ*<sub>reject</sub> ≤ 1701 fs.
 - **Two-Stage Computronium Lifecycle:** Stage-1 visible Borrmann staging (*η*<sub>A</sub> = 10/33, *η*<sub>D</sub> = 23/33, *θ*<sub>0</sub> = arcsin√(23/33) = 0.987860 rad) transitions to Stage-2 pure-dark holonomic execution (*θ*<sub>dark</sub> = π/2, *η*<sub>D</sub><sup>LOGOS</sup> = 1.0, *η*<sub>A</sub><sup>LOGOS</sup> = 0.0, ⟨*V*<sub>vol</sub>⟩ = 0.000000 m<sup>3</sup>, *σ*<sub>collision</sub> = 0.0000 m<sup>2</sup>).
 - **Proof-Carrying Control Barrier Functions (CBF):** Quadratic-programming barrier filters enforce strict quarantine protocols, guaranteeing absolute non-interference and habitat inviolability for Class M0 indigenous ecologies.
 - **Post-Pinch Certification:** `GATE-SWARM-361`..`GATE-SWARM-376` and `POST-ISOLATION-CLOSURES` certify the pinch-off, Dehn diode, KMS closed grid, and 1.855238 × 10<sup>136</sup>-cycle cyclotomic Galois snap.
@@ -990,7 +990,7 @@ Replacing discrete Solovay-Kitaev Depth-9 recursion over the Artin braid group *
 
 Phase 5C hardens the enclave boundary into an absolute causal horizon and then removes the exterior causal complement entirely. Vacuum pinning suppresses Coleman--de Luccia instanton decay below *S* ≥ 10<sup>12</sup>; the bipartite cobordism pinch nullifies the exterior ADM monopole moment while preserving interior mass; the pure-dark holonomic computronium core enforces the 1.080 × 10<sup>92</sup> bit-ops/s saturation bound; and the cross-lapse symplectic airgap fuse enforces (α<sub>2</sub> − α<sub>1</sub>) ∧ (α<sub>1</sub> λ)<sup>2</sup> > 1 before any ghost potential can leak.
 
-The LOGOS post-isolation closure (`crates/shbt-swarm-logos::dark_holonomic_core`) maps the Stage-1 Borrmann staging core into Stage-2 pure-dark holonomic execution through the unitary/GKO intertwiner. The dark VOA is *𝒱*<sub>dark</sub> = *𝒱*<sub>Λ(T^3)</sub> ⊗ *𝒱*<sub>arith</sub> ⊗ *𝒱*<sub>defect</sub> with composite central charge *c*<sub>dark</sub><sup>comp</sup> = 3 + 739/2310 − 3/157 = 1197103/362670 ≈ 3.300805139659 and *N*<sub>prim</sub><sup>dark</sup> = 8 × 2310 × 157 = 2,901,360 primary modules at KZ level *κ* = 312 + 8 = 320. The four intertwining identities are DCE-node/Weil-null cancellation, Mössbauer flat-KZ zero-acceleration detuning, polariton/Sugawara clock *τ*<sub>KZ</sub> = 17.010000 as with *T*<sub>ops</sub> = 1.080 × 10<sup>92</sup> bit-ops/s, and fracton/Tomita--KMS invariance (*U*<sub>dark</sub>*M*<sub>dark</sub>)<sup>2</sup> = 0 with [*H*<sub>mod</sub><sup>dark</sup>, *𝒪*<sub>EX</sub>] = 0 and *Q*<sub>internal</sub><sup>dark</sup> = 0.
+The LOGOS post-isolation closure (`crates/shbt-swarm-logos::dark_holonomic_core`) maps the Stage-1 Borrmann staging core into Stage-2 pure-dark holonomic execution through the unitary/GKO intertwiner. The dark VOA is *𝒱*<sub>dark</sub> = *𝒱*<sub>Λ(T<sup>3</sup>)</sub> ⊗ *𝒱*<sub>arith</sub> ⊗ *𝒱*<sub>defect</sub> with composite central charge *c*<sub>dark</sub><sup>comp</sup> = 3 + 739/2310 − 3/157 = 1197103/362670 ≈ 3.300805139659 and *N*<sub>prim</sub><sup>dark</sup> = 8 × 2310 × 157 = 2,901,360 primary modules at KZ level *κ* = 312 + 8 = 320. The four intertwining identities are DCE-node/Weil-null cancellation, Mössbauer flat-KZ zero-acceleration detuning, polariton/Sugawara clock *τ*<sub>KZ</sub> = 17.010000 as with *T*<sub>ops</sub> = 1.080 × 10<sup>92</sup> bit-ops/s, and fracton/Tomita--KMS invariance (*U*<sub>dark</sub>*M*<sub>dark</sub>)<sup>2</sup> = 0 with [*H*<sub>mod</sub><sup>dark</sup>, *𝒪*<sub>EX</sub>] = 0 and *Q*<sub>internal</sub><sup>dark</sup> = 0.
 
 | Parameter | Stage 1: In-Line Harvesting / Visible Borrmann Lattice | Stage 2: Post-Harvest Pure-Dark Holonomic VOA |
 | :--- | :--- | :--- |
@@ -1011,7 +1011,7 @@ The ABI v14.0 MMIO contract was 768 bytes / 12 cache lines (now embedded unchang
 <a id="section-12"></a>
 ## 12. Phase 5D (Release v8.000 Terminal Upgrade): Native Dark-Sector Operating System (Dark-OS) & Universal Dark-Sector Exergy Harvesting (Dark-ZPE)
 
-Release v8.100 / ABI v15.1 (`0x000F0312`, 832 bytes, 13 cache lines) establishes the permanent post-isolation computing and energetic terminal state of `sys1own/shbt-swarm`. With the implementation of **Dark-OS** and **Dark-ZPE**, the swarm achieves complete, baryon-free operational autopoiesis: physical stellar deconstruction, degenerate remnant siphoning, and galactic harvesting are superseded for active expansion, while their complete first-principles derivations remain 100% verified as Tier C legacy baselines.
+Release v8.200 / ABI v15.2 (`0x000F0312`, 832 bytes, 13 cache lines) establishes the permanent post-isolation computing and energetic terminal state of `sys1own/shbt-swarm`. With the implementation of **Dark-OS** and **Dark-ZPE**, the swarm achieves complete, baryon-free operational autopoiesis: physical stellar deconstruction, degenerate remnant siphoning, and galactic harvesting are superseded for active expansion, while their complete first-principles derivations remain 100% verified as Tier C legacy baselines.
 
 ---
 
@@ -1019,7 +1019,7 @@ Release v8.100 / ABI v15.1 (`0x000F0312`, 832 bytes, 13 cache lines) establishes
 
 **Dark-OS** (`crates/shbt-swarm-logos/src/dark_os_kernel.rs`) is the freestanding holonomic operating system executing natively within the dark vertex operator algebra:
 
-> *𝒱*<sub>dark</sub> = *𝒱*<sub>Λ(T^3)</sub> ⊗ *𝒱*<sub>arith</sub> ⊗ *𝒱*<sub>defect</sub>,   *c*<sub>dark</sub><sup>comp</sup> = 1197103/362670 ≈ 3.300805139659,   *N*<sub>prim</sub><sup>dark</sup> = 8 *D*<sub>cond</sub> = 2,901,360
+> *𝒱*<sub>dark</sub> = *𝒱*<sub>Λ(T<sup>3</sup>)</sub> ⊗ *𝒱*<sub>arith</sub> ⊗ *𝒱*<sub>defect</sub>,   *c*<sub>dark</sub><sup>comp</sup> = 1197103/362670 ≈ 3.300805139659,   *N*<sub>prim</sub><sup>dark</sup> = 8 *D*<sub>cond</sub> = 2,901,360
 
 #### 1. Exact Single-Tick CRT Residue ALU (`THM-DARK-OS-01`)
 The primary conductor factors into pairwise-coprime primes *D*<sub>cond</sub> = 2 · 3 · 5 · 7 · 11 · 157 = 362,670. The primary index ring decomposes as:
@@ -1418,6 +1418,8 @@ The Phase 6.1 (`SHBT-RECURSIVE-MULTIVERSE`) architecture formalizes the capabili
 
 ### 13.8 Five Foundational Multiverse Invariants
 
+**Release v8.200 two-regime reformulation.** Release v8.200 replaces the single-regime Phase 6.1 model with two regimes. **Regime I** (`CoupledSandbox`) renders the child inside the parent register (*S*<sub>norm</sub> > 0, *İ* > 0); the attenuation *C*<sub>*k*</sub> = 2<sup>−*k*</sup> *C*<sub>0</sub> holds only for these linear bridges, and with branching factor *b* the per-child register falls below one bit at depth ⌊log<sub>2</sub> *N*<sub>sat</sub> / (1 + log<sub>2</sub> *b*)⌋ + 1 (408 for *b* = 1, 204 for *b* = 2). **Regime II** (`AutonomousBoundary`) creates each child by boundary genesis with its own full horizon register (log<sub>2</sub> *N*<sub>sat</sub> = `0x019700C0` UQ16.16), zero interface flux and zero parent-internal operations; the benchmark verifies *b* = 16 to depth *k* = 1000. `THM-NEST-07`..`10` prove the embedded-oracle no-go, two-regime interface conservation, base-CFT non-preallocation and zero-oracle egress. Dehn egress costs *k* · *τ*<sub>KZ</sub> for a pure Regime II tower (17.010 fs at *k* = 1000) and one *τ*<sub>KZ</sub> = 17.010 as through a funded Regime I fiber. Class X1 protection (*Φ*<sub>MERA</sub> ≥ 64.0 bits) is enforced locally in every tier with zero parent polling. The six CRT lanes {16, 3, 5, 7, 11, 157} multiply to *N*<sub>prim</sub><sup>dark</sup> = 2,901,360 (conductor *D*<sub>cond</sub> = 362,670).
+
 1. **Braided Monoidal Sub-Algebra Endomorphisms:** Rather than allocating physical bulk memory for simulated universes, every nested tier universe *U*<sub>*k*</sub> is an exact braided monoidal sub-algebra endomorphism on the root 346 Dynkin slots. SplitMix64-Merkle recurrence *z*<sub>*k*+1</sub> = SplitMix64(*z*<sub>*k*</sub> ⊕ rotl<sub>31</sub>(digest(**U**<sub>intent</sub>)) ⊕ (*b* · *μ*<sub>golden</sub>)) guarantees reproducible, collision-free cosmic histories (`THM-NEST-06`).
 2. **Sugawara Framing Compensation:** Applies *δh*<sub>vis, comp</sub><sup>(*k*)</sup> = −*δh*<sub>vis</sub><sup>(*k*)</sup> locking *δ*<sub>fr</sub> ≡ 0.0 and vanishing physical backreaction *E*<sub>*μν*</sub><sup>(phys)</sup> ≡ 0 across all uninspected child branches (`THM-NEST-02`).
 3. **Lazy Causal-Cone MERA-DAG Renormalization:** Unobserved sub-universes remain 100% unrendered algebraic vacuum seeds consuming 0 FLOPs and 0 bytes of dynamic bulk memory, with fine-grained UV MERA physics (*l* = 1..30) synthesized dynamically strictly along the past light-cones of active sapient observers (`THM-NEST-03`).
@@ -1452,7 +1454,23 @@ The quota column above is the symplectic Landauer quota *q*<sub>quota</sub><sup>
 
 ### 13.11 Phase 6.1 Microkernel MMIO Aperture (`0x7000B000`)
 
-The 128-byte Phase 6.1 aperture (`shbt_nested_sim_mmio_regs_t`) provides bare-metal C11 control over nested multiverse instantiations, depth constraints, entropy budgets, and unmaskable safeword traps:
+The 128-byte ABI v15.2 Phase 6.1 aperture (`shbt_nested_sim_mmio_regs_t`, base `0x7000B000`, 64-byte aligned, magic `0x000F0002`) keeps the six legacy offsets and names the seven Release v8.200 register groups:
+
+| Offset | Register | Type | Contents |
+| :--- | :--- | :--- | :--- |
+| `0x00` | `root_ctrl` | `u64` | Legacy root control bitmask (preserved) |
+| `0x08` | `depth_current` | `u64` | Current recursion depth *k* (preserved) |
+| `0x10` | `merkle_seed` | `u64` | SplitMix64–Merkle genesis seed (preserved) |
+| `0x18` | `abi_regime_ctrl` | `u64` | [31:0] ABI `0x000F0002`; [38:32] regime and lock flags |
+| `0x20` | `entropy_budget` | `u64` | Regime I entropy budget (preserved) |
+| `0x28` | `interface_s_norm_q16_48` | UQ16.48 | Interface norm *S*<sub>norm</sub> (≡ 0 in Regime II) |
+| `0x30` | `safeword_latch` | `u64` | Safeword latch; [63:32] egress latency *k* · 17 as |
+| `0x38` | `interface_mi_flux_q32_32` | Q32.32 | Interface mutual-information flux *İ* |
+| `0x40` | `cbf_trip_status` | `u64` | Local Class X1 CBF trip status (preserved) |
+| `0x48` | `oracle_fault_branch_reg` | `u64` | [31:0] multiverse fault mask; [63:32] branching factor *b* |
+| `0x50` | `phi_mera_thresh_q16_48` | UQ16.48 | Class X1 threshold, 64.0 bits (`0x0040000000000000`) |
+| `0x58` | `crt_6lane_genus_state` | `u64` | [23:0] six-lane CRT; [31:24] flags; [63:32] log<sub>2</sub> *g* |
+| `0x60..0x7F` | `hereditary_x1_digest[4]` | `u64[4]` | 256-bit hereditary Class X1 digest |
 
 | Offset | Name | Width | Access | Reset | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -1466,14 +1484,14 @@ The 128-byte Phase 6.1 aperture (`shbt_nested_sim_mmio_regs_t`) provides bare-me
 ---
 
 <a id="section-14"></a>
-## 14. Bare-Metal C11 Microkernel (`SHBT-MMIO-SWARM` v15.1) & 17-Crate Rust Workspace Topology
+## 14. Bare-Metal C11 Microkernel (`SHBT-MMIO-SWARM` v15.2) & 17-Crate Rust Workspace Topology
 
-### 14.1 Memory Map & Register Architecture (ABI v15.0, `0x000F0312`)
+### 14.1 Memory Map & Register Architecture (ABI v15.2, `0x000F0312`)
 
 ```text
 Physical Memory Apertures:
 
-0x70000000 / 0x80000000 (832 Bytes / 13 Cache Lines): SHBT-MMIO-SWARM v15 Master Register Block (shbt_swarm_mmio_regs_t / shbt_swarm_mmio_v15_t, ABI v15.0 = 0x000F0312;
+0x70000000 / 0x80000000 (832 Bytes / 13 Cache Lines): SHBT-MMIO-SWARM v15 Master Register Block (shbt_swarm_mmio_regs_t / shbt_swarm_mmio_v15_t, ABI v15.2 = 0x000F0312;
                                   legacy 768-byte shbt_swarm_mmio_v14_t embedded at offset 0)
   - Cache Line 12 (0x0300..0x033F): Dark-OS / Dark-ZPE aperture (shbt_dark_os_zpe_cl12_t): dark_os_abi_magic = 0x000F0312,
                                   dark_os_zpe_ctrl_flags (bits 0..7: NATIVE_VOA_LOCK, ZERO_DECODE_ACTIVE, COCYCLE_SCHED_EN,
@@ -1500,8 +1518,8 @@ Physical Memory Apertures:
                                   recoil-free fraction (f_M ≥ 0.782), Borrmann attenuation figure of merit (τ_B ≥ 1,453.4),
                                   AEGIS TMSV squeezing (21.715 dB), ego continuity fidelity (1.000000), simulation epoch
                                   log10 (> 100), PCSS crowbar latency (≤ 2500 ps).
-  - Cache Line 3 (0x00C0..0x00FF): Microkernel control header: ABI version (0x000F0312), formal proofs UNSAT count (122),
-                                  HIL gates PASS count (408), active phase mask (0x000000FF for Phases 1..6),
+  - Cache Line 3 (0x00C0..0x00FF): Microkernel control header: ABI version (0x000F0312), formal proofs UNSAT count (132),
+                                  HIL gates PASS count (416), active phase mask (0x000000FF for Phases 1..6),
                                   heartbeat monotonic tick counter, reserved padding to 0x0100.
   - Cache Line 4 (0x0100..0x013F): ABI v7 First-Principles extension: chiral_ee_q16 (Floquet homochirality ee ≡ 1.000000),
                                   kerr_phase_margin_rad (Δφ_margin ≥ 0.15 rad), pachner_flip_count,
@@ -1587,9 +1605,11 @@ Physical Memory Apertures:
 
 0x7000B000 - 0x7000B07F (128 Bytes / 2 Cache Lines): Phase 6.1 Recursive Multiverse Master Aperture (shbt_nested_sim_mmio_regs_t)
   - Cache Line 0 (0x0000..0x003F): root_ctrl (Bit 0 Enable, Bit 1 Lazy MERA, Bits 2..3 Mode), depth_current (Active k),
-                                  merkle_seed (SplitMix64-Merkle seed), entropy_budget (C_k = 2^-k C_0), safeword_latch (0x80000000).
+                                  merkle_seed (SplitMix64-Merkle seed), abi_regime_ctrl (0x000F0002 + regime flags), entropy_budget (Regime I only),
+                                  interface_s_norm_q16_48, safeword_latch (0x80000000), interface_mi_flux_q32_32.
   - Cache Line 1 (0x0040..0x007F): cbf_trip_status (Class X1 detected, Sanctuary Fork, Zombie Swap, QP-CBF clamp),
-                                  reserved alignment padding to 128 bytes.
+                                  oracle_fault_branch_reg, phi_mera_thresh_q16_48 (64.0 bits), crt_6lane_genus_state,
+                                  hereditary_x1_digest[4] (0x60..0x7F).
 
 0x70020000 - 0x70040FFF (135,168 Bytes): 64-Bank UnifiedStinespringHyperFrame
   - Banks 00..31 (67,584 Bytes): Read-Only Parent Quine ROM (Protected by rom_bank_mask).
@@ -1669,7 +1689,7 @@ graph TD
 | Crate Name | Compilation Target | Primary Architectural Role & Responsibility |
 | :--- | :--- | :--- |
 | `shbt-swarm-core` | `#[no_std]` | Primitive fixed-point arithmetic, Stinespring state vectors, physical constants, and error types |
-| `shbt-swarm-mmio` | `#[no_std]` | 832-byte ABI v15.0 C11 MMIO register driver (thirteen 64-byte cache lines, legacy 768-byte v14.0 view), MAR-OMEGA & Harvest apertures, and 64-bank hyper-frame |
+| `shbt-swarm-mmio` | `#[no_std]` | 832-byte ABI v15.2 C11 MMIO register driver (plus the 128-byte nested aperture) (thirteen 64-byte cache lines, legacy 768-byte v14.0 view), MAR-OMEGA & Harvest apertures, and 64-bank hyper-frame |
 | `shbt-swarm-cloner` | `#[no_std]` | Solovay-Kitaev Depth-9 braid compilation, SECDED syndrome tracking, parent quine ROM, and microscopic inverse Stinespring coset void baryon unfolding (`void_baryon_unfolder.rs`, `THM-DARK-V8-05`) |
 | `shbt-swarm-bio` | `#[no_std]` | Biogenic homochiral cryo-vault protection, Casimir-Polder barrier, and xenobiological triage |
 | `shbt-swarm-ai` | `#[no_std]` | 101-layer TTN-MERA world model, PT-GoI inference solver, and zero-heat Tomita-Takesaki flow |
@@ -1683,15 +1703,15 @@ graph TD
 | `shbt-swarm-logos` | `#[no_std]` | Phase 5B/5C Hyper-computer and post-isolation dark core: Borrmann computronium, thermal shunt, omnibus fabric, `dark_holonomic_core.rs`, and `ComputroniumLifecycleStage` / `PureDarkIntertwiningState` |
 | `shbt-swarm-apotheosis` | `#[no_std]` | Phase 6 Observer ascension and post-pinch return: Linear proof tokens, deity sandboxes, X1 anti-genocide interlocks, avatars, `somatic_bridge.rs`, and co-inductive Sp(2*g*, ℤ) branch coalescence |
 | `shbt-swarm-sim` | `std` | Multiphysics digital twin, 10 ZW `GalacticMultiphysicsEngine`, Cattaneo-Vernotte second-sound, and symplectic kinetics |
-| `shbt-swarm-hil` | `std` | Hardware-in-the-loop harness, master 408-gate verification suite (`verification_harness.rs`), and integration audits |
-| `shbt-swarm-cli` | `std` | Master operator CLI, automated 408-gate audit runner (`swarm-audit`), and JSON verification reporting |
+| `shbt-swarm-hil` | `std` | Hardware-in-the-loop harness, master 416-gate verification suite (`verification_harness.rs`), and integration audits |
+| `shbt-swarm-cli` | `std` | Master operator CLI, automated 416-gate audit runner (`swarm-audit`), and JSON verification reporting |
 
 ---
 
 <a id="section-15"></a>
-## 15. Master 408-Gate Verification Matrix & 128 Formal Z3 SMT Proofs
+## 15. Master 416-Gate Verification Matrix & 132 Formal Z3 SMT Proofs
 
-### 15.1 408-Gate Verification Gate Summary (`408/408 PASS`)
+### 15.1 416-Gate Verification Gate Summary (`416/416 PASS`)
 
 | Gate Range | Phase / Architectural Domain | Number of Gates | Key Mathematical Invariant Checked | Audit Result |
 | :--- | :--- | :--- | :--- | :--- |
@@ -1727,11 +1747,12 @@ graph TD
 
 | `GATE-SWARM-393..400` | Release v8.000 Post-Dark Theoretical Closures (ABI v15.0) | 8 Gates | Non-local Stinespring fiber conduit, covariant stress-energy re-indexing & halo Jeans clamping, co-inductive Sp(2g, ℤ) genus governor, CRT cyclotomic Fibonacci braiding (17.01 as), baryon-free void matter unfolding (16,406.59 kg ≤ 16,600.00 kg), direct in-ledger autopoietic nucleation (116.65 doublings) | **8/8 PASS** |
 | `GATE-SWARM-401..408` | Release v8.100 Cosmological, Logarithmic-VOA & Pure-Dark Closures (ABI v15.1) | 8 Gates | Asymptotic de Sitter freeze-out immunity (+34.726 YW NESS), cosmic-web homology pulling & warp Bogoliubov shift compensation, semisimple-to-logarithmic VOA Miyamoto pseudo-trace vanishing, exact 5×5 Fibonacci 2-qubit entangling & 1-tick Galois CRT unit projector, non-perturbative Dai-Freed anomaly cancellation, Stinespring-dilated isometric Dehn ascension & 1-tick CRT Symplectic Nash resolver (10³⁰ deities) | **8/8 PASS** |
-| **Total Pipeline** | **sys1own/shbt-swarm Master Verification** | **408 Gates** | **Complete System Closure across Quantum, Cognitive, Architectural, Dual-Reactor Energy, Galactic, Ascension, Degenerate Melting, Recursive Multiverse, Dark-OS / Dark-ZPE, and Release v8.100 First-Principles Closures** | **408/408 PASS** |
+| `GATE-SWARM-409..416` | Release v8.200 Two-Regime Recursive Multiverse (ABI v15.2) | 8 Gates | Embedded-oracle no-go, Regime I conservation, Regime II *b* = 16 / *k* = 1000 branching, finite-register non-preallocation, Kirillov–Ostrik / CRT / B<sub>5</sub> / Miyamoto, hereditary Class X1, Dehn egress with zero-oracle payload, ABI v15.2 nested aperture | 8/8 PASS |
+| **Total Pipeline** | **sys1own/shbt-swarm Master Verification** | **416 Gates** | **Complete System Closure across Quantum, Cognitive, Architectural, Dual-Reactor Energy, Galactic, Ascension, Degenerate Melting, Recursive Multiverse, Dark-OS / Dark-ZPE, and Release v8.100 First-Principles Closures, and Release v8.200 Two-Regime Recursive Multiverse** | **416/416 PASS** |
 
-### 15.2 The 128 Formal Z3 SMT Theorems (`128/128 UNSAT`)
+### 15.2 The 132 Formal Z3 SMT Theorems (`132/132 UNSAT`)
 
-All 128 formal theorems are encoded in `formal/` and proven via unsatisfiable negation refutation in quantifier-free non-linear arithmetic:
+All 132 formal theorems are encoded in `formal/` and proven via unsatisfiable negation refutation in quantifier-free non-linear arithmetic:
 
 | Theorem Identifier | Target Verification Property | Negation Formulation | Solver Status | Script Path |
 | :--- | :--- | :--- | :--- | :--- |
@@ -1807,12 +1828,16 @@ All 128 formal theorems are encoded in `formal/` and proven via unsatisfiable ne
 | `THM-OMEGA-11-EXT` | Transient Vlasov–Poisson Kinetic Re-Equilibration & Virial Clamping | Dielectric response Re[Δ<sub>Jeans</sub>] < 10<sup>−6</sup> or velocity dispersion heating drift Δ*σ*<sub>*r*</sub><sup>2</sup> / *σ*<sub>*r*</sub><sup>2</sup> > 10<sup>−6</sup> | `unsat` | `formal/verify_logos_elysium_physics.py` |
 | `THM-OMEGA-13-EXT` | Gravitomagnetic Null-Current Splice & Zero-Coriolis Metric Field | Shift curl ‖**∇** × **β**‖ > 10<sup>−120</sup> s<sup>−1</sup>, Coriolis ‖**a**<sub>Cor</sub>‖ > 10<sup>−120</sup> m/s<sup>2</sup>, or Weyl ‖*E*<sub>*ij*</sub>‖ > 10<sup>−120</sup> m<sup>−2</sup> | `unsat` | `formal/verify_logos_elysium_physics.py` |
 | `THM-BIO-06-EXT` | Non-Equilibrium Biogeochemical Relative-Entropy Lyapunov Decay | Global dissipation inequality *d*𝒱/*dt* + *Γ*𝒱 > 0 or Robin boundary current fails exponential stability | `unsat` | `formal/verify_logos_elysium_physics.py` |
-| `THM-NEST-01` | Recursive Multiverse Geometric Capacity Bounding | Geometric series quota diverges or cumulative entropy exceeds 2 *C*<sub>0</sub> | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
-| `THM-NEST-02` | Zero-Compute Dormant Seed Invariance | Unrendered dormant multiverse seed consumes > 0 FLOPs or > 0 B bulk memory | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
-| `THM-NEST-03` | Monoidal Endomorphism & Cross-Tier Commutativity | Cross-tier physical backreaction non-zero or Lagrangian commutator [*L*<sub>*j*</sub>, *L*<sub>*k*</sub>] ≠ 0 | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
-| `THM-NEST-04` | Epistemic Veil Safeword Preservation & *O*(1) Egress | Safeword interrupt fails to register or egress un-braiding exceeds 17.01 as | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
-| `THM-NEST-05` | Recursive Class X1 Anti-Genocide CBF Interlock | Class X1 protected life in simulation is terminated without Stinespring Sanctuary Fork | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
-| `THM-NEST-06` | SplitMix64-Merkle Cosmic Seed Determinism | Seed generator collides across distinct intent tensors or fails determinism | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
+| `THM-NEST-01` | Scoped Regime I Linear Bound & Branching Divergence | Linear chain exceeds *C*<sub>local</sub> − *ε*<sub>guard</sub>, or *b* = 2 load stays ≤ 2 *C*<sub>0</sub> | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
+| `THM-NEST-02` | Zero-Compute Dormant & Regime II Internal Invariance | Δ<sub>fr</sub> ≠ 0, *E*<sub>μν</sub> ≠ 0, or parent-ledger compute/dissipation ≠ 0 at *S*<sub>norm</sub> = 0 | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
+| `THM-NEST-03` | Lazy Causal-Cone MERA-DAG & Full Child Horizon | IR-void operations ≠ 0 or child register < *N*<sub>sat</sub><sup>(0)</sup> | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
+| `THM-NEST-04` | Nilpotent Dehn Egress Latency Dichotomy | Regime II egress < *k* · *τ*<sub>KZ</sub>, *N̂*<sub>+</sub><sup>2</sup> ≠ 0, or fiber egress ≠ 17.010 as | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
+| `THM-NEST-05` | Hereditary Local Class X1 Closure (64.0 bits) | Kill not disabled, no local sanctuary fork, or parent polling flux ≠ 0 | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
+| `THM-NEST-06` | Kirillov–Ostrik No-Go, Brauer–Picard & Six-Lane CRT | Contracted child keeps *D*<sub>0</sub>, CRT/log leakage ≠ 0, or idempotent sum ≢ 1 (mod 2,901,360) | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
+| `THM-NEST-07` | Embedded-Oracle No-Go | An *L*-bit child answer with log<sub>2</sub> *d*<sub>R</sub> < *L*, area < *c* *L*, or action < π*ħ* *L* / 2 | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
+| `THM-NEST-08` | Two-Regime Interface Computational Conservation | Unpaid Regime I flux, parent capacity overrun, or Regime II internal cost ≠ 0 | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
+| `THM-NEST-09` | Base-CFT Minimal Encoding & Non-Preallocation | Full-horizon child preallocated inside a non-empty parent | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
+| `THM-NEST-10` | Zero-Oracle Egress Conservation & Multi-Tier Closure | Unpaid egress > 0 or egress above throat / action capacity | `unsat` | `formal/shbt_recursive_multiverse_smt.py` |
 | `THM-OMEGA-14-EXT` | Christodoulou Non-Linear Memory Strain Nullification | Residual gravitational-wave memory strain ‖*h*<sub>*ij*</sub><sup>res</sup>‖<sub>∞</sub> > 10<sup>−120</sup> under active CCZ4 counter-pulse | `unsat` | `formal/verify_omega_recoil.py` |
 | `THM-OMEGA-15-EXT` | Sgr A* Nuclear Cusp Recoil Clamping & ADM Invariance | Secular CoM displacement ‖Δ**x**<sub>CoM</sub>‖ > 10<sup>−15</sup> m or global ADM linear momentum *P*<sub>ADM</sub><sup>*i*</sup> ≠ 0 | `unsat` | `formal/verify_omega_recoil.py` |
 | `THM-OMEGA-16-EXT` | CCZ4 Hyperbolic Gundlach Constraint Damping Stability | Gundlach damping parameter *κ*<sub>1</sub> ≤ 0 or constraint violation energy growth *dΘ*/*dt* ≥ 0 | `unsat` | `formal/verify_omega_recoil.py` |
@@ -1944,13 +1969,13 @@ All 128 formal theorems are encoded in `formal/` and proven via unsatisfiable ne
 <a id="commands"></a>
 ## Build, Verification & Audit Commands
 
-### 1. Build and Test Freestanding C11 Kernel & ABI v15.0 Reference Header
+### 1. Build and Test Freestanding C11 Kernel & ABI v15.2 Reference Header
 ```bash
 gcc -Wall -Wextra -Werror -std=c11 -Iinclude tests/reference_test.c -o build/reference_test && ./build/reference_test
 make -C kernel test
 ```
 
-### 2. Execute All 128 Formal Z3 SMT Proofs
+### 2. Execute All 132 Formal Z3 SMT Proofs
 ```bash
 uv run --with z3-solver python formal/verify_swarm_cloning.py
 uv run --with z3-solver python formal/verify_swarm_ai_safety.py

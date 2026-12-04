@@ -172,9 +172,9 @@ mod tests {
         assert_eq!(report.resolution_latency_femto_as, 17_010_000);
 
         // Verify each lane congruence
-        for i in 0..6 {
-            let mod_val = CrtSymplecticNashResolver::PRIME_LANES[i] as u64;
-            let expected_rem = (remnants[i] as u64) % mod_val;
+        for (&lane, &rem) in CrtSymplecticNashResolver::PRIME_LANES.iter().zip(remnants.iter()) {
+            let mod_val = lane as u64;
+            let expected_rem = (rem as u64) % mod_val;
             assert_eq!(report.reconstructed_nash_shear_s % mod_val, expected_rem);
         }
     }

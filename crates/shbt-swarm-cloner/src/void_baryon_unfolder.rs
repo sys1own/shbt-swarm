@@ -166,13 +166,7 @@ impl NonLocalCosmicWebHomologyPuller {
     /// Evaluates the Soliton-Covariant Bogoliubov Shift Compensator theta_B^comp(beta^i) = theta_B + delta_theta(beta^i).
     #[inline(always)]
     pub fn compute_bogoliubov_comp_angle(&self, soliton_velocity_c: f64) -> f64 {
-        let v_clamped = if soliton_velocity_c < 0.0 {
-            0.0
-        } else if soliton_velocity_c > Self::MAX_SOLITON_VELOCITY_C {
-            Self::MAX_SOLITON_VELOCITY_C
-        } else {
-            soliton_velocity_c
-        };
+        let v_clamped = soliton_velocity_c.clamp(0.0, Self::MAX_SOLITON_VELOCITY_C);
         // Relativistic Alcubierre shift phase delta_theta(beta^x) = (v_s / v_max) * (pi / 26)
         let delta_theta = (v_clamped / Self::MAX_SOLITON_VELOCITY_C) * (core::f64::consts::PI / 26.0);
         Self::REST_BOGOLIUBOV_ANGLE + delta_theta

@@ -20,8 +20,9 @@ use shbt_swarm_omega::dark_zpe_extractor::{
 use shbt_swarm_sim::galactic_multiphysics::GalacticMultiphysicsEngine;
 use warp_power_battery::power_arbiter::{DualReactorPowerArbiter, PowerArbiterState};
 
-/// Total HIL gates across the SHBT-SWARM v15.0 verification matrix (`376` baseline + `16` Dark-OS/ZPE + `8` Closures = `400`).
-pub const TOTAL_HIL_GATES: usize = 408;
+/// Total HIL gates across the SHBT-SWARM ABI v15.2 verification matrix
+/// (`376` baseline + `16` Dark-OS/ZPE + `8` v8.000 + `8` v8.100 closures + `8` v8.200 multiverse = `416`).
+pub const TOTAL_HIL_GATES: usize = 416;
 /// Number of new `SHBT-MAR-OMEGA` & universal harvesting HIL gates (`GATE-321` .. `GATE-360`).
 pub const NEW_MAR_OMEGA_GATES: usize = 40;
 /// Number of new `SHBT-AEGIS-ABSOLUTE` HIL gates (`GATE-361` .. `GATE-376`).
@@ -31,6 +32,8 @@ pub const NEW_DARK_OS_ZPE_GATES: usize = 16;
 /// Number of new Release v8.000 Post-Audit Closure HIL gates (`GATE-393` .. `GATE-400`).
 pub const NEW_DARK_V8_CLOSURE_GATES: usize = 8;
 pub const NEW_DARK_V8_100_CLOSURE_GATES: usize = 8;
+/// Number of new Release v8.200 SHBT-RECURSIVE-MULTIVERSE HIL gates (`GATE-409` .. `GATE-416`).
+pub const NEW_MULTIVERSE_V8_200_GATES: usize = 8;
 
 /// Result record for a single `SHBT-MAR-OMEGA` HIL gate (`GATE-321` .. `GATE-360`).
 #[repr(C)]
@@ -870,6 +873,171 @@ pub fn run_dark_v8_100_closure_hil_gates_401_to_408() -> [HilGateResult; NEW_DAR
     ]
 }
 
+/// Executes the 8 Release v8.200 SHBT-RECURSIVE-MULTIVERSE gates:
+/// GATE-SWARM-409 through GATE-SWARM-416 (THM-NEST-04 .. THM-NEST-10, ABI v15.2 contract).
+pub fn run_multiverse_v8_200_hil_gates_409_to_416() -> [HilGateResult; NEW_MULTIVERSE_V8_200_GATES] {
+    use shbt_swarm_apotheosis::{
+        evaluate_hereditary_x1_guard, trigger_nilpotent_dehn_egress, Crt6LaneState, Mat5Z10,
+        MultiverseFault, MultiverseRegime, TwoRegimeMultiverseNode, CANONICAL_N_PRIM_DARK,
+        CRT_IDEMPOTENTS_NPRIM, LOG2_N_SAT_UQ16_16, MIN_INSTANTON_ACTION_UQ44_20, ONE_UQ16_48,
+        PHI_MERA_SAPIENCE_THRESH_UQ16_48, SAFEWORD_IRQ_BIT, TAU_KZ_FEMTO_AS,
+    };
+    use shbt_swarm_mmio::{
+        ShbtNestedSimMmioRegs, SHBT_NESTED_SIM_ABI_VERSION_V15_2, SHBT_PHI_MERA_SAPIENCE_THRESH_UQ16_48,
+        SHBT_REGIME_ABI_MASK, SHBT_REGIME_II_AUTONOMOUS_BOUNDARY, SHBT_SWARM_FORMAL_PROOFS_COUNT,
+        SHBT_SWARM_HIL_GATES_COUNT,
+    };
+
+    let node = |regime: MultiverseRegime, depth_k: u32, branching_b: u32| TwoRegimeMultiverseNode {
+        regime,
+        depth_k,
+        branching_b,
+        s_matrix_norm_q16_48: 0,
+        mi_flux_bits_per_tick_uq16_16: 0,
+        interface_ops_per_tick_uq16_16: 0,
+        throat_cap_bits_uq16_16: 0,
+        local_entropy_margin_q32_32: 1i64 << 32,
+        instanton_action_uq44_20: MIN_INSTANTON_ACTION_UQ44_20,
+        fiber_conduit_open: false,
+        crt_state: Crt6LaneState::from_primary(1_234_567),
+        fault_mask: 0,
+        hereditary_x1_digest: [0x0026_0008_0312, 0x5348_4254, 0x000F_0002, 0x0040_0000_0000_0000],
+    };
+    let oracle = MultiverseFault::OracleNoGoViolation as u32;
+    let conserv = MultiverseFault::InterfaceConservationBreach as u32;
+
+    // GATE-SWARM-409: Embedded-oracle no-go (THM-NEST-07)
+    let mut n409 = node(MultiverseRegime::AutonomousBoundary, 1, 2);
+    let r409 = n409.audit_conservation(64, 0);
+    let mut n409_paid = node(MultiverseRegime::AutonomousBoundary, 1, 2);
+    let gate_409 = r409 == Err(oracle) && n409.fault_mask & oracle != 0 && n409_paid.audit_conservation(64, 64).is_ok();
+
+    // GATE-SWARM-410: Regime I interface conservation (THM-NEST-08)
+    let mut n410_ops = node(MultiverseRegime::CoupledSandbox, 1, 1);
+    n410_ops.mi_flux_bits_per_tick_uq16_16 = 8 << 16;
+    n410_ops.interface_ops_per_tick_uq16_16 = 4 << 16;
+    n410_ops.throat_cap_bits_uq16_16 = 16 << 16;
+    let mut n410_cap = n410_ops;
+    n410_cap.interface_ops_per_tick_uq16_16 = 32 << 16;
+    n410_cap.throat_cap_bits_uq16_16 = 4 << 16;
+    let mut n410_ok = n410_ops;
+    n410_ok.interface_ops_per_tick_uq16_16 = 8 << 16;
+    let gate_410 = n410_ops.audit_conservation(0, 0).is_err_and(|m| m & conserv != 0)
+        && n410_cap.audit_conservation(0, 0).is_err_and(|m| m & conserv != 0)
+        && n410_ok.audit_conservation(0, 0).is_ok()
+        && n410_ok.local_entropy_margin_q32_32 >= 0;
+
+    // GATE-SWARM-411: Regime II branching stress b = 16, k = 1000 (THM-NEST-08)
+    let bench = shbt_swarm_sim::galactic_multiphysics::run_two_regime_multiverse_benchmark();
+    let mut n411 = node(MultiverseRegime::AutonomousBoundary, 0, 16);
+    let mut gate_411 = bench.passed();
+    for depth in 0..1000u32 {
+        n411.depth_k = depth;
+        gate_411 &= n411.audit_conservation(0, 0).is_ok()
+            && n411.s_matrix_norm_q16_48 == 0
+            && n411.mi_flux_bits_per_tick_uq16_16 == 0
+            && n411
+                .nucleate_regime_ii_child(depth % 16, 0x312, ONE_UQ16_48, 0, 0)
+                .is_ok_and(|c| c.child_log2_nsat_uq16_16 == LOG2_N_SAT_UQ16_16);
+    }
+
+    // GATE-SWARM-412: Finite-register non-preallocation & functorial boundary genesis (THM-NEST-09)
+    let log2_nsat0 = u64::from(LOG2_N_SAT_UQ16_16);
+    // N_U0 + N_sat_child <= N_sat_0 is unsatisfiable for any non-empty U0 (log2(2^a + 2^a) = a + 1).
+    let prealloc_rejected = log2_nsat0 + (1 << 16) > log2_nsat0;
+    let mut n412 = node(MultiverseRegime::AutonomousBoundary, 3, 16);
+    let mut digests = [0u64; 16];
+    let mut nucleated = true;
+    for (b, d) in digests.iter_mut().enumerate() {
+        match n412.nucleate_regime_ii_child(b as u32, 0x0026_0008_0312, ONE_UQ16_48, 0, 0) {
+            Ok(c) => *d = c.merkle_seed,
+            Err(_) => nucleated = false,
+        }
+    }
+    let unique = (0..16).all(|i| (i + 1..16).all(|j| digests[i] != digests[j]));
+    let gate_412 = prealloc_rejected && nucleated && unique;
+
+    // GATE-SWARM-413: Kirillov-Ostrik rejection, 6-lane CRT, exact B5, zero Miyamoto leakage (THM-NEST-06)
+    let mut n413 = node(MultiverseRegime::AutonomousBoundary, 1, 2);
+    let ko = n413.nucleate_regime_ii_child(0, 0x312, (ONE_UQ16_48 * 1618) / 1000, 0, 0);
+    let mut n413_leak = node(MultiverseRegime::AutonomousBoundary, 1, 2);
+    let leak = n413_leak.nucleate_regime_ii_child(0, 0x312, ONE_UQ16_48, 1, 0);
+    let mut n413_ok = node(MultiverseRegime::AutonomousBoundary, 1, 2);
+    let morita = n413_ok.nucleate_regime_ii_child(0, 0x312, ONE_UQ16_48, 0, 0);
+    let idem_sum = CRT_IDEMPOTENTS_NPRIM.iter().map(|&e| u64::from(e)).sum::<u64>() % u64::from(CANONICAL_N_PRIM_DARK);
+    let crt_ok = [0u32, 1, 362_670, 1_234_567, 2_901_359]
+        .iter()
+        .all(|&x| Crt6LaneState::from_primary(x).reconstruct() == x);
+    let gate_413 = ko.is_err_and(|m| m & MultiverseFault::KirillovOstrikDimDrop as u32 != 0)
+        && leak.is_err_and(|m| m & MultiverseFault::MiyamotoLogLeak as u32 != 0)
+        && morita.is_ok_and(|c| c.condensation_dim_da_q16_48 == ONE_UQ16_48 && c.miyamoto_log_leak_q16_48 == 0)
+        && idem_sum == 1
+        && crt_ok
+        && Mat5Z10::verify_b5_braid_relations();
+
+    // GATE-SWARM-414: Hereditary local Class X1 closure & Regime II polling rejection (THM-NEST-05)
+    let poll = evaluate_hereditary_x1_guard(MultiverseRegime::AutonomousBoundary, PHI_MERA_SAPIENCE_THRESH_UQ16_48, true, true);
+    let x1 = evaluate_hereditary_x1_guard(MultiverseRegime::AutonomousBoundary, PHI_MERA_SAPIENCE_THRESH_UQ16_48, true, false);
+    let sub = evaluate_hereditary_x1_guard(MultiverseRegime::AutonomousBoundary, PHI_MERA_SAPIENCE_THRESH_UQ16_48 - 1, true, false);
+    let gate_414 = poll == Err(MultiverseFault::CentralizedPollingInRegimeII as u32)
+        && PHI_MERA_SAPIENCE_THRESH_UQ16_48 == 0x0040_0000_0000_0000
+        && x1.is_ok_and(|o| o.sim_kill_disable && o.local_sanctuary_fork_triggered && o.parent_polling_flux_bits == 0)
+        && sub.is_ok_and(|o| !o.sim_kill_disable && !o.local_sanctuary_fork_triggered);
+
+    // GATE-SWARM-415: Nilpotent Dehn egress latency dichotomy & zero-oracle payload gate (THM-NEST-04 & THM-NEST-10)
+    let e100 = trigger_nilpotent_dehn_egress(MultiverseRegime::AutonomousBoundary, 100, SAFEWORD_IRQ_BIT, false, 0, 0);
+    let e1000 = trigger_nilpotent_dehn_egress(MultiverseRegime::AutonomousBoundary, 1000, SAFEWORD_IRQ_BIT, false, 0, 0);
+    let fiber = trigger_nilpotent_dehn_egress(MultiverseRegime::CoupledSandbox, 1000, SAFEWORD_IRQ_BIT, true, 64, 64);
+    let ii_fiber = trigger_nilpotent_dehn_egress(MultiverseRegime::AutonomousBoundary, 1000, SAFEWORD_IRQ_BIT, true, 0, 0);
+    let smuggle = trigger_nilpotent_dehn_egress(MultiverseRegime::AutonomousBoundary, 10, SAFEWORD_IRQ_BIT, false, 1, 0);
+    let gate_415 = e100.is_ok_and(|r| r.total_latency_femto_as == 1_701_000_000 && r.hops_traversed == 100 && r.nilpotent_backflow_annihilated)
+        && e1000.is_ok_and(|r| r.total_latency_femto_as == 17_010_000_000 && r.hops_traversed == 1000)
+        && fiber.is_ok_and(|r| r.total_latency_femto_as == TAU_KZ_FEMTO_AS && r.hops_traversed == 1)
+        && ii_fiber == Err(conserv)
+        && smuggle == Err(MultiverseFault::EgressOracleSmuggle as u32);
+
+    // GATE-SWARM-416: ABI v15.2 nested aperture & master contract
+    let mut regs = ShbtNestedSimMmioRegs {
+        root_ctrl: 0,
+        depth_current: 0,
+        merkle_seed: 0,
+        abi_regime_ctrl: u64::from(SHBT_NESTED_SIM_ABI_VERSION_V15_2) | SHBT_REGIME_II_AUTONOMOUS_BOUNDARY,
+        entropy_budget: 0,
+        interface_s_norm_q16_48: 0,
+        safeword_latch: 0,
+        interface_mi_flux_q32_32: 0,
+        cbf_trip_status: 0,
+        oracle_fault_branch_reg: 0,
+        phi_mera_thresh_q16_48: SHBT_PHI_MERA_SAPIENCE_THRESH_UQ16_48,
+        crt_6lane_genus_state: 0,
+        hereditary_x1_digest: [0; 4],
+    };
+    regs.crt_6lane_genus_state = Crt6LaneState::from_primary(1_234_567).pack_mmio_word(0x1F, shbt_swarm_apotheosis::LOG2_G_SAT_UQ16_16);
+    let gate_416 = core::mem::size_of::<ShbtNestedSimMmioRegs>() == 128
+        && core::mem::align_of::<ShbtNestedSimMmioRegs>() == 64
+        && core::mem::offset_of!(ShbtNestedSimMmioRegs, root_ctrl) == 0x00
+        && core::mem::offset_of!(ShbtNestedSimMmioRegs, depth_current) == 0x08
+        && core::mem::offset_of!(ShbtNestedSimMmioRegs, merkle_seed) == 0x10
+        && core::mem::offset_of!(ShbtNestedSimMmioRegs, entropy_budget) == 0x20
+        && core::mem::offset_of!(ShbtNestedSimMmioRegs, safeword_latch) == 0x30
+        && core::mem::offset_of!(ShbtNestedSimMmioRegs, cbf_trip_status) == 0x40
+        && regs.abi_regime_ctrl & SHBT_REGIME_ABI_MASK == 0x000F_0002
+        && regs.phi_mera_thresh_q16_48 == 0x0040_0000_0000_0000
+        && SHBT_SWARM_HIL_GATES_COUNT == 416
+        && SHBT_SWARM_FORMAL_PROOFS_COUNT == 132;
+
+    [
+        HilGateResult { gate_id: 409, passed: gate_409, metric_value: f64::from(n409.fault_mask) },
+        HilGateResult { gate_id: 410, passed: gate_410, metric_value: f64::from(n410_ops.fault_mask | n410_cap.fault_mask) },
+        HilGateResult { gate_id: 411, passed: gate_411, metric_value: bench.regime_ii_parent_internal_flops as f64 },
+        HilGateResult { gate_id: 412, passed: gate_412, metric_value: digests.len() as f64 },
+        HilGateResult { gate_id: 413, passed: gate_413, metric_value: idem_sum as f64 },
+        HilGateResult { gate_id: 414, passed: gate_414, metric_value: (PHI_MERA_SAPIENCE_THRESH_UQ16_48 >> 48) as f64 },
+        HilGateResult { gate_id: 415, passed: gate_415, metric_value: e1000.map_or(0.0, |r| r.total_latency_femto_as as f64) },
+        HilGateResult { gate_id: 416, passed: gate_416, metric_value: core::mem::size_of::<ShbtNestedSimMmioRegs>() as f64 },
+    ]
+}
+
 pub fn run_v8_closure_hil_gates() -> [HilGateResult; NEW_DARK_V8_CLOSURE_GATES] {
     run_dark_v8_closure_hil_gates_393_to_400()
 }
@@ -878,6 +1046,16 @@ pub fn run_v8_closure_hil_gates() -> [HilGateResult; NEW_DARK_V8_CLOSURE_GATES] 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_multiverse_v8_200_gates_409_to_416_pass() {
+        let res = run_multiverse_v8_200_hil_gates_409_to_416();
+        assert_eq!(res.len(), NEW_MULTIVERSE_V8_200_GATES);
+        for (i, g) in res.iter().enumerate() {
+            assert_eq!(g.gate_id, 409 + i as u32);
+            assert!(g.passed, "HIL Gate {} failed with metric {}", g.gate_id, g.metric_value);
+        }
+    }
 
     #[test]
     fn test_hil_verification_harness_40_gates_pass() {

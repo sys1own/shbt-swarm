@@ -2,7 +2,7 @@
  * include/shbt_swarm_mmio.h
  * Bare-Metal C11 Register, Cognitive, Universal Synthesis & MAR-312X Reactor Specification
  * Phase 5C: SHBT-AEGIS-ABSOLUTE Causal Horizon Isolation (SHBT-MAR-312X)
- * Base Physical Address: 0x70000000 / 0x80000000 (832-Byte 13-Cacheline ABI v15.0 Contract)
+ * Base Physical Address: 0x70000000 / 0x80000000 (832-Byte 13-Cacheline ABI v15.2 Contract)
  */
 
 #ifndef SHBT_SWARM_MMIO_H
@@ -15,15 +15,16 @@
 #include "shbt_nested_sim_abi.h"
 
 #define SHBT_SWARM_MMIO_MAGIC              0x53484254UL /* "SHBT" */
-#define SHBT_SWARM_ABI_VERSION             0x000F0312U /* ABI v15.0 */
+#define SHBT_SWARM_ABI_VERSION             0x000F0312U /* ABI v15 Major Magic (Preserved for CL12) */
+#define SHBT_SWARM_ABI_MINOR_REV           2U          /* Release v8.200 / ABI v15.2 */
 #define SHBT_SWARM_ABI_VERSION_V12         0x000C0312UL
 #define SHBT_SWARM_ABI_VERSION_V13         0x000D0312UL
 #define SHBT_SWARM_ABI_VERSION_V14         0x000E0312UL
 #define SHBT_SWARM_ABI_VERSION_V15         0x000F0312UL
 #define SHBT_SWARM_MMIO_ABI_V14_MAGIC      ((uint32_t)0x000E0312UL)
 #define SHBT_SWARM_MMIO_ABI_V15_MAGIC      ((uint32_t)0x000F0312UL)
-#define SHBT_SWARM_FORMAL_PROOFS_COUNT     116U        /* 116 Formal Z3 Theorems UNSAT */
-#define SHBT_SWARM_HIL_GATES_COUNT         392U        /* 392 HIL Verification Gates PASS */
+#define SHBT_SWARM_FORMAL_PROOFS_COUNT     132U        /* 132 Formal Z3 Theorems UNSAT */
+#define SHBT_SWARM_HIL_GATES_COUNT         416U        /* 416 HIL Verification Gates PASS */
 #define SHBT_SWARM_MMIO_TOTAL_SIZE         832U
 #define SHBT_SWARM_MMIO_TOTAL_SIZE_BYTES   832U
 #define SHBT_SWARM_CACHE_LINE_BYTES        64U
@@ -101,6 +102,11 @@
 #define SHBT_AEGIS_VACUUM_DECAY_LOCK        ((uint32_t)0x00000020UL)
 #define SHBT_AEGIS_ADM_MONOPOLE_NULL_LOCK   ((uint32_t)0x00000040UL)
 #define SHBT_OMEGA_CROSS_LAPSE_AIRGAP_LOCK  ((uint32_t)0x00000080UL)
+#define SHBT_AEGIS_LAYER_ALL_6_ACTIVE       ((uint32_t)0x0000003FUL)
+#define SHBT_AEGIS_COBORDISM_PINCH_LOCKED   ((uint32_t)0x00000080UL)
+#define SHBT_AEGIS_DEHN_INGRESS_DIODE_EN    ((uint32_t)0x00000100UL)
+#define SHBT_OMEGA_KMS_REACTIVE_CLOSED      ((uint32_t)0x00000200UL)
+#define SHBT_LOGOS_STAGE2_PURE_DARK_LOCK    ((uint32_t)0x00000400UL)
 
 /* Phase 5C SHBT-AEGIS-ABSOLUTE Fault Bitmasks */
 #ifndef SHBT_SWARM_FAULT_CBF_VIOLATION
@@ -730,9 +736,9 @@ typedef struct SHBT_ALIGN64 {
     volatile uint64_t cl11_secded_syndrome;        /* 0x02F8: 7x Hamming(72,64) syndromes + CRC8 */
 } shbt_aegis_absolute_cl11_t;
 
-/* === CACHELINE 12 (Offsets 0x0300 .. 0x033F): ABI v15.0 Dark-OS / Dark-ZPE Registers (64 bytes) === */
+/* === CACHELINE 12 (Offsets 0x0300 .. 0x033F): ABI v15.2 Dark-OS / Dark-ZPE Registers (64 bytes) === */
 typedef struct SHBT_ALIGN64 {
-    volatile uint32_t dark_os_abi_magic;        /* 0x0300: 0x000F0312 (ABI v15.0 magic) */
+    volatile uint32_t dark_os_abi_magic;        /* 0x0300: 0x000F0312 (ABI v15.2 magic) */
     volatile uint32_t dark_os_zpe_ctrl_flags;   /* 0x0304: Dark-OS & Dark-ZPE latch flags */
     volatile uint64_t voa_crt_primary_state;    /* 0x0308: Active primary [0..2901359] & VOA opcode */
     volatile uint64_t kz_clock_period_femto_as; /* 0x0310: 17,010,000 femto-as (17.010000 as) */
@@ -755,6 +761,31 @@ static inline uint8_t shbt_hamming72_64_syndrome(uint64_t word) {
     uint8_t overall = (uint8_t)__builtin_parity((unsigned int)syn ^ (unsigned int)p6);
     return (uint8_t)(syn | (overall << 7));
 }
+
+/* === Cache Line 5 foundry / Elysium biosphere overlay types === */
+typedef struct SHBT_ALIGN64 {
+    volatile uint32_t cl5_foundry_mode;
+    volatile uint32_t cl5_foundry_fault;
+    volatile uint64_t cl5_foundry_throughput;
+    volatile uint64_t cl5_foundry_exergy_q32_32;
+    volatile uint64_t cl5_foundry_dissipation;
+    volatile uint32_t cl5_foundry_status;
+    volatile uint32_t cl5_foundry_reserved0;
+    volatile uint64_t cl5_foundry_reserved1;
+    volatile uint64_t cl5_foundry_reserved2;
+    volatile uint64_t cl5_foundry_reserved3;
+} shbt_swarm_cl5_foundry_t;
+
+typedef struct SHBT_ALIGN64 {
+    volatile double elysium_pocket_lapse_alpha;
+    volatile double elysium_coriolis_residual_norm;
+    volatile double elysium_weyl_electric_norm;
+    volatile double elysium_israel_splice_stress;
+    volatile double biosphere_lyapunov_v;
+    volatile double biosphere_lyapunov_v_dot;
+    volatile double biosphere_chnops_conservation_margin;
+    volatile double biosphere_dark_shunt_flow_fraction;
+} shbt_swarm_cl5_elysium_biosphere_t;
 
 /* ==========================================================================
  * SHBT-MMIO-SWARM v15 REGISTER BLOCK (832 BYTES / 13 CACHE LINES)
@@ -795,8 +826,8 @@ typedef struct __attribute__((aligned(64))) shbt_swarm_mmio_regs {
 
     /* --- Cache Line 3 (0x00C0..0x00FF): Microkernel Control & Audit Header --- */
     uint32_t abi_version;                     /* 0x00C0: 0x000F0312 */
-    uint32_t formal_proofs_unsat_count;       /* 0x00C4: 116 */
-    uint32_t hil_gates_pass_count;            /* 0x00C8: 392 */
+    uint32_t formal_proofs_unsat_count;       /* 0x00C4: 132 */
+    uint32_t hil_gates_pass_count;            /* 0x00C8: 416 */
     uint32_t active_phase_mask;               /* 0x00CC: 0x000000FF (Phases 1..6 + 5C) */
     uint64_t heartbeat_monotonic_ticks;       /* 0x00D0: Cycle counter */
     uint64_t reserved_v6_pad[5];              /* 0x00D8..0x00FF: Pad to 0x0100 */
@@ -815,8 +846,12 @@ typedef struct __attribute__((aligned(64))) shbt_swarm_mmio_regs {
     float    branch_prune_entropy_debt;       /* 0x0134: Unitary prune entropy == 0.0 */
     uint64_t v7_reserved_tail;                /* 0x0138: Cache-line closure to 0x0140 */
 
-    /* --- Cache Line 5 (0x0140..0x017F): ABI v8 Reserved Pad (64 bytes) --- */
-    uint64_t reserved_v8_pad[8];              /* 0x0140..0x017F: 64 bytes pad */
+    /* === Cache Line 5 (0x0140..0x017F): ABI v14.0 Foundry / Elysium Biosphere Overlay (64 bytes) === */
+    union {
+        uint64_t reserved_v8_pad[8];                    /* 0x0140..0x017F: legacy 64-byte pad alias */
+        shbt_swarm_cl5_foundry_t cl5_foundry;           /* Foundry overlay */
+        shbt_swarm_cl5_elysium_biosphere_t elysium_biosphere; /* Zero-Coriolis Elysium overlay */
+    };
 
     /* === CACHELINE 6 (Offsets 0x0180 .. 0x01BF): Target Research Closures (64 bytes) === */
     double   gw_memory_residual_strain_norm;          /* 0x0180: <= 1.0e-120 */
@@ -855,8 +890,8 @@ typedef struct __attribute__((aligned(64))) shbt_swarm_mmio_regs {
     double   omega_throat_shear_mpa;          /* 0x0258: < 1.0e-6 MPa (7.85e-9 MPa) */
     double   omega_bondi_hoyle_msun_yr;       /* 0x0260: >= 20.0 M_sun/yr */
     uint64_t power_bus_arbiter_flags;         /* 0x0268: Dual-Reactor Arbiter state flags */
-    uint32_t hil_gates_pass_mask;             /* 0x0270: 32-bit HIL pass-mask window (392/392 PASS) */
-    uint32_t hil_status_code;                 /* 0x0274: 0x00000392 (392/392 PASS) */
+    uint32_t hil_gates_pass_mask;             /* 0x0270: 32-bit HIL pass-mask window (416/416 PASS) */
+    uint32_t hil_status_code;                 /* 0x0274: 0x00000400 nominal HIL status (416/416 PASS) */
     uint64_t crc64_iso_checksum;              /* 0x0278: CRC-64-ISO hardware seal */
 
     /* === CACHELINE 10 (Offsets 0x0280 .. 0x02BF): Continuous RMHD Divertor & Constellation Aperture (64 bytes) === */
@@ -865,7 +900,7 @@ typedef struct __attribute__((aligned(64))) shbt_swarm_mmio_regs {
     /* === CACHELINE 11 (Offsets 0x02C0 .. 0x02FF): ABI v14.0 SHBT-AEGIS-ABSOLUTE Isolation Registers (64 bytes) === */
     shbt_aegis_absolute_cl11_t cl11_aegis_absolute;
 
-    /* === CACHELINE 12 (Offsets 0x0300 .. 0x033F): ABI v15.0 Dark-OS / Dark-ZPE Registers (64 bytes) === */
+    /* === CACHELINE 12 (Offsets 0x0300 .. 0x033F): ABI v15.2 Dark-OS / Dark-ZPE Registers (64 bytes) === */
     shbt_dark_os_zpe_cl12_t cl12_dark_os_zpe;
 } shbt_swarm_mmio_regs_t;
 
@@ -874,6 +909,10 @@ _Static_assert(sizeof(shbt_mmio_cacheline_10_divertor_t) == 64,
                "Cache Line 10 must be 64 bytes");
 _Static_assert(sizeof(shbt_aegis_absolute_cl11_t) == 64,
                "Cache Line 11 must be 64 bytes");
+_Static_assert(sizeof(shbt_swarm_cl5_foundry_t) == 64,
+               "Cache Line 5 foundry overlay must be 64 bytes");
+_Static_assert(sizeof(shbt_swarm_cl5_elysium_biosphere_t) == 64,
+               "Cache Line 5 Elysium biosphere overlay must be 64 bytes");
 _Static_assert(sizeof(shbt_dark_os_zpe_cl12_t) == 64,
                "Cache Line 12 must be 64 bytes");
 _Static_assert(sizeof(shbt_swarm_mmio_regs_t) == 832,
@@ -1325,7 +1364,7 @@ typedef struct __attribute__((aligned(64))) {
 
 typedef shbt_swarm_mmio_v14_t shbt_swarm_mmio_v14;
 
-/* --- Master 832-Byte ABI v15.0 Contract (13 Cache Lines) --- */
+/* --- Master 832-Byte ABI v15.2 Contract (13 Cache Lines) --- */
 typedef struct __attribute__((aligned(64))) {
     shbt_swarm_mmio_v14_t legacy_v14;
     shbt_dark_os_zpe_cl12_t cl12_dark_os_zpe;
@@ -1363,8 +1402,8 @@ _Static_assert(sizeof(shbt_swarm_mmio_v14_t) == 768U, "ABI v14.0 MMIO struct mus
 _Static_assert(alignof(shbt_swarm_mmio_v14_t) == 64U, "ABI v14.0 MMIO struct must be 64-byte aligned");
 _Static_assert(offsetof(shbt_swarm_mmio_v14_t, cl11_aegis_absolute) == 704U, "Cache Line 11 must start at offset 0x02C0");
 _Static_assert(sizeof(shbt_dark_os_zpe_cl12_t) == 64U, "Cache Line 12 (shbt_dark_os_zpe_cl12_t) must equal 64 bytes");
-_Static_assert(sizeof(shbt_swarm_mmio_v15_t) == 832U, "ABI v15.0 MMIO struct must equal 832 bytes (13 cache lines)");
-_Static_assert(alignof(shbt_swarm_mmio_v15_t) == 64U, "ABI v15.0 MMIO struct must be 64-byte aligned");
+_Static_assert(sizeof(shbt_swarm_mmio_v15_t) == 832U, "ABI v15.2 MMIO struct must equal 832 bytes (13 cache lines)");
+_Static_assert(alignof(shbt_swarm_mmio_v15_t) == 64U, "ABI v15.2 MMIO struct must be 64-byte aligned");
 _Static_assert(offsetof(shbt_swarm_mmio_v15_t, cl12_dark_os_zpe) == 768U, "Cache Line 12 must start at byte offset 768 (0x0300)");
 _Static_assert(offsetof(shbt_swarm_mmio_v13_t, mar_omega) == 64U, "MAR-OMEGA aperture must start at Cache Line 1 (0x040)");
 _Static_assert(offsetof(shbt_swarm_mmio_v13_t, harvest) == 320U, "Universal Harvest aperture must start at Cache Line 5 (0x140)");

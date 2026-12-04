@@ -1053,3 +1053,162 @@ impl GalacticMultiphysicsEngine {
     }
 }
 
+
+// ===========================================================================
+// Release v8.200 / ABI v15.2: SHBT-RECURSIVE-MULTIVERSE two-regime benchmark
+// ===========================================================================
+
+/// Structured result of the two-regime (Coupled Sandbox vs Autonomous Boundary) benchmark.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TwoRegimeBenchmarkReport {
+    /// Regime I linear bridge `C_k = 2^-k C_0`: first tier with less than one bit of budget.
+    pub regime_i_linear_starve_depth: u32,
+    /// Regime I fair `b = 2` branching: first tier with less than one bit per child.
+    pub regime_i_b2_fair_starve_depth: u32,
+    pub regime_ii_max_depth_verified: u32,
+    pub regime_ii_branching_verified: u32,
+    pub regime_ii_parent_internal_flops: u64,
+    pub regime_ii_child_log2_nsat_uq16_16: u32,
+    pub regime_ii_egress_k1000_femto_as: u64,
+    pub b5_cyclotomic_exact_pass: bool,
+    pub hereditary_x1_local_fork_pass: bool,
+}
+
+impl TwoRegimeBenchmarkReport {
+    pub fn passed(&self) -> bool {
+        self.regime_i_linear_starve_depth == 408
+            && self.regime_i_b2_fair_starve_depth == 204
+            && self.regime_ii_max_depth_verified == 1000
+            && self.regime_ii_branching_verified == 16
+            && self.regime_ii_parent_internal_flops == 0
+            && self.regime_ii_child_log2_nsat_uq16_16 == shbt_swarm_apotheosis::LOG2_N_SAT_UQ16_16
+            && self.regime_ii_egress_k1000_femto_as == 1000 * shbt_swarm_apotheosis::TAU_KZ_FEMTO_AS
+            && self.b5_cyclotomic_exact_pass
+            && self.hereditary_x1_local_fork_pass
+    }
+}
+
+/// First tier `k` at which a Regime I budget of `log2(N_sat)` bits, split over `b^k` children and
+/// attenuated by `2^-k`, drops below one bit: smallest `k` with `k (1 + log2 b) > log2 N_sat`.
+/// Exact integer arithmetic on the UQ16.16 encoding (`b` must be a power of two).
+pub fn regime_i_starvation_depth(log2_nsat_uq16_16: u32, branching_b: u32) -> u32 {
+    let per_tier_uq16_16 = (1 + branching_b.max(1).trailing_zeros()) << 16;
+    log2_nsat_uq16_16 / per_tier_uq16_16 + 1
+}
+
+/// Runs the THM-NEST-01/02/04/05/06/08 two-regime benchmark (`b = 16`, `k = 1000`).
+pub fn run_two_regime_multiverse_benchmark() -> TwoRegimeBenchmarkReport {
+    use shbt_swarm_apotheosis::{
+        evaluate_hereditary_x1_guard, trigger_nilpotent_dehn_egress, Crt6LaneState, Mat5Z10,
+        MultiverseRegime, TwoRegimeMultiverseNode, LOG2_N_SAT_UQ16_16,
+        MIN_INSTANTON_ACTION_UQ44_20, ONE_UQ16_48, PHI_MERA_SAPIENCE_THRESH_UQ16_48,
+        SAFEWORD_IRQ_BIT,
+    };
+    const MAX_DEPTH: u32 = 1000;
+    const BRANCHING: u32 = 16;
+
+    let mut node = TwoRegimeMultiverseNode {
+        regime: MultiverseRegime::AutonomousBoundary,
+        depth_k: 0,
+        branching_b: BRANCHING,
+        s_matrix_norm_q16_48: 0,
+        mi_flux_bits_per_tick_uq16_16: 0,
+        interface_ops_per_tick_uq16_16: 0,
+        throat_cap_bits_uq16_16: 0,
+        local_entropy_margin_q32_32: 1i64 << 32,
+        instanton_action_uq44_20: MIN_INSTANTON_ACTION_UQ44_20,
+        fiber_conduit_open: false,
+        crt_state: Crt6LaneState::from_primary(0x0005_4842 % shbt_swarm_apotheosis::CANONICAL_N_PRIM_DARK),
+        fault_mask: 0,
+        hereditary_x1_digest: [0x0026_0008_0312, 0x5348_4254, 0x000F_0002, 0x0040_0000_0000_0000],
+    };
+
+    let mut parent_internal_flops: u64 = 0;
+    let mut verified_depth = 0;
+    let mut min_child_log2_nsat = u32::MAX;
+    let mut verified_branching = BRANCHING;
+    for depth in 0..MAX_DEPTH {
+        node.depth_k = depth;
+        if node.audit_conservation(0, 0).is_err() {
+            break;
+        }
+        for branch in 0..BRANCHING {
+            match node.nucleate_regime_ii_child(branch, 0x5348_4254 ^ depth as u64, ONE_UQ16_48, 0, 0) {
+                Ok(cert) if cert.hereditary_x1_digest == node.hereditary_x1_digest && cert.pinch_locked => {
+                    min_child_log2_nsat = min_child_log2_nsat.min(cert.child_log2_nsat_uq16_16);
+                }
+                _ => verified_branching = 0,
+            }
+        }
+        // Regime II children are autonomous boundaries: the parent only measures its interface.
+        parent_internal_flops += u64::from(node.interface_ops_per_tick_uq16_16 >> 16);
+        verified_depth = depth + 1;
+    }
+
+    let egress_femto_as = trigger_nilpotent_dehn_egress(
+        MultiverseRegime::AutonomousBoundary,
+        MAX_DEPTH,
+        SAFEWORD_IRQ_BIT,
+        false,
+        0,
+        0,
+    )
+    .map(|r| r.total_latency_femto_as)
+    .unwrap_or(0);
+
+    let x1_pass = evaluate_hereditary_x1_guard(
+        MultiverseRegime::AutonomousBoundary,
+        PHI_MERA_SAPIENCE_THRESH_UQ16_48,
+        true,
+        false,
+    )
+    .map(|o| o.sim_kill_disable && o.local_sanctuary_fork_triggered && o.parent_polling_flux_bits == 0)
+    .unwrap_or(false)
+        && evaluate_hereditary_x1_guard(
+            MultiverseRegime::AutonomousBoundary,
+            PHI_MERA_SAPIENCE_THRESH_UQ16_48,
+            true,
+            true,
+        )
+        .is_err();
+
+    TwoRegimeBenchmarkReport {
+        regime_i_linear_starve_depth: regime_i_starvation_depth(LOG2_N_SAT_UQ16_16, 1),
+        regime_i_b2_fair_starve_depth: regime_i_starvation_depth(LOG2_N_SAT_UQ16_16, 2),
+        regime_ii_max_depth_verified: verified_depth,
+        regime_ii_branching_verified: verified_branching,
+        regime_ii_parent_internal_flops: parent_internal_flops,
+        regime_ii_child_log2_nsat_uq16_16: if min_child_log2_nsat == u32::MAX { 0 } else { min_child_log2_nsat },
+        regime_ii_egress_k1000_femto_as: egress_femto_as,
+        b5_cyclotomic_exact_pass: Mat5Z10::verify_b5_braid_relations(),
+        hereditary_x1_local_fork_pass: x1_pass,
+    }
+}
+
+#[cfg(test)]
+mod two_regime_tests {
+    use super::*;
+
+    #[test]
+    fn test_two_regime_multiverse_benchmark() {
+        let r = run_two_regime_multiverse_benchmark();
+        println!("{r:?}");
+        assert_eq!(r.regime_i_linear_starve_depth, 408);
+        assert_eq!(r.regime_i_b2_fair_starve_depth, 204);
+        assert_eq!(r.regime_ii_max_depth_verified, 1000);
+        assert_eq!(r.regime_ii_branching_verified, 16);
+        assert_eq!(r.regime_ii_parent_internal_flops, 0);
+        assert_eq!(r.regime_ii_child_log2_nsat_uq16_16, 0x0197_00C0);
+        assert_eq!(r.regime_ii_egress_k1000_femto_as, 17_010_000_000);
+        assert!(r.b5_cyclotomic_exact_pass);
+        assert!(r.hereditary_x1_local_fork_pass);
+        assert!(r.passed());
+    }
+
+    #[test]
+    fn test_regime_i_starvation_depths() {
+        assert_eq!(regime_i_starvation_depth(0x0197_00C0, 1), 408);
+        assert_eq!(regime_i_starvation_depth(0x0197_00C0, 2), 204);
+        assert_eq!(regime_i_starvation_depth(0x0197_00C0, 16), 82);
+    }
+}

@@ -4579,6 +4579,69 @@ pub fn evaluate_all_408_gates() -> Vec<GateAuditResult> {
     evaluate_all_400_gates()
 }
 
+/// Executes the 8 Release v8.200 SHBT-RECURSIVE-MULTIVERSE gates (`GATE-SWARM-409` .. `GATE-SWARM-416`).
+pub fn execute_v8_200_multiverse_gates(
+    regs: &mut shbt_swarm_mmio::ShbtSwarmMmioRegs,
+) -> [HilGateRecord; 8] {
+    let harness_results = verification_harness::run_multiverse_v8_200_hil_gates_409_to_416();
+    let audit_clean = regs.audit_v12_invariants() == 0;
+    let v15_clean = audit_clean
+        && core::mem::size_of::<shbt_swarm_mmio::ShbtSwarmMmioRegs>() == 832
+        && regs.cl12_dark_os_zpe.dark_os_abi_magic == shbt_swarm_mmio::SHBT_SWARM_MMIO_ABI_V15_MAGIC;
+
+    let codes: [&'static str; 8] = [
+        "GATE-SWARM-409", "GATE-SWARM-410", "GATE-SWARM-411", "GATE-SWARM-412",
+        "GATE-SWARM-413", "GATE-SWARM-414", "GATE-SWARM-415", "GATE-SWARM-416",
+    ];
+    let theorems: [&'static str; 8] = [
+        "THM-NEST-07", "THM-NEST-08", "THM-NEST-08", "THM-NEST-09",
+        "THM-NEST-06", "THM-NEST-05", "THM-NEST-04/10", "ABI-v15.2",
+    ];
+    let subsystems: [&'static str; 8] = [
+        "shbt-swarm-apotheosis", "shbt-swarm-apotheosis", "shbt-swarm-sim", "shbt-swarm-apotheosis",
+        "shbt-swarm-apotheosis", "shbt-swarm-apotheosis", "shbt-swarm-apotheosis", "shbt-swarm-mmio",
+    ];
+
+    core::array::from_fn(|i| HilGateRecord {
+        gate_id: 409 + (i as u16),
+        code: codes[i],
+        theorem: theorems[i],
+        subsystem: subsystems[i],
+        passed: harness_results[i].passed && v15_clean,
+    })
+}
+
+/// Evaluates all 416 Hardware-in-the-Loop and Formal Verification Gates across Release v8.200 / ABI v15.2
+/// (master `0x000F0312`, nested aperture `0x000F0002`).
+pub fn evaluate_all_416_gates() -> Vec<GateAuditResult> {
+    let mut gates = evaluate_all_400_gates();
+    let mut regs = shbt_swarm_mmio::ShbtSwarmMmioRegs::new_nominal_v15();
+    let records = execute_v8_200_multiverse_gates(&mut regs);
+    let meta = [
+        (9, "WP-9.1 Embedded-Oracle No-Go", "claimed_oracle_bits > paid_ops => fault bit 0", "64 claimed / 0 paid latched bit 0", "Z3 THM-NEST-07 + TwoRegimeMultiverseNode"),
+        (9, "WP-9.2 Regime I Interface Conservation", "I_flux <= Gamma_ops, I_flux <= C_throat, R_entropy >= 0", "ops and throat breaches latched bit 1", "Z3 THM-NEST-08 + TwoRegimeMultiverseNode"),
+        (9, "WP-9.3 Regime II Branching Stress (b = 16, k = 1000)", "||S|| == 0, I_flux == 0, parent FLOPs == 0, child log2 N_sat == 407.0029", "16 x 1000 children / 0 parent FLOPs", "Z3 THM-NEST-08 + run_two_regime_multiverse_benchmark"),
+        (9, "WP-9.4 Finite-Register Non-Preallocation & Boundary Genesis", "N_U0 + N_sat,child <= N_sat,0 rejected, unique (26,8,312) branch digests", "16 unique child seeds", "Z3 THM-NEST-09 + nucleate_regime_ii_child"),
+        (9, "WP-9.5 Kirillov-Ostrik / CRT / B5 / Miyamoto", "d_A != 1 rejected, sum e_i == 1 mod 2901360, B5 exact, eps_log == 0", "d_A = 1.618 rejected / B5 exact", "Z3 THM-NEST-06 + Mat5Z10 + Crt6LaneState"),
+        (9, "WP-9.6 Hereditary Local Class X1 Closure", "Phi_MERA >= 64.0 bits => local SIM_KILL_DISABLE, Regime II polling rejected", "64.0 bits / polling flux 0", "Z3 THM-NEST-05 + evaluate_hereditary_x1_guard"),
+        (9, "WP-9.7 Nilpotent Dehn Egress & Zero-Oracle Gate", "T_egress = k * 17.010 as (Regime II), 17.010 as only on funded Regime I fiber", "1701.000 as / 17010.000 as / smuggle bit 4", "Z3 THM-NEST-04/10 + trigger_nilpotent_dehn_egress"),
+        (9, "WP-9.8 ABI v15.2 Nested Aperture Contract", "128 B / 64 B align / 0x000F0002 / 13 registers @ 0x7000B000", "128 B / 0x000F0002 verified", "C11 _Static_assert + Rust const layout asserts"),
+    ];
+    for (rec, (phase, subsys, criterion, meas, method)) in records.iter().zip(meta.iter()) {
+        gates.push(GateAuditResult {
+            gate_id: rec.code,
+            phase: *phase,
+            subsystem: subsys,
+            invariant_criterion: criterion,
+            target_bound: criterion,
+            measured_value: meas.to_string(),
+            verification_method: method,
+            passed: rec.passed,
+        });
+    }
+    gates
+}
+
 /// Evaluates all 392 Hardware-in-the-Loop and Formal Verification Gates across ABI v15.0 (`0x000F0312`).
 pub fn evaluate_all_392_gates() -> Vec<GateAuditResult> {
     evaluate_all_400_gates()
@@ -4732,6 +4795,17 @@ mod tests {
     fn test_all_408_gates_pass() {
         let gates = evaluate_all_408_gates();
         assert_eq!(gates.len(), 408);
+        for g in &gates {
+            assert!(g.passed, "Gate {} failed: {}", g.gate_id, g.measured_value);
+        }
+    }
+
+    #[test]
+    fn test_all_416_gates_pass() {
+        let gates = evaluate_all_416_gates();
+        assert_eq!(gates.len(), 416);
+        assert_eq!(gates[408].gate_id, "GATE-SWARM-409");
+        assert_eq!(gates[415].gate_id, "GATE-SWARM-416");
         for g in &gates {
             assert!(g.passed, "Gate {} failed: {}", g.gate_id, g.measured_value);
         }

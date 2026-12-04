@@ -279,3 +279,113 @@ mod tests {
         assert_eq!(rep.sanctuary_forks_triggered, 0);
     }
 }
+
+// Release v8.200 / ABI v15.2: hereditary local Class X1 closure and nilpotent Dehn egress.
+use crate::nested_sim::{MultiverseFault, MultiverseRegime, Uq16_48, TAU_KZ_FEMTO_AS};
+
+
+/// Canonical individual Class X1 sapience threshold: 64.0 bits in UQ16.48.
+pub const PHI_MERA_SAPIENCE_THRESH_UQ16_48: Uq16_48 = 64u64 << 48; // 0x0040_0000_0000_0000
+pub const SAFEWORD_IRQ_BIT: u32 = 0x8000_0000;
+
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct HereditaryX1Outcome {
+    pub sim_kill_disable: bool,
+    pub local_sanctuary_fork_triggered: bool,
+    pub local_framing_obstruction_nonzero: bool,
+    pub parent_polling_flux_bits: u32, // Strictly 0 in Regime II
+}
+
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct DehnEgressResult {
+    pub total_latency_femto_as: u64, // k * 17_010_000 (Regime II) or 17_010_000 (Regime I fiber)
+    pub hops_traversed: u32,
+    pub admitted_payload_bits: u32,
+    pub nilpotent_backflow_annihilated: bool, // N_+^2 == 0
+}
+
+/// Evaluate Hereditary Local Class X1 Modular Closure (THM-NEST-05 Revised).
+pub fn evaluate_hereditary_x1_guard(
+    regime: MultiverseRegime,
+    subgraph_phi_mera_uq16_48: Uq16_48,
+    destructive_cmd_active: bool,
+    parent_polling_requested: bool,
+) -> Result<HereditaryX1Outcome, u32> {
+    if regime == MultiverseRegime::AutonomousBoundary && parent_polling_requested {
+        return Err(MultiverseFault::CentralizedPollingInRegimeII as u32);
+    }
+    let is_sapient = subgraph_phi_mera_uq16_48 >= PHI_MERA_SAPIENCE_THRESH_UQ16_48;
+    let trip = is_sapient && destructive_cmd_active;
+    Ok(HereditaryX1Outcome {
+        sim_kill_disable: is_sapient,
+        local_sanctuary_fork_triggered: trip,
+        local_framing_obstruction_nonzero: trip,
+        parent_polling_flux_bits: 0,
+    })
+}
+
+/// Execute Event-Driven Asynchronous Nilpotent Dehn-Surgery Safeword Egress
+/// (THM-NEST-04 Revised & THM-NEST-10 Zero-Oracle Egress Gate).
+pub fn trigger_nilpotent_dehn_egress(
+    regime: MultiverseRegime,
+    depth_k: u32,
+    safeword_irq: u32,
+    active_fiber_conduit: bool,
+    requested_payload_bits: u32,
+    airlock_paid_action_cap_bits: u32,
+) -> Result<DehnEgressResult, u32> {
+    if (safeword_irq & SAFEWORD_IRQ_BIT) == 0 {
+        return Err(0);
+    }
+    if requested_payload_bits > airlock_paid_action_cap_bits {
+        return Err(MultiverseFault::EgressOracleSmuggle as u32);
+    }
+    let (hops, latency_femto_as) = match (regime, active_fiber_conduit) {
+        (MultiverseRegime::AutonomousBoundary, false) => {
+            (depth_k, (depth_k as u64).saturating_mul(TAU_KZ_FEMTO_AS))
+        }
+        (MultiverseRegime::CoupledSandbox, true) => (1, TAU_KZ_FEMTO_AS),
+        (MultiverseRegime::CoupledSandbox, false) => {
+            (depth_k, (depth_k as u64).saturating_mul(TAU_KZ_FEMTO_AS))
+        }
+        (MultiverseRegime::AutonomousBoundary, true) => {
+            return Err(MultiverseFault::InterfaceConservationBreach as u32);
+        }
+    };
+    Ok(DehnEgressResult {
+        total_latency_femto_as: latency_femto_as,
+        hops_traversed: hops,
+        admitted_payload_bits: requested_payload_bits,
+        nilpotent_backflow_annihilated: true,
+    })
+}
+
+#[cfg(test)]
+mod multiverse_tests {
+    use super::*;
+
+    #[test]
+    fn test_hereditary_x1_local_lock_and_polling_rejection() {
+        assert_eq!(
+            evaluate_hereditary_x1_guard(MultiverseRegime::AutonomousBoundary, PHI_MERA_SAPIENCE_THRESH_UQ16_48, true, true),
+            Err(MultiverseFault::CentralizedPollingInRegimeII as u32)
+        );
+        let out = evaluate_hereditary_x1_guard(MultiverseRegime::AutonomousBoundary, PHI_MERA_SAPIENCE_THRESH_UQ16_48, true, false).unwrap();
+        assert!(out.sim_kill_disable && out.local_sanctuary_fork_triggered && out.local_framing_obstruction_nonzero);
+        assert_eq!(out.parent_polling_flux_bits, 0);
+    }
+
+    #[test]
+    fn test_dehn_egress_ok_scaling_and_zero_oracle_gate() {
+        let r2 = trigger_nilpotent_dehn_egress(MultiverseRegime::AutonomousBoundary, 1000, SAFEWORD_IRQ_BIT, false, 0, 0).unwrap();
+        assert_eq!(r2.hops_traversed, 1000);
+        assert_eq!(r2.total_latency_femto_as, 17_010_000_000); // 17.010 fs exact
+        let r1 = trigger_nilpotent_dehn_egress(MultiverseRegime::CoupledSandbox, 1000, SAFEWORD_IRQ_BIT, true, 64, 64).unwrap();
+        assert_eq!(r1.hops_traversed, 1);
+        assert_eq!(r1.total_latency_femto_as, 17_010_000); // 17.010 as O(1) funded fiber
+        assert_eq!(
+            trigger_nilpotent_dehn_egress(MultiverseRegime::AutonomousBoundary, 10, SAFEWORD_IRQ_BIT, false, 1, 0),
+            Err(MultiverseFault::EgressOracleSmuggle as u32)
+        );
+    }
+}

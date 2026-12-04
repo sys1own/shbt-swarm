@@ -33,8 +33,9 @@ pub const SHBT_SWARM_MMIO_ABI_V14_MAGIC: u32 = 0x000E_0312;
 pub const SHBT_SWARM_MMIO_ABI_V15_MAGIC: u32 = 0x000F_0312;
 pub const SHBT_SWARM_CHANNELS_TOTAL: u32 = 312;
 pub const SHBT_SWARM_CFT_SLOTS_TOTAL: u32 = 346;
-pub const SHBT_SWARM_FORMAL_PROOFS_COUNT: u32 = 128;
-pub const SHBT_SWARM_HIL_GATES_COUNT: u32 = 408;
+pub const SHBT_SWARM_FORMAL_PROOFS_COUNT: u32 = 132;
+pub const SHBT_SWARM_HIL_GATES_COUNT: u32 = 416;
+pub const SHBT_SWARM_ABI_MINOR_REV: u32 = 2;
 pub const SHBT_SWARM_DIVERTOR_BASE_ADDR: u64 = 0x7F00_0800;
 
 pub const DIV_STATUS_LAMINAR: u32 = 1 << 0;
@@ -560,19 +561,47 @@ const _: () = {
     assert!(size_of::<ShbtDenseMatterMmioRegs>() == 160);
 };
 
+pub const SHBT_NESTED_SIM_ABI_VERSION_V15_2: u32 = 0x000F_0002;
+pub const SHBT_NESTED_SIM_ABI_REGIME_CTRL_ADDR: u64 = 0x7000_B018;
+pub const SHBT_NESTED_SIM_INTERFACE_SNORM_ADDR: u64 = 0x7000_B028;
+pub const SHBT_NESTED_SIM_INTERFACE_MIFLUX_ADDR: u64 = 0x7000_B038;
+pub const SHBT_NESTED_SIM_ORACLE_BRANCH_ADDR: u64 = 0x7000_B048;
+pub const SHBT_NESTED_SIM_PHI_MERA_THRESH_ADDR: u64 = 0x7000_B050;
+pub const SHBT_NESTED_SIM_CRT_GENUS_STATE_ADDR: u64 = 0x7000_B058;
+pub const SHBT_NESTED_SIM_HERED_X1_DIGEST_ADDR: u64 = 0x7000_B060;
+pub const SHBT_DARK_N_PRIM_MODULUS: u32 = 2_901_360;
+pub const SHBT_DARK_D_COND_MODULUS: u32 = 362_670;
+pub const SHBT_KZ_CLOCK_FEMTO_AS: u64 = 17_010_000;
+pub const SHBT_PHI_MERA_SAPIENCE_THRESH_UQ16_48: u64 = 64u64 << 48;
+pub const SHBT_REGIME_ABI_MASK: u64 = 0x0000_0000_FFFF_FFFF;
+pub const SHBT_REGIME_MODE_MASK: u64 = 0x3 << 32;
+pub const SHBT_REGIME_I_COUPLED_SANDBOX: u64 = 0x1 << 32;
+pub const SHBT_REGIME_II_AUTONOMOUS_BOUNDARY: u64 = 0x2 << 32;
+pub const SHBT_REGIME_PINCH_LOCKED_BIT: u64 = 1 << 34;
+pub const SHBT_REGIME_HEREDITARY_X1_COMPILED_BIT: u64 = 1 << 35;
+pub const SHBT_REGIME_MIYAMOTO_ZERO_LEAK_BIT: u64 = 1 << 36;
+pub const SHBT_REGIME_FIBER_CONDUIT_OPEN_BIT: u64 = 1 << 37;
+pub const SHBT_REGIME_BRAUER_PICARD_LOCK_BIT: u64 = 1 << 38;
+
+/// Phase 6.1 ABI v15.2 nested simulation aperture (128 B @ `0x7000_B000`).
+/// The six legacy v9.0/v13.0 registers keep their offsets; the former padding
+/// words carry the two-regime multiverse registers.
 #[repr(C, align(64))]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ShbtNestedSimMmioRegs {
     pub root_ctrl: u64,
     pub depth_current: u64,
     pub merkle_seed: u64,
-    pub _pad0: u64,
+    pub abi_regime_ctrl: u64,
     pub entropy_budget: u64,
-    pub _pad1: u64,
+    pub interface_s_norm_q16_48: u64,
     pub safeword_latch: u64,
-    pub _pad2: u64,
+    pub interface_mi_flux_q32_32: i64,
     pub cbf_trip_status: u64,
-    pub _pad3: [u64; 7],
+    pub oracle_fault_branch_reg: u64,
+    pub phi_mera_thresh_q16_48: u64,
+    pub crt_6lane_genus_state: u64,
+    pub hereditary_x1_digest: [u64; 4],
 }
 
 const _: () = {
@@ -581,9 +610,19 @@ const _: () = {
     assert!(offset_of!(ShbtNestedSimMmioRegs, root_ctrl) == 0x00);
     assert!(offset_of!(ShbtNestedSimMmioRegs, depth_current) == 0x08);
     assert!(offset_of!(ShbtNestedSimMmioRegs, merkle_seed) == 0x10);
+    assert!(offset_of!(ShbtNestedSimMmioRegs, abi_regime_ctrl) == 0x18);
     assert!(offset_of!(ShbtNestedSimMmioRegs, entropy_budget) == 0x20);
+    assert!(offset_of!(ShbtNestedSimMmioRegs, interface_s_norm_q16_48) == 0x28);
     assert!(offset_of!(ShbtNestedSimMmioRegs, safeword_latch) == 0x30);
+    assert!(offset_of!(ShbtNestedSimMmioRegs, interface_mi_flux_q32_32) == 0x38);
     assert!(offset_of!(ShbtNestedSimMmioRegs, cbf_trip_status) == 0x40);
+    assert!(offset_of!(ShbtNestedSimMmioRegs, oracle_fault_branch_reg) == 0x48);
+    assert!(offset_of!(ShbtNestedSimMmioRegs, phi_mera_thresh_q16_48) == 0x50);
+    assert!(offset_of!(ShbtNestedSimMmioRegs, crt_6lane_genus_state) == 0x58);
+    assert!(offset_of!(ShbtNestedSimMmioRegs, hereditary_x1_digest) == 0x60);
+    assert!(SHBT_DARK_N_PRIM_MODULUS == 16 * 3 * 5 * 7 * 11 * 157);
+    assert!(SHBT_DARK_N_PRIM_MODULUS == 8 * SHBT_DARK_D_COND_MODULUS);
+    assert!(SHBT_PHI_MERA_SAPIENCE_THRESH_UQ16_48 == 0x0040_0000_0000_0000);
 };
 
 macro_rules! const_assert {

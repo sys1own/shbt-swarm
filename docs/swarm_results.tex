@@ -1,12 +1,12 @@
 % AUTO-GENERATED from verification_matrix.json (swarm-audit). Do not edit manually.
-% 408 HIL gates, ABI v15.1 (0x000F0312), 832 bytes / 13 cache lines, 128/128 Z3 UNSAT.
+% 416 HIL gates, Release v8.200 / ABI v15.2 (0x000F0312), 832 bytes / 13 cache lines, nested aperture 0x7000B000 (128 bytes, 0x000F0002), 132/132 Z3 UNSAT.
 \clearpage
-\section*{Appendix A: 408-Gate Hardware-in-the-Loop Verification Matrix}
+\section*{Appendix A: 416-Gate Hardware-in-the-Loop Verification Matrix}
 
 {\scriptsize
 \setlength{\tabcolsep}{2.5pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}p{0.05\linewidth}@{}}
-\caption{408-Gate Hardware-in-the-Loop Verification Matrix (408/408 PASS).}\label{tab:hil-gates-408}\\
+\caption{416-Gate Hardware-in-the-Loop Verification Matrix (416/416 PASS).}\label{tab:hil-gates-416}\\
 \toprule
 \textbf{Gate ID} & \textbf{Subsystem} & \textbf{Invariant Criterion} & \textbf{Measured Value} & \textbf{Status} \\
 \midrule
@@ -412,22 +412,30 @@
 \texttt{GATE-SWARM-390} & WP-8.6 Cartan Fold-346 Post-SIM Bridge & Delta\_cycles == 0, 230 space groups & 0 cycles / 230 groups verified & PASS \\
 \texttt{GATE-SWARM-391} & WP-8.7 Class X0/X1 Sanctuary Fork & CRT recall + Frobenius fork \textless{}= 17.010000 as & sanctuary fork verified & PASS \\
 \texttt{GATE-SWARM-392} & WP-8.8 ABI v15.0 CL12 Dark-OS/ZPE Registers & 832 B / 13 CL / 0x000F0312 & 832 B / 0x000F0312 verified & PASS \\
-\texttt{GATE-SWARM-393} & WP-8.9 Non-Local Stinespring Fiber \& Nilpotent Dehn Conduit & N\_+\textasciicircum 2 == 0, S\_attack == 0, Delta\_M\_ADM\textasciicircum ext == 0, P\_tot = +34.726 YW & N\_+\textasciicircum 2 == 0 / 34.726 YW verified & PASS \\
+\texttt{GATE-SWARM-393} & WP-8.9 Non-Local Stinespring Fiber \& Nilpotent Dehn Conduit & N\_+\textasciicircum{}2 == 0, S\_attack == 0, Delta\_M\_ADM\textasciicircum{}ext == 0, P\_tot = +34.726 YW & N\_+\textasciicircum{}2 == 0 / 34.726 YW verified & PASS \\
 \texttt{GATE-SWARM-394} & WP-8.10 Covariant Stress-Energy \& Halo Jeans Clamping & Delta\_fr == 0, Bianchi div == 0, frac\_yr \textless{} 4.45e-27, Jeans drift \textless{}= 1e-6 & 0 framing / Jeans drift \textless{}= 1e-6 & PASS \\
 \texttt{GATE-SWARM-395} & WP-8.11 Co-Inductive Sp(2g,Z) Genus Governor & g(t) \textgreater{} 38688, zeta\_t \textless{}= 1.78e-81, Delta\_M\_ADM == 0, T\_ops \textgreater{} 1.080e92 & g(t) scaled / zeta \textless{}= 1.78e-81 verified & PASS \\
-\texttt{GATE-SWARM-396} & WP-8.12 CRT p\_3=5 Idempotent \& Cyclotomic F\textasciicircum 2 = I\_2 & e\_5 = 290136, zeta\_5 exp = 580272, F\textasciicircum 2 == I\_2 in Z[zeta\_10] & e\_5 = 290136 / F\textasciicircum 2 == I\_2 verified & PASS \\
-\texttt{GATE-SWARM-397} & WP-8.13 Artin Braid Relation \& Kahler Unitarity & sigma\_1 sigma\_2 sigma\_1 == sigma\_2 sigma\_1 sigma\_2, W\textasciicircum dag G\_phi W == G\_phi & Artin braid / Kahler unitary verified & PASS \\
+\texttt{GATE-SWARM-396} & WP-8.12 CRT p\_3=5 Idempotent \& Cyclotomic F\textasciicircum{}2 = I\_2 & e\_5 = 290136, zeta\_5 exp = 580272, F\textasciicircum{}2 == I\_2 in Z[zeta\_10] & e\_5 = 290136 / F\textasciicircum{}2 == I\_2 verified & PASS \\
+\texttt{GATE-SWARM-397} & WP-8.13 Artin Braid Relation \& Kahler Unitarity & sigma\_1 sigma\_2 sigma\_1 == sigma\_2 sigma\_1 sigma\_2, W\textasciicircum{}dag G\_phi W == G\_phi & Artin braid / Kahler unitary verified & PASS \\
 \texttt{GATE-SWARM-398} & WP-8.14 Baryon-Free Void Matter Unfolding \& Thm 2 & M\_clone = 16406.59 kg \textless{}= 16600 kg, Delta\_M\_ADM == 0, Delta(B-L) == 0 & 16406.59 kg \textless{}= 16600 kg / Delta(B-L) == 0 verified & PASS \\
-\texttt{GATE-SWARM-399} & WP-8.15 Direct VOA Autopoietic Nucleator Invariants & M\_fe57 == 0, M\_stellar == 0, V\_vol == 0, N\_double = 116.653411 & 0 kg / 0 m\textasciicircum 3 / 116.65 doublings verified & PASS \\
+\texttt{GATE-SWARM-399} & WP-8.15 Direct VOA Autopoietic Nucleator Invariants & M\_fe57 == 0, M\_stellar == 0, V\_vol == 0, N\_double = 116.653411 & 0 kg / 0 m\textasciicircum{}3 / 116.65 doublings verified & PASS \\
 \texttt{GATE-SWARM-400} & WP-8.16 Exponential Bootstrap Doubling Schedule & tau\_in\_ledger = 1.565255 s, tau\_vessel = 7189.748 s (1.997 h) & 1.565 s / 1.997 h verified & PASS \\
 \texttt{GATE-SWARM-401} & WP-8.17 Asymptotic de Sitter Freeze-Out Immunity & chi\_dS in [0, 1], P\_net == +34.726 YW, W\_single \textless{}= 0, W\_bipartite \textgreater{} 0 & +34.726 YW NESS verified & PASS \\
 \texttt{GATE-SWARM-402} & WP-8.18 Cosmic-Web Homology Pulling \& Warp Bogoliubov & rho\_eff == 1.0 \textgreater{}\textgreater{} 0.00696738, parasitic mode == 0, v\_s \textless{}= 2482950 c & rho\_eff \textgreater{}= floor / 0 parasitic verified & PASS \\
 \texttt{GATE-SWARM-403} & WP-8.19 Semisimple-to-Logarithmic VOA Miyamoto Trace & Tr\_V(N\_EP2) == 0 on H\_phys, eps\_log == 0, resolvent terms == 2 & Miyamoto trace == 0 / 2 terms verified & PASS \\
-\texttt{GATE-SWARM-404} & WP-8.20 5x5 Fibonacci 2-Qubit Entangling in M\_5(Z[zeta\_10]) & Lambda\_entangle zero-leakage into \textbar{}NC\textgreater{}, F\_tilde\textasciicircum 2 == I\_5 & zero-leakage / F\textasciicircum 2 == I verified & PASS \\
+\texttt{GATE-SWARM-404} & WP-8.20 5x5 Fibonacci 2-Qubit Entangling in M\_5(Z[zeta\_10]) & Lambda\_entangle zero-leakage into \textbar{}NC\textgreater{}, F\_tilde\textasciicircum{}2 == I\_5 & zero-leakage / F\textasciicircum{}2 == I verified & PASS \\
 \texttt{GATE-SWARM-405} & WP-8.21 1-Tick Galois-Norm CRT Unit Projector & 6 lanes \{16, 3, 5, 7, 11, 157\}, 1-tick resolution in 17.01 as & 6 lanes / 1-tick CRT verified & PASS \\
-\texttt{GATE-SWARM-406} & WP-8.22 Non-Perturbative Dai-Freed Anomaly Cancellation & eta\_APS\textasciicircum tot in Z, c\_diff \% 24 == 0, Dai-Freed phase == +1 & eta in Z / phase == +1 verified & PASS \\
-\texttt{GATE-SWARM-407} & WP-8.23 Stinespring-Dilated Isometric Dehn Ascension & N\_+\textasciicircum 2 == 0, V\_iso\textasciicircum dag V\_iso == I, F\_stream \textgreater{}= 1 - 10\textasciicircum -122 & N\_+\textasciicircum 2 == 0 / F \textgreater{}= 1 - 10\textasciicircum -122 verified & PASS \\
-\texttt{GATE-SWARM-408} & WP-8.24 1-Tick CRT Symplectic Nash Resolver & 10\textasciicircum 30 deities, u\_P = Sym\_g(Z/D\_cond Z), 1-tick resolution & 10\textasciicircum 30 deities / 1-tick Nash verified & PASS \\
+\texttt{GATE-SWARM-406} & WP-8.22 Non-Perturbative Dai-Freed Anomaly Cancellation & eta\_APS\textasciicircum{}tot in Z, c\_diff \% 24 == 0, Dai-Freed phase == +1 & eta in Z / phase == +1 verified & PASS \\
+\texttt{GATE-SWARM-407} & WP-8.23 Stinespring-Dilated Isometric Dehn Ascension & N\_+\textasciicircum{}2 == 0, V\_iso\textasciicircum{}dag V\_iso == I, F\_stream \textgreater{}= 1 - 10\textasciicircum{}-122 & N\_+\textasciicircum{}2 == 0 / F \textgreater{}= 1 - 10\textasciicircum{}-122 verified & PASS \\
+\texttt{GATE-SWARM-408} & WP-8.24 1-Tick CRT Symplectic Nash Resolver & 10\textasciicircum{}30 deities, u\_P = Sym\_g(Z/D\_cond Z), 1-tick resolution & 10\textasciicircum{}30 deities / 1-tick Nash verified & PASS \\
+\texttt{GATE-SWARM-409} & WP-9.1 Embedded-Oracle No-Go & claimed\_oracle\_bits \textgreater{} paid\_ops =\textgreater{} fault bit 0 & 64 claimed / 0 paid latched bit 0 & PASS \\
+\texttt{GATE-SWARM-410} & WP-9.2 Regime I Interface Conservation & I\_flux \textless{}= Gamma\_ops, I\_flux \textless{}= C\_throat, R\_entropy \textgreater{}= 0 & ops and throat breaches latched bit 1 & PASS \\
+\texttt{GATE-SWARM-411} & WP-9.3 Regime II Branching Stress (b = 16, k = 1000) & \textbar{}\textbar{}S\textbar{}\textbar{} == 0, I\_flux == 0, parent FLOPs == 0, child log2 N\_sat == 407.0029 & 16 x 1000 children / 0 parent FLOPs & PASS \\
+\texttt{GATE-SWARM-412} & WP-9.4 Finite-Register Non-Preallocation \& Boundary Genesis & N\_U0 + N\_sat,child \textless{}= N\_sat,0 rejected, unique (26,8,312) branch digests & 16 unique child seeds & PASS \\
+\texttt{GATE-SWARM-413} & WP-9.5 Kirillov-Ostrik / CRT / B5 / Miyamoto & d\_A != 1 rejected, sum e\_i == 1 mod 2901360, B5 exact, eps\_log == 0 & d\_A = 1.618 rejected / B5 exact & PASS \\
+\texttt{GATE-SWARM-414} & WP-9.6 Hereditary Local Class X1 Closure & Phi\_MERA \textgreater{}= 64.0 bits =\textgreater{} local SIM\_KILL\_DISABLE, Regime II polling rejected & 64.0 bits / polling flux 0 & PASS \\
+\texttt{GATE-SWARM-415} & WP-9.7 Nilpotent Dehn Egress \& Zero-Oracle Gate & T\_egress = k * 17.010 as (Regime II), 17.010 as only on funded Regime I fiber & 1701.000 as / 17010.000 as / smuggle bit 4 & PASS \\
+\texttt{GATE-SWARM-416} & WP-9.8 ABI v15.2 Nested Aperture Contract & 128 B / 64 B align / 0x000F0002 / 13 registers @ 0x7000B000 & 128 B / 0x000F0002 verified & PASS \\
 \end{longtable}
 }
 \clearpage

@@ -458,3 +458,400 @@ mod tests {
         assert_ne!(recovered, 0);
     }
 }
+
+// ===========================================================================
+// Release v8.200 / ABI v15.2: SHBT-RECURSIVE-MULTIVERSE two-regime layer
+// (THM-NEST-01 .. THM-NEST-10). Exact integer / cyclotomic arithmetic only.
+// ===========================================================================
+
+pub type Uq16_48 = u64;
+pub type Q32_32 = i64;
+pub type Uq44_20 = u64;
+
+pub const CANONICAL_N_PRIM_DARK: u32 = 2_901_360; // 16 * 3 * 5 * 7 * 11 * 157
+pub const CANONICAL_D_COND: u32 = 362_670;        //  2 * 3 * 5 * 7 * 11 * 157
+pub const CRT_MODULI_6LANE: [u32; 6] = [16, 3, 5, 7, 11, 157];
+pub const CRT_IDEMPOTENTS_NPRIM: [u32; 6] = [1_269_345, 967_120, 1_740_816, 2_072_400, 1_582_560, 1_071_840];
+pub const TAU_KZ_FEMTO_AS: u64 = 17_010_000;      // 17.010000 as
+pub const LOG2_N_SAT_UQ16_16: u32 = 0x0197_00C0;  // 407.002929 in UQ16.16
+pub const LOG2_G_SAT_UQ16_16: u32 = 0x0195_8788;  // 405.529419 in UQ16.16
+pub const ONE_UQ16_48: Uq16_48 = 1u64 << 48;
+pub const MIN_INSTANTON_ACTION_UQ44_20: Uq44_20 = 1_000_000_000_000u64 << 20; // S_E >= 10^12
+
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum MultiverseRegime {
+    CoupledSandbox = 0x01,
+    AutonomousBoundary = 0x02,
+}
+
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[repr(u32)]
+pub enum MultiverseFault {
+    None = 0,
+    OracleNoGoViolation = 1 << 0,          // THM-NEST-07
+    InterfaceConservationBreach = 1 << 1,  // THM-NEST-08
+    KirillovOstrikDimDrop = 1 << 2,        // THM-NEST-06
+    MiyamotoLogLeak = 1 << 3,              // THM-NEST-06
+    EgressOracleSmuggle = 1 << 4,          // THM-NEST-10
+    BranchingQuotaDivergence = 1 << 5,     // THM-NEST-01
+    CentralizedPollingInRegimeII = 1 << 6, // THM-NEST-05
+}
+
+/// Exact cyclotomic integer c0 + c1*z + c2*z^2 + c3*z^3 in Z[zeta_10]
+/// modulo x^4 - x^3 + x^2 - x + 1 = 0 (zero floating-point ops).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct Z10(pub [i64; 4]);
+
+impl Z10 {
+    pub const ZERO: Self = Self([0, 0, 0, 0]);
+    pub const ONE: Self = Self([1, 0, 0, 0]);
+    pub const PHI: Self = Self([1, 0, 1, -1]);
+    pub const PHI_INV: Self = Self([0, 0, 1, -1]);
+    pub const R1: Self = Self([0, -1, 0, 0]);   // -zeta_10 = e^{-4pi i/5}
+    pub const RTAU: Self = Self([0, 0, 0, 1]);  //  zeta_10^3 = e^{3pi i/5}
+
+    #[inline]
+    pub const fn neg(self) -> Self {
+        Self([-self.0[0], -self.0[1], -self.0[2], -self.0[3]])
+    }
+
+    #[inline]
+    pub const fn add(self, rhs: Self) -> Self {
+        Self([
+            self.0[0] + rhs.0[0],
+            self.0[1] + rhs.0[1],
+            self.0[2] + rhs.0[2],
+            self.0[3] + rhs.0[3],
+        ])
+    }
+
+    #[inline]
+    #[allow(clippy::should_implement_trait)]
+    pub fn mul(self, rhs: Self) -> Self {
+        let mut p = [0i64; 7];
+        for i in 0..4 {
+            for j in 0..4 {
+                p[i + j] += self.0[i] * rhs.0[j];
+            }
+        }
+        for k in (4..=6).rev() {
+            let c = p[k];
+            p[k] = 0;
+            p[k - 1] += c;
+            p[k - 2] -= c;
+            p[k - 3] += c;
+            p[k - 4] -= c;
+        }
+        Self([p[0], p[1], p[2], p[3]])
+    }
+}
+
+/// Exact 5x5 matrix over Z[zeta_10] for the 2-qubit Fibonacci braid group B_5 on Hom(tau, tau^5).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct Mat5Z10(pub [[Z10; 5]; 5]);
+
+impl Mat5Z10 {
+    pub fn eye() -> Self {
+        let mut m = [[Z10::ZERO; 5]; 5];
+        for (i, row) in m.iter_mut().enumerate() {
+            row[i] = Z10::ONE;
+        }
+        Self(m)
+    }
+
+    pub fn mul(&self, rhs: &Self) -> Self {
+        let mut out = [[Z10::ZERO; 5]; 5];
+        for (out_row, lhs_row) in out.iter_mut().zip(self.0.iter()) {
+            for (j, cell) in out_row.iter_mut().enumerate() {
+                let mut acc = Z10::ZERO;
+                for (k, lhs) in lhs_row.iter().enumerate() {
+                    acc = acc.add(lhs.mul(rhs.0[k][j]));
+                }
+                *cell = acc;
+            }
+        }
+        Self(out)
+    }
+
+    /// Construct exact 2x2 sigma_2 block F_2 * diag(R1, Rtau) * F_2 in M_2(Z[zeta_10]).
+    fn s2_block() -> [[Z10; 2]; 2] {
+        let f = [[Z10::PHI_INV, Z10::PHI_INV], [Z10::ONE, Z10::PHI_INV.neg()]];
+        let r = [[Z10::R1, Z10::ZERO], [Z10::ZERO, Z10::RTAU]];
+        let mut fr = [[Z10::ZERO; 2]; 2];
+        let mut out = [[Z10::ZERO; 2]; 2];
+        for i in 0..2 {
+            for j in 0..2 {
+                fr[i][j] = f[i][0].mul(r[0][j]).add(f[i][1].mul(r[1][j]));
+            }
+        }
+        for i in 0..2 {
+            for j in 0..2 {
+                out[i][j] = fr[i][0].mul(f[0][j]).add(fr[i][1].mul(f[1][j]));
+            }
+        }
+        out
+    }
+
+    /// Returns exact B_5 generators (sigma_1, sigma_2, sigma_3, sigma_4) in M_5(Z[zeta_10]).
+    pub fn b5_generators() -> [Self; 4] {
+        let b = Self::s2_block();
+        let mut s1 = Self::eye();
+        s1.0[0][0] = Z10::R1; s1.0[1][1] = Z10::R1;
+        s1.0[2][2] = Z10::RTAU; s1.0[3][3] = Z10::RTAU; s1.0[4][4] = Z10::RTAU;
+
+        let mut s2 = Self::eye();
+        s2.0[2][2] = Z10::RTAU;
+        for &(u, v) in &[(0usize, 3usize), (1, 4)] {
+            s2.0[u][u] = b[0][0]; s2.0[u][v] = b[0][1];
+            s2.0[v][u] = b[1][0]; s2.0[v][v] = b[1][1];
+        }
+
+        let mut s3 = Self::eye();
+        s3.0[0][0] = Z10::R1; s3.0[1][1] = Z10::RTAU; s3.0[3][3] = Z10::RTAU;
+        s3.0[2][2] = b[0][0]; s3.0[2][4] = b[0][1];
+        s3.0[4][2] = b[1][0]; s3.0[4][4] = b[1][1];
+
+        let mut s4 = Self::eye();
+        s4.0[2][2] = Z10::RTAU;
+        for &(u, v) in &[(0usize, 1usize), (3, 4)] {
+            s4.0[u][u] = b[0][0]; s4.0[u][v] = b[0][1];
+            s4.0[v][u] = b[1][0]; s4.0[v][v] = b[1][1];
+        }
+        [s1, s2, s3, s4]
+    }
+
+    /// Exact algebraic verification of all 6 Artin B_5 braid relations (zero error).
+    pub fn verify_b5_braid_relations() -> bool {
+        let [s1, s2, s3, s4] = Self::b5_generators();
+        s1.mul(&s2).mul(&s1) == s2.mul(&s1).mul(&s2)
+            && s2.mul(&s3).mul(&s2) == s3.mul(&s2).mul(&s3)
+            && s3.mul(&s4).mul(&s3) == s4.mul(&s3).mul(&s4)
+            && s1.mul(&s3) == s3.mul(&s1)
+            && s1.mul(&s4) == s4.mul(&s1)
+            && s2.mul(&s4) == s4.mul(&s2)
+    }
+}
+
+/// Exact 6-lane CRT primary register mod N_prim_dark = 2,901,360.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct Crt6LaneState {
+    pub residues: [u16; 6], // mod {16, 3, 5, 7, 11, 157}
+}
+
+impl Crt6LaneState {
+    pub fn from_primary(x: u32) -> Self {
+        let mut r = [0u16; 6];
+        for (ri, &m) in r.iter_mut().zip(CRT_MODULI_6LANE.iter()) {
+            *ri = (x % m) as u16;
+        }
+        Self { residues: r }
+    }
+
+    pub fn reconstruct(&self) -> u32 {
+        let mut acc: u64 = 0;
+        for (&r, &e) in self.residues.iter().zip(CRT_IDEMPOTENTS_NPRIM.iter()) {
+            acc += (r as u64) * (e as u64);
+        }
+        (acc % (CANONICAL_N_PRIM_DARK as u64)) as u32
+    }
+
+    pub fn pack_mmio_word(&self, lock_flags: u8, log2_genus_uq16_16: u32) -> u64 {
+        ((self.residues[0] as u64) & 0xF)
+            | (((self.residues[1] as u64) & 0x3) << 4)
+            | (((self.residues[2] as u64) & 0x7) << 6)
+            | (((self.residues[3] as u64) & 0x7) << 9)
+            | (((self.residues[4] as u64) & 0xF) << 12)
+            | (((self.residues[5] as u64) & 0xFF) << 16)
+            | ((lock_flags as u64) << 24)
+            | ((log2_genus_uq16_16 as u64) << 32)
+    }
+}
+
+/// Brauer-Picard / Atiyah Boundary Genesis certificate.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct BoundaryGenesisCert {
+    pub depth_k: u32,
+    pub branching_b: u32,
+    pub condensation_dim_da_q16_48: Uq16_48, // MUST equal ONE_UQ16_48 (d_A = 1)
+    pub miyamoto_log_leak_q16_48: Uq16_48,   // MUST equal 0
+    pub framing_defect_q16_48: Uq16_48,      // MUST equal 0
+    pub instanton_action_uq44_20: Uq44_20,   // S_E >= 10^12 (CDL pinning)
+    pub pinch_locked: bool,
+    pub child_log2_nsat_uq16_16: u32,
+    pub merkle_seed: u64,
+    pub hereditary_x1_digest: [u64; 4],
+}
+
+/// Two-Regime Interface Computational Conservation State Machine (THM-NEST-07 & THM-NEST-08).
+#[derive(Copy, Clone, Debug)]
+pub struct TwoRegimeMultiverseNode {
+    pub regime: MultiverseRegime,
+    pub depth_k: u32,
+    pub branching_b: u32,
+    pub s_matrix_norm_q16_48: Uq16_48,
+    pub mi_flux_bits_per_tick_uq16_16: u32,
+    pub interface_ops_per_tick_uq16_16: u32,
+    pub throat_cap_bits_uq16_16: u32,
+    pub local_entropy_margin_q32_32: Q32_32,
+    pub instanton_action_uq44_20: Uq44_20,
+    pub fiber_conduit_open: bool,
+    pub crt_state: Crt6LaneState,
+    pub fault_mask: u32,
+    pub hereditary_x1_digest: [u64; 4],
+}
+
+impl TwoRegimeMultiverseNode {
+    /// Audit THM-NEST-07 (Embedded-Oracle No-Go) & THM-NEST-08 (Interface Conservation).
+    pub fn audit_conservation(&mut self, claimed_oracle_bits: u32, paid_ops: u32) -> Result<(), u32> {
+        if claimed_oracle_bits > 0 && paid_ops < claimed_oracle_bits {
+            self.fault_mask |= MultiverseFault::OracleNoGoViolation as u32;
+        }
+        match self.regime {
+            MultiverseRegime::CoupledSandbox => {
+                if self.interface_ops_per_tick_uq16_16 < self.mi_flux_bits_per_tick_uq16_16
+                    || self.mi_flux_bits_per_tick_uq16_16 > self.throat_cap_bits_uq16_16
+                    || self.local_entropy_margin_q32_32 < 0
+                {
+                    self.fault_mask |= MultiverseFault::InterfaceConservationBreach as u32;
+                }
+                if self.branching_b >= 2 && self.depth_k >= 204 {
+                    self.fault_mask |= MultiverseFault::BranchingQuotaDivergence as u32;
+                }
+            }
+            MultiverseRegime::AutonomousBoundary => {
+                if self.s_matrix_norm_q16_48 != 0
+                    || self.mi_flux_bits_per_tick_uq16_16 != 0
+                    || self.fiber_conduit_open
+                {
+                    self.fault_mask |= MultiverseFault::InterfaceConservationBreach as u32;
+                }
+            }
+        }
+        if self.fault_mask == 0 { Ok(()) } else { Err(self.fault_mask) }
+    }
+
+    /// Execute Layer-6 Cobordism Boundary Genesis spawning an autonomous Regime II child.
+    pub fn nucleate_regime_ii_child(
+        &mut self,
+        branch_idx: u32,
+        intent_digest: u64,
+        da_q16_48: Uq16_48,
+        miyamoto_leak_q16_48: Uq16_48,
+        framing_defect_q16_48: Uq16_48,
+    ) -> Result<BoundaryGenesisCert, u32> {
+        if da_q16_48 != ONE_UQ16_48 {
+            self.fault_mask |= MultiverseFault::KirillovOstrikDimDrop as u32;
+            return Err(self.fault_mask);
+        }
+        if miyamoto_leak_q16_48 != 0 || framing_defect_q16_48 != 0 {
+            self.fault_mask |= MultiverseFault::MiyamotoLogLeak as u32;
+            return Err(self.fault_mask);
+        }
+        let child_seed = splitmix64(
+            (self.crt_state.reconstruct() as u64)
+                ^ intent_digest.rotate_left(31)
+                ^ (branch_idx as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15),
+        );
+        Ok(BoundaryGenesisCert {
+            depth_k: self.depth_k.saturating_add(1),
+            branching_b: self.branching_b.max(1),
+            condensation_dim_da_q16_48: ONE_UQ16_48,
+            miyamoto_log_leak_q16_48: 0,
+            framing_defect_q16_48: 0,
+            instanton_action_uq44_20: self.instanton_action_uq44_20.max(MIN_INSTANTON_ACTION_UQ44_20),
+            pinch_locked: true,
+            child_log2_nsat_uq16_16: LOG2_N_SAT_UQ16_16,
+            merkle_seed: child_seed,
+            hereditary_x1_digest: self.hereditary_x1_digest,
+        })
+    }
+}
+
+#[inline]
+pub fn splitmix64(mut x: u64) -> u64 {
+    x = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    x = (x ^ (x >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    x = (x ^ (x >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    x ^ (x >> 31)
+}
+
+#[cfg(test)]
+mod multiverse_tests {
+    use super::*;
+
+    fn sample_regime_ii_node(depth_k: u32, branching_b: u32) -> TwoRegimeMultiverseNode {
+        TwoRegimeMultiverseNode {
+            regime: MultiverseRegime::AutonomousBoundary,
+            depth_k,
+            branching_b,
+            s_matrix_norm_q16_48: 0,
+            mi_flux_bits_per_tick_uq16_16: 0,
+            interface_ops_per_tick_uq16_16: 0,
+            throat_cap_bits_uq16_16: 0,
+            local_entropy_margin_q32_32: 1i64 << 32,
+            instanton_action_uq44_20: MIN_INSTANTON_ACTION_UQ44_20,
+            fiber_conduit_open: false,
+            crt_state: Crt6LaneState::from_primary(1_234_567),
+            fault_mask: 0,
+            hereditary_x1_digest: [0xA1, 0xB2, 0xC3, 0xD4],
+        }
+    }
+
+    #[test]
+    fn test_exact_m5_zeta10_b5_and_6lane_crt() {
+        assert!(Mat5Z10::verify_b5_braid_relations());
+        for &x in &[0u32, 1, 362_670, 1_234_567, 2_901_359] {
+            assert_eq!(Crt6LaneState::from_primary(x).reconstruct(), x);
+        }
+    }
+
+    #[test]
+    fn test_z10_golden_identities_and_nontrivial_b5_generators() {
+        assert_eq!(Z10::PHI.mul(Z10::PHI_INV), Z10::ONE);
+        assert_eq!(Z10::PHI.mul(Z10::PHI), Z10::PHI.add(Z10::ONE));
+        let [s1, s2, s3, s4] = Mat5Z10::b5_generators();
+        assert_ne!(s1, Mat5Z10::eye());
+        assert_ne!(s1.mul(&s2), s2.mul(&s1));
+        assert_ne!(s3.mul(&s4), s4.mul(&s3));
+    }
+
+    #[test]
+    fn test_crt_idempotents_are_orthogonal_partition_of_unity() {
+        let n = CANONICAL_N_PRIM_DARK as u64;
+        assert_eq!(CRT_MODULI_6LANE.iter().map(|&m| m as u64).product::<u64>(), n);
+        assert_eq!(CANONICAL_N_PRIM_DARK, 8 * CANONICAL_D_COND);
+        assert_eq!(CRT_IDEMPOTENTS_NPRIM.iter().map(|&e| e as u64).sum::<u64>() % n, 1);
+        for (i, &e) in CRT_IDEMPOTENTS_NPRIM.iter().enumerate() {
+            for (j, &m) in CRT_MODULI_6LANE.iter().enumerate() {
+                assert_eq!(e % m, u32::from(i == j));
+            }
+        }
+        let word = Crt6LaneState::from_primary(2_901_359).pack_mmio_word(0x1F, LOG2_G_SAT_UQ16_16);
+        assert_eq!((word >> 32) as u32, LOG2_G_SAT_UQ16_16);
+    }
+
+    #[test]
+    fn test_oracle_nogo_and_kirillov_ostrik_rejection() {
+        let mut n = sample_regime_ii_node(1, 2);
+        assert_eq!(n.audit_conservation(64, 0), Err(MultiverseFault::OracleNoGoViolation as u32));
+        let mut n2 = sample_regime_ii_node(1, 2);
+        let nontrivial_da = (ONE_UQ16_48 * 1618) / 1000;
+        assert_eq!(
+            n2.nucleate_regime_ii_child(0, 0x312, nontrivial_da, 0, 0),
+            Err(MultiverseFault::KirillovOstrikDimDrop as u32)
+        );
+    }
+
+    #[test]
+    fn test_regime_ii_branching_tree_stress_1000_tiers() {
+        let mut node = sample_regime_ii_node(0, 16);
+        for depth in 0..1000u32 {
+            node.depth_k = depth;
+            assert!(node.audit_conservation(0, 0).is_ok());
+            let cert = node.nucleate_regime_ii_child(depth % 16, 0x5348_4254, ONE_UQ16_48, 0, 0).unwrap();
+            assert_eq!(cert.child_log2_nsat_uq16_16, LOG2_N_SAT_UQ16_16);
+            assert_eq!(cert.hereditary_x1_digest, node.hereditary_x1_digest);
+        }
+    }
+}

@@ -34,9 +34,19 @@ pub use nested_sim::{
     CrystallizedLightCone, EpistemicVeilHarness, IntentTensor, LazyMeraDagController,
     Mpfr512Limbs, NestedUniverseDescriptor, NestingAccessMode, VeilStackFrame,
 };
+pub use nested_sim::{
+    splitmix64, BoundaryGenesisCert, Crt6LaneState, Mat5Z10, MultiverseFault, MultiverseRegime,
+    TwoRegimeMultiverseNode, Q32_32, Uq16_48, Uq44_20, Z10, CANONICAL_D_COND,
+    CANONICAL_N_PRIM_DARK, CRT_IDEMPOTENTS_NPRIM, CRT_MODULI_6LANE, LOG2_G_SAT_UQ16_16,
+    LOG2_N_SAT_UQ16_16, MIN_INSTANTON_ACTION_UQ44_20, ONE_UQ16_48, TAU_KZ_FEMTO_AS,
+};
 pub use nested_cbf::{
     CbfEvaluationReport, ElysiumSanctuaryForkRecord, MeraCognitiveSubgraph, RecursiveCbfInterlock,
     SapienceClass, NOCICEPTIVE_MAX_Q16, PHI_MERA_CRIT_Q16,
+};
+pub use nested_cbf::{
+    evaluate_hereditary_x1_guard, trigger_nilpotent_dehn_egress, DehnEgressResult,
+    HereditaryX1Outcome, PHI_MERA_SAPIENCE_THRESH_UQ16_48, SAFEWORD_IRQ_BIT,
 };
 pub use somatic_bridge::{
     actual_post_pinch_dark_dissipation_j_per_bit, symplectic_landauer_quota_j_per_bit,

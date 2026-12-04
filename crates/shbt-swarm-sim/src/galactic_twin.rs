@@ -132,7 +132,8 @@ impl GalacticSynthesisSimulation {
             zero,
             zero,
         );
-        zpe_ok && dark_os_ok && self.power_grid.zpe_extractor.regime_iii_active
+        let multiverse_ok = crate::galactic_multiphysics::run_two_regime_multiverse_benchmark().passed();
+        zpe_ok && dark_os_ok && multiverse_ok && self.power_grid.zpe_extractor.regime_iii_active
     }
 }
 

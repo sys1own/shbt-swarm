@@ -1,6 +1,6 @@
 /*
  * tests/reference_test.c
- * C11 Static & Runtime Verification Suite for SHBT-MMIO-SWARM v4,
+ * C11 Static & Runtime Verification Suite for SHBT-MMIO-SWARM v15.2 (832 B) + Phase 6.1 ABI v15.2 (128 B),
  * 64-Bank UnifiedStinespringHyperFrame, SECDED Hamming(72,64), and Crowbar Interlocks.
  */
 
@@ -76,8 +76,54 @@ int main(void) {
     assert(SHBT_SWARM_ABI_VERSION_V13 == 0x000D0312U);
     assert(SHBT_SWARM_ABI_VERSION_V14 == 0x000E0312U);
     assert(SHBT_SWARM_ABI_VERSION_V15 == 0x000F0312U);
-    assert(SHBT_SWARM_FORMAL_PROOFS_COUNT == 116U);
-    assert(SHBT_SWARM_HIL_GATES_COUNT == 392U);
+    assert(SHBT_SWARM_FORMAL_PROOFS_COUNT == 132U);
+    assert(SHBT_SWARM_HIL_GATES_COUNT == 416U);
+    assert(SHBT_SWARM_ABI_MINOR_REV == 2U);
+
+    /* Phase 6.1 SHBT-RECURSIVE-MULTIVERSE aperture (ABI v15.2, 128 B @ 0x7000B000) */
+    assert(sizeof(shbt_nested_sim_mmio_regs_t) == 128U);
+    assert(_Alignof(shbt_nested_sim_mmio_regs_t) == 64U);
+    assert(SHBT_NESTED_SIM_ABI_VERSION_V15_2 == 0x000F0002U);
+    assert(offsetof(shbt_nested_sim_mmio_regs_t, root_ctrl) == 0x00U);
+    assert(offsetof(shbt_nested_sim_mmio_regs_t, depth_current) == 0x08U);
+    assert(offsetof(shbt_nested_sim_mmio_regs_t, merkle_seed) == 0x10U);
+    assert(offsetof(shbt_nested_sim_mmio_regs_t, abi_regime_ctrl) == 0x18U);
+    assert(offsetof(shbt_nested_sim_mmio_regs_t, entropy_budget) == 0x20U);
+    assert(offsetof(shbt_nested_sim_mmio_regs_t, interface_s_norm_q16_48) == 0x28U);
+    assert(offsetof(shbt_nested_sim_mmio_regs_t, safeword_latch) == 0x30U);
+    assert(offsetof(shbt_nested_sim_mmio_regs_t, interface_mi_flux_q32_32) == 0x38U);
+    assert(offsetof(shbt_nested_sim_mmio_regs_t, cbf_trip_status) == 0x40U);
+    assert(offsetof(shbt_nested_sim_mmio_regs_t, oracle_fault_branch_reg) == 0x48U);
+    assert(offsetof(shbt_nested_sim_mmio_regs_t, phi_mera_thresh_q16_48) == 0x50U);
+    assert(offsetof(shbt_nested_sim_mmio_regs_t, crt_6lane_genus_state) == 0x58U);
+    assert(offsetof(shbt_nested_sim_mmio_regs_t, hereditary_x1_digest) == 0x60U);
+    assert(SHBT_NESTED_SIM_ABI_REGIME_CTRL_ADDR - SHBT_NESTED_SIM_MMIO_BASE == 0x18U);
+    assert(SHBT_NESTED_SIM_HERED_X1_DIGEST_ADDR - SHBT_NESTED_SIM_MMIO_BASE == 0x60U);
+    assert(SHBT_PHI_MERA_SAPIENCE_THRESH_UQ16_48 == (UINT64_C(64) << 48));
+    assert(SHBT_DARK_N_PRIM_MODULUS == 16U * 3U * 5U * 7U * 11U * 157U);
+    assert(SHBT_DARK_N_PRIM_MODULUS == 2901360U);
+    assert(SHBT_DARK_N_PRIM_MODULUS == 8U * SHBT_DARK_D_COND_MODULUS);
+    assert(SHBT_DARK_D_COND_MODULUS == 362670U);
+    assert(SHBT_KZ_CLOCK_FEMTO_AS == 17010000U);
+    {
+        static shbt_nested_sim_mmio_regs_t ns;
+        atomic_store(&ns.abi_regime_ctrl, (uint64_t)SHBT_NESTED_SIM_ABI_VERSION_V15_2
+                     | SHBT_REGIME_II_AUTONOMOUS_BOUNDARY | SHBT_REGIME_PINCH_LOCKED_BIT
+                     | SHBT_REGIME_HEREDITARY_X1_COMPILED_BIT | SHBT_REGIME_MIYAMOTO_ZERO_LEAK_BIT
+                     | SHBT_REGIME_BRAUER_PICARD_LOCK_BIT);
+        atomic_store(&ns.phi_mera_thresh_q16_48, SHBT_PHI_MERA_SAPIENCE_THRESH_UQ16_48);
+        atomic_store(&ns.interface_s_norm_q16_48, UINT64_C(0));
+        uint64_t rc = atomic_load(&ns.abi_regime_ctrl);
+        assert((rc & SHBT_REGIME_ABI_MASK) == 0x000F0002U);
+        assert((rc & SHBT_REGIME_MODE_MASK) == SHBT_REGIME_II_AUTONOMOUS_BOUNDARY);
+        assert((rc & SHBT_REGIME_FIBER_CONDUIT_OPEN_BIT) == 0U);
+        assert(atomic_load(&ns.phi_mera_thresh_q16_48) == UINT64_C(0x0040000000000000));
+        assert(atomic_load(&ns.interface_s_norm_q16_48) == 0U);
+        assert((SHBT_NEST_FAULT_ORACLE_NOGO_TRIP | SHBT_NEST_FAULT_INTERFACE_CONSERV_ERR
+                | SHBT_NEST_FAULT_KO_DIM_CONTRACTION | SHBT_NEST_FAULT_MIYAMOTO_LOG_LEAK
+                | SHBT_NEST_FAULT_EGRESS_ORACLE_SMUGGLE | SHBT_NEST_FAULT_BRANCH_QUOTA_DIVERGE
+                | SHBT_NEST_FAULT_POLLING_IN_REGIME_II) == 0x7FU);
+    }
     assert(SHBT_SWARM_MMIO_TOTAL_SIZE == 832U);
     assert(SHBT_SWARM_MMIO_TOTAL_SIZE_BYTES == 832U);
     assert(SHBT_SWARM_MMIO_CACHELINE_COUNT == 13U);

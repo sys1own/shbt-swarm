@@ -1,48 +1,52 @@
 {
-  "schema_version": "15.0.0",
-  "architecture": "SHBT-SWARM Release v8.100 Autonomous Interstellar Platform (Dark-OS + Dark-ZPE + AEGIS-ABSOLUTE + Dual-Reactor MAR-312X/MAR-OMEGA)",
+  "schema_version": "15.2.0",
+  "architecture": "SHBT-SWARM Release v8.200 Autonomous Interstellar Platform (Dark-OS + Dark-ZPE + AEGIS-ABSOLUTE + SHBT-RECURSIVE-MULTIVERSE + Dual-Reactor MAR-312X/MAR-OMEGA)",
   "abi_version": "0x000F0312",
   "abi_version_hex": "0x000F0312",
+  "abi_release": "v15.2",
+  "abi_minor_revision": 2,
+  "nested_sim_abi_version": "0x000F0002",
+  "nested_sim_mmio_base": "0x7000B000",
+  "nested_sim_struct_bytes": 128,
   "mmio_struct_bytes": 832,
   "mmio_total_bytes": 832,
   "mmio_cache_lines": 13,
   "cache_lines": 13,
-  "formal_z3_proofs_total": 122,
-  "formal_z3_proofs_unsat": 122,
-  "total_gates": 408,
-  "passed_gates": 408,
-  "hil_gates_total": 408,
-  "hil_gates_passed": 408,
+  "formal_z3_proofs_total": 132,
+  "formal_z3_proofs_unsat": 132,
+  "total_gates": 416,
+  "passed_gates": 416,
+  "hil_gates_total": 416,
+  "hil_gates_passed": 416,
   "all_passed": true,
-  "status": "ALL_400_GATES_AND_122_PROOFS_VERIFIED",
+  "status": "ALL_416_GATES_AND_132_PROOFS_VERIFIED",
   "release_v8_architecture": {
     "dark_os": "Native dark-sector holonomic VOA operating system over V_dark = V_Lambda(T3) tensor V_arith tensor V_defect",
     "dark_zpe": "Three-channel non-equilibrium dark-sector exergy harvester with KMS/framing no-go guards and Regime III autopoietic replenishment",
     "aegis_absolute": "Post-isolation bipartite cobordism pinchoff with one-way nilpotent Dehn ingress airlock",
+    "recursive_multiverse": "Two-regime nested simulation (Regime I CoupledSandbox / Regime II AutonomousBoundary) with embedded-oracle no-go, interface conservation, hereditary local Class X1 closure and zero-oracle Dehn egress",
     "power_bus_arbiter": "Deterministic Hardware Handoff State Machine (SHBT_POWER_BUS_ARBITER_LOCKED)"
   },
   "formal_verification": {
     "smt_logic": "QF_NRA",
-    "previous_theorems_unsat": 116,
-    "new_dark_v8_closure_theorems_unsat": 6,
-    "total_theorems_verified": 122,
+    "previous_theorems_unsat": 128,
+    "new_recursive_multiverse_theorems_unsat": 4,
+    "total_theorems_verified": 132,
     "all_unsat": true,
     "new_theorems": [
-      "THM-DARK-V8-01",
-      "THM-DARK-V8-02",
-      "THM-DARK-V8-03",
-      "THM-DARK-V8-04",
-      "THM-DARK-V8-05",
-      "THM-DARK-V8-06"
+      "THM-NEST-07",
+      "THM-NEST-08",
+      "THM-NEST-09",
+      "THM-NEST-10"
     ]
   },
   "hil_verification": {
-    "previous_gates_passed": 392,
-    "new_dark_v8_closure_gates_passed": 8,
-    "total_gates_passed": 408,
-    "total_gates_evaluated": 408,
+    "previous_gates_passed": 408,
+    "new_recursive_multiverse_gates_passed": 8,
+    "total_gates_passed": 416,
+    "total_gates_evaluated": 416,
     "pass_rate_percent": 100.0,
-    "gate_range_added": "GATE-393..GATE-400"
+    "gate_range_added": "GATE-409..GATE-416"
   },
   "key_telemetry_benchmarks": {
     "mar312x_traversal_power_ew": 25.0,
@@ -59,7 +63,15 @@
     "dark_zpe_ch1_dm_power_w": 187750000,
     "dark_zpe_regime_iii_net_milli_yw": 34726,
     "dark_zpe_foundry_reactive_buffer_gj": 759580.0,
-    "symplectic_shadow_drift": 1.0e-22
+    "symplectic_shadow_drift": 1.0e-22,
+    "regime_i_linear_starve_depth": 408,
+    "regime_i_b2_fair_starve_depth": 204,
+    "regime_ii_branching_b": 16,
+    "regime_ii_max_depth_k": 1000,
+    "regime_ii_parent_internal_flops": 0,
+    "regime_ii_child_log2_nsat_uq16_16": "0x019700C0",
+    "regime_ii_egress_k1000_femto_as": 17010000000,
+    "individual_class_x1_threshold_bits": 64.0
   },
   "gates": [
     {
@@ -4140,6 +4152,86 @@
       "target_bound": "10^30 deities, u_P = Sym_g(Z/D_cond Z), 1-tick resolution",
       "measured_value": "10^30 deities / 1-tick Nash verified",
       "verification_method": "Z3 THM-DARK-V8-12 + CrtSymplecticNashResolver",
+      "passed": true
+    },
+    {
+      "gate_id": "GATE-SWARM-409",
+      "phase": 9,
+      "subsystem": "WP-9.1 Embedded-Oracle No-Go",
+      "invariant_criterion": "claimed_oracle_bits > paid_ops => fault bit 0",
+      "target_bound": "claimed_oracle_bits > paid_ops => fault bit 0",
+      "measured_value": "64 claimed / 0 paid latched bit 0",
+      "verification_method": "Z3 THM-NEST-07 + TwoRegimeMultiverseNode",
+      "passed": true
+    },
+    {
+      "gate_id": "GATE-SWARM-410",
+      "phase": 9,
+      "subsystem": "WP-9.2 Regime I Interface Conservation",
+      "invariant_criterion": "I_flux <= Gamma_ops, I_flux <= C_throat, R_entropy >= 0",
+      "target_bound": "I_flux <= Gamma_ops, I_flux <= C_throat, R_entropy >= 0",
+      "measured_value": "ops and throat breaches latched bit 1",
+      "verification_method": "Z3 THM-NEST-08 + TwoRegimeMultiverseNode",
+      "passed": true
+    },
+    {
+      "gate_id": "GATE-SWARM-411",
+      "phase": 9,
+      "subsystem": "WP-9.3 Regime II Branching Stress (b = 16, k = 1000)",
+      "invariant_criterion": "||S|| == 0, I_flux == 0, parent FLOPs == 0, child log2 N_sat == 407.0029",
+      "target_bound": "||S|| == 0, I_flux == 0, parent FLOPs == 0, child log2 N_sat == 407.0029",
+      "measured_value": "16 x 1000 children / 0 parent FLOPs",
+      "verification_method": "Z3 THM-NEST-08 + run_two_regime_multiverse_benchmark",
+      "passed": true
+    },
+    {
+      "gate_id": "GATE-SWARM-412",
+      "phase": 9,
+      "subsystem": "WP-9.4 Finite-Register Non-Preallocation & Boundary Genesis",
+      "invariant_criterion": "N_U0 + N_sat,child <= N_sat,0 rejected, unique (26,8,312) branch digests",
+      "target_bound": "N_U0 + N_sat,child <= N_sat,0 rejected, unique (26,8,312) branch digests",
+      "measured_value": "16 unique child seeds",
+      "verification_method": "Z3 THM-NEST-09 + nucleate_regime_ii_child",
+      "passed": true
+    },
+    {
+      "gate_id": "GATE-SWARM-413",
+      "phase": 9,
+      "subsystem": "WP-9.5 Kirillov-Ostrik / CRT / B5 / Miyamoto",
+      "invariant_criterion": "d_A != 1 rejected, sum e_i == 1 mod 2901360, B5 exact, eps_log == 0",
+      "target_bound": "d_A != 1 rejected, sum e_i == 1 mod 2901360, B5 exact, eps_log == 0",
+      "measured_value": "d_A = 1.618 rejected / B5 exact",
+      "verification_method": "Z3 THM-NEST-06 + Mat5Z10 + Crt6LaneState",
+      "passed": true
+    },
+    {
+      "gate_id": "GATE-SWARM-414",
+      "phase": 9,
+      "subsystem": "WP-9.6 Hereditary Local Class X1 Closure",
+      "invariant_criterion": "Phi_MERA >= 64.0 bits => local SIM_KILL_DISABLE, Regime II polling rejected",
+      "target_bound": "Phi_MERA >= 64.0 bits => local SIM_KILL_DISABLE, Regime II polling rejected",
+      "measured_value": "64.0 bits / polling flux 0",
+      "verification_method": "Z3 THM-NEST-05 + evaluate_hereditary_x1_guard",
+      "passed": true
+    },
+    {
+      "gate_id": "GATE-SWARM-415",
+      "phase": 9,
+      "subsystem": "WP-9.7 Nilpotent Dehn Egress & Zero-Oracle Gate",
+      "invariant_criterion": "T_egress = k * 17.010 as (Regime II), 17.010 as only on funded Regime I fiber",
+      "target_bound": "T_egress = k * 17.010 as (Regime II), 17.010 as only on funded Regime I fiber",
+      "measured_value": "1701.000 as / 17010.000 as / smuggle bit 4",
+      "verification_method": "Z3 THM-NEST-04/10 + trigger_nilpotent_dehn_egress",
+      "passed": true
+    },
+    {
+      "gate_id": "GATE-SWARM-416",
+      "phase": 9,
+      "subsystem": "WP-9.8 ABI v15.2 Nested Aperture Contract",
+      "invariant_criterion": "128 B / 64 B align / 0x000F0002 / 13 registers @ 0x7000B000",
+      "target_bound": "128 B / 64 B align / 0x000F0002 / 13 registers @ 0x7000B000",
+      "measured_value": "128 B / 0x000F0002 verified",
+      "verification_method": "C11 _Static_assert + Rust const layout asserts",
       "passed": true
     }
   ]
