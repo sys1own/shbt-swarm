@@ -228,7 +228,7 @@ All conversions maintain strict *ΔB* ≡ 0, *Δ*(*B* − *L*) ≡ 0, *ΔQ*<sub>
 Equilibrium decision policy is computed via a 52-hexamer InP/InGaAsP microcavity array (312 Whispering Gallery Mode resonators) operating at the second-order exceptional point (EP2) where the loop operator satisfies (**UM**)<sup>2</sup> = **0**.
 - **Optical Constants & Propagation Latency:** Resonator wavelength *λ*<sub>0</sub> = 1,550.0 nm, core refractive index *n*<sub>core</sub> = 3.4382, cladding index *n*<sub>clad</sub> = 3.1670, effective modal index *n*<sub>eff</sub> = 3.26889, group index *n*<sub>g</sub> = 3.64213, track pitch *L*<sub>hex</sub> = 156.00 μm. Single-bank optical propagation delay evaluates to *t*<sub>prop</sub> = *n*<sub>eff</sub> *L*<sub>hex</sub> / *c* = 1.701 ps/bank (1,701 fs). For all 32 synthesis banks, cumulative equilibrium latency is *T*<sub>eq</sub><sup>(32)</sup> = 32 × 1.701 ps = 54.432 ps (54,432 fs), providing ≥ 363,663× real-time margin inside the 19.795 μs microkernel tick deadline.
 - **Single-Pass Resolution:** Execution formula evaluates as EX(**M**, **U**) = (**I** + **UM**)**U** in a single *O*(1) optical pass under EP2 nilpotency.
-- **Puiseux Perturbation Bound:** Under bounded perturbation ‖*δ***L**‖<sub>op</sub> ≤ *ε*<sub>crit</sub> = 2.50 × 10<sup>−121</sup>, the resolvent truncation error is strictly bounded by *ε*<sub>iso</sub> ≤ 10<sup>−120</sup>, preserving holographic code isometry ‖**W**<sup>†</sup> **W** − **P**<sub>code</sub>‖<sub>op</sub> ≤ 10<sup>−120</sup> and maintaining cavity stability (*ρ*(**L̃**) < 1.0), suppressing infinite-impulse ringdown instabilities.
+- **Puiseux Perturbation Bound:** Under bounded perturbation ‖*δ*<b>L</b>‖<sub>op</sub> ≤ *ε*<sub>crit</sub> = 2.50 × 10<sup>−121</sup>, the resolvent truncation error is strictly bounded by *ε*<sub>iso</sub> ≤ 10<sup>−120</sup>, preserving holographic code isometry ‖**W**<sup>†</sup> **W** − **P**<sub>code</sub>‖<sub>op</sub> ≤ 10<sup>−120</sup> and maintaining cavity stability (*ρ*(**L̃**) < 1.0), suppressing infinite-impulse ringdown instabilities.
 - **Hardware Representation:** Realized in `#![no_std]` Rust (`crates/shbt-swarm-ai/src/pt_goi_solver.rs`) via deterministic signed Q32.32 fixed-point arithmetic (`FixedQ32`) and 64-byte aligned 312-channel polariton vectors (`PolaritonVector`).
 
 ### 4.3 Isentropic Relative Modular Flow & Heegaard-Floer Symplectic Landauer Shunting (THM-AI-02, THM-AI-02-EXT)
@@ -1210,11 +1210,11 @@ Proves that the direct in-ledger nucleation operator 𝒩̂<sub>VOA</sub><sup>di
 
 | Doubling Step *n* | Dark VOA Energy *E*<sub>dark</sub>(*n*) (J) | VOA Cell Equivalent | In-Ledger Time τ<sub>in-ledger</sub> | Vessel-Frame Time τ<sub>vessel</sub> | Stellar Mass Consumed |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| ***n* = 0.00 (Seed Magazine)** | 1.37806 × 10²¹ J | 1.000 | 0.000 s | 0.000 s | 0.0 kg |
-| ***n* = 30.00** | 1.47967 × 10³⁰ J | 1.073 × 10⁹ | 0.4025 s | 1,849.00 s | 0.0 kg |
-| ***n* = 60.00** | 1.58879 × 10³⁹ J | 1.152 × 10¹⁸ | 0.8051 s | 3,698.00 s | 0.0 kg |
-| ***n* = 90.00** | 1.70597 × 10⁴⁸ J | 1.237 × 10²⁷ | 1.2076 s | 5,547.01 s | 0.0 kg |
-| ***n* = 116.653411 (LOGOS)** | **1.80000 × 10⁵⁶ J** | **1.000 × 10³²** | **1.565255 s** | **7,189.748 s** (1.997 h) | **0.0 kg** |
+| **<i>n</i> = 0.00 (Seed Magazine)** | 1.37806 × 10²¹ J | 1.000 | 0.000 s | 0.000 s | 0.0 kg |
+| **<i>n</i> = 30.00** | 1.47967 × 10³⁰ J | 1.073 × 10⁹ | 0.4025 s | 1,849.00 s | 0.0 kg |
+| **<i>n</i> = 60.00** | 1.58879 × 10³⁹ J | 1.152 × 10¹⁸ | 0.8051 s | 3,698.00 s | 0.0 kg |
+| **<i>n</i> = 90.00** | 1.70597 × 10⁴⁸ J | 1.237 × 10²⁷ | 1.2076 s | 5,547.01 s | 0.0 kg |
+| **<i>n</i> = 116.653411 (LOGOS)** | **1.80000 × 10⁵⁶ J** | **1.000 × 10³²** | **1.565255 s** | **7,189.748 s** (1.997 h) | **0.0 kg** |
 
 #### 7. Asymptotic de Sitter Freeze-Out Immunity & Thermochemical Horizon-Boundary Engine (`THM-DARK-V8-07`)
 In the asymptotic limit of a ΛCDM universe (*z* → −1, *t* ∈ [10¹¹, 10¹⁰⁰] yr), matter density parameter Ω<sub>m</sub>(*a*) → 0 and dark-matter halos complete their virial relaxation (Eulerian entropy production Δ*S*<sub>vlasov</sub> → 0), with Hubble expansion flattening to *H*<sub>∞</sub> = *H*₀(Ω<sub>Λ,0</sub>)<sup>1/2</sup> ≃ 1.814 × 10⁻¹⁸ s⁻¹. Under KMS passivity, any single-temperature bath satisfies cyclic work non-positivity *W*<sub>cyclic</sub><sup>single-bath</sup> ≤ 0.
@@ -1228,9 +1228,9 @@ strictly preserving *W*<sub>cyclic</sub><sup>bipartite</sup> > 0 across all cosm
 
 | Epoch Parameter (*z*) | Transition Parameter χ<sub>dS</sub>(*a*) | Dominant Extraction Modality | Local Entropy Production Δ*S*<sub>vlasov</sub> | Net Power *P*<sub>ZPE</sub><sup>net</sup> |
 | :--- | :--- | :--- | :--- | :--- |
-| ***z* = 20 (Early Cosmic Dawn)** | χ<sub>dS</sub> ≃ 10⁻⁹ (Matter Dominated) | Vlasov Phase-Space Relaxation | ≫ 0 (Highly Active) | **+34.726000 YW** |
-| ***z* = 0 (Present Epoch)** | χ<sub>dS</sub> ≃ 0.6889 (Mixed ΛCDM) | Hybrid Casimir/Vlasov/Carnot | > 0 (Declining) | **+34.726000 YW** |
-| ***z* → −1 (Late de Sitter Horizon)** | χ<sub>dS</sub> → 1.0000 (Pure de Sitter) | Landauer-Carnot Defect Bath | → 0 (Completely Relaxed) | **+34.726000 YW** |
+| **<i>z</i> = 20 (Early Cosmic Dawn)** | χ<sub>dS</sub> ≃ 10⁻⁹ (Matter Dominated) | Vlasov Phase-Space Relaxation | ≫ 0 (Highly Active) | **+34.726000 YW** |
+| **<i>z</i> = 0 (Present Epoch)** | χ<sub>dS</sub> ≃ 0.6889 (Mixed ΛCDM) | Hybrid Casimir/Vlasov/Carnot | > 0 (Declining) | **+34.726000 YW** |
+| **<i>z</i> → −1 (Late de Sitter Horizon)** | χ<sub>dS</sub> → 1.0000 (Pure de Sitter) | Landauer-Carnot Defect Bath | → 0 (Completely Relaxed) | **+34.726000 YW** |
 
 #### 8. Non-Local Cosmic-Web Homology Fiber Pulling & Soliton-Covariant Bogoliubov Unfolding (`THM-DARK-V8-08`)
 In deep cosmic supervoids (δ<sub>DM</sub> ≤ −0.995) or late cosmic epochs (*a*(*t*) ≫ 10³), the local Eulerian dark matter density drops below the Cardy capacity floor ρ<sub>cardy_floor</sub> = 0.00696738 ρ̄<sub>DM,0</sub>. Release v8.100 proves that the void unfolder samples dark matter density not as a bulk scalar, but as the Cohomological Poincaré-Dual Integral over supercomoving cosmic-web homology fibers in *H*₁(Σ<sub>g</sub>, ℤ) (*g* = 38,688):

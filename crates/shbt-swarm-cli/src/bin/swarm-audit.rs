@@ -54,7 +54,7 @@ fn render_swarm_results_tex(gates: &[shbt_swarm_hil::GateAuditResult], passed: u
     tex.push_str("\\clearpage\n");
     tex.push_str(&format!("\\section*{{Appendix A: {}-Gate Hardware-in-the-Loop Verification Matrix}}\n\n", total));
     tex.push_str("{\\scriptsize\n\\setlength{\\tabcolsep}{2.5pt}\n");
-    tex.push_str("\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{0.13\\linewidth}>{\\raggedright\\arraybackslash}p{0.21\\linewidth}>{\\raggedright\\arraybackslash}p{0.32\\linewidth}>{\\raggedright\\arraybackslash}p{0.23\\linewidth}p{0.05\\linewidth}@{}}\n");
+    tex.push_str("\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{0.18\\linewidth}>{\\raggedright\\arraybackslash}p{0.19\\linewidth}>{\\raggedright\\arraybackslash}p{0.31\\linewidth}>{\\raggedright\\arraybackslash}p{0.21\\linewidth}p{0.05\\linewidth}@{}}\n");
     tex.push_str(&format!(
         "\\caption{{{total}-Gate Hardware-in-the-Loop Verification Matrix ({passed}/{total} PASS).}}\\label{{tab:hil-gates-{total}}}\\\\\n"
     ));
