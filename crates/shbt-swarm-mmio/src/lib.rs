@@ -351,7 +351,7 @@ pub struct ShbtSwarmMmioRegs {
     // Cache Line 11 (0x02C0..0x02FF): ABI v14.0 SHBT-AEGIS-ABSOLUTE Isolation Registers (64 bytes)
     pub cl11_aegis_absolute: ShbtAegisAbsoluteCl11,
 
-    // Cache Line 12 (0x0300..0x033F): ABI v15.0 Dark-OS / Dark-ZPE Registers (64 bytes)
+    // Cache Line 12 (0x0300..0x033F): ABI v15.2 (Cache Line 12 introduced in ABI v15.0) Dark-OS / Dark-ZPE Registers (64 bytes)
     pub cl12_dark_os_zpe: ShbtDarkOsZpeCl12,
 }
 
@@ -916,7 +916,7 @@ impl ShbtSwarmMmioRegs {
             omega_bondi_hoyle_msun_yr: 20.0,
             power_bus_arbiter_flags: SHBT_POWER_BUS_OMEGA_ACTIVE | SHBT_POWER_BUS_ARBITER_LOCKED,
             hil_gates_pass_mask: 0xFFFF_FFFF,
-            hil_status_code: 0x0000_0400,
+            hil_status_code: 0x0000_0416,
             crc64_iso_checksum: 0x3120_000E_0376_006E,
             cl10_divertor: ShbtMmioCacheline10Divertor {
                 divertor_separatrix_psi_q16: 5573,
@@ -1314,7 +1314,7 @@ pub struct ShbtSwarmMmioV14 {
     pub cl11_aegis_absolute: ShbtAegisAbsoluteCl11,
 }
 
-/// Master 832-byte ABI v15.0 aperture with Cache Line 12 appended.
+/// Master 832-byte ABI v15.2 (Cache Line 12 introduced in ABI v15.0) aperture with Cache Line 12 appended.
 #[repr(C, align(64))]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ShbtSwarmMmioV15 {

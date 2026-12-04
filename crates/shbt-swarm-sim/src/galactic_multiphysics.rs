@@ -1209,6 +1209,8 @@ mod two_regime_tests {
     fn test_regime_i_starvation_depths() {
         assert_eq!(regime_i_starvation_depth(0x0197_00C0, 1), 408);
         assert_eq!(regime_i_starvation_depth(0x0197_00C0, 2), 204);
+        assert_eq!(regime_i_starvation_depth(0x0197_00C0, 4), 136);
+        assert_eq!(regime_i_starvation_depth(0x0197_00C0, 8), 102);
         assert_eq!(regime_i_starvation_depth(0x0197_00C0, 16), 82);
     }
 }

@@ -891,7 +891,7 @@ typedef struct __attribute__((aligned(64))) shbt_swarm_mmio_regs {
     double   omega_bondi_hoyle_msun_yr;       /* 0x0260: >= 20.0 M_sun/yr */
     uint64_t power_bus_arbiter_flags;         /* 0x0268: Dual-Reactor Arbiter state flags */
     uint32_t hil_gates_pass_mask;             /* 0x0270: 32-bit HIL pass-mask window (416/416 PASS) */
-    uint32_t hil_status_code;                 /* 0x0274: 0x00000400 nominal HIL status (416/416 PASS) */
+    uint32_t hil_status_code;                 /* 0x0274: 0x00000416 nominal HIL status (416/416 PASS) */
     uint64_t crc64_iso_checksum;              /* 0x0278: CRC-64-ISO hardware seal */
 
     /* === CACHELINE 10 (Offsets 0x0280 .. 0x02BF): Continuous RMHD Divertor & Constellation Aperture (64 bytes) === */
