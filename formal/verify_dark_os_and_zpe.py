@@ -95,7 +95,8 @@ def verify_thm_dark_os_01() -> bool:
     tau_op_as = Real("tau_op_as")
     tau_kz_as = Real("tau_kz_as")
 
-    # Conductor 362670 = 2*3*5*7*11*157, orthogonal idempotents sum to 1450681 == 1 (mod 362670)
+    # Squarefree conductor ring D_cond = 362670 = 2*3*5*7*11*157: orthogonal idempotents sum to 1450681 == 1 (mod 362670).
+    # (The cyclic primary lift {16,3,5,7,11,157} is a separate ring with idempotent sum 8704081; see verify_uiipm_bridge.py.)
     s.add(d_cond == 2 * 3 * 5 * 7 * 11 * 157)
     s.add(n_prim == 8 * d_cond)
     s.add(idemp_sum == 181335 + 241780 + 290136 + 259050 + 131880 + 346500)

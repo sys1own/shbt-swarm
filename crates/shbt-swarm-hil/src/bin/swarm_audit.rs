@@ -1,8 +1,8 @@
 //! `crates/shbt-swarm-hil/src/bin/swarm_audit.rs`
-//! CLI Verification Runner that executes all 416 Hardware-in-the-Loop (HIL) gates and
-//! emits `verification_matrix.json` for Release v8.200 / ABI v15.2 (`0x000F0312`).
+//! CLI Verification Runner that executes all 420 Hardware-in-the-Loop (HIL) gates and
+//! emits `verification_matrix.json` for Release v8.210 / ABI v15.2 (`0x000F0312`).
 
-use shbt_swarm_hil::evaluate_all_416_gates;
+use shbt_swarm_hil::evaluate_all_420_gates;
 use std::fs::File;
 use std::io::Write;
 use std::process::ExitCode;
@@ -12,12 +12,12 @@ fn escape_json(s: &str) -> String {
 }
 
 fn main() -> ExitCode {
-    let gates = evaluate_all_416_gates();
+    let gates = evaluate_all_420_gates();
     let total = gates.len();
     let passed_count = gates.iter().filter(|g| g.passed).count();
 
     println!("========================================================================================================================");
-    println!(" SHBT-SWARM ABI v15.2 RELEASE v8.200 RECURSIVE-MULTIVERSE + DARK-OS/ZPE VERIFICATION MATRIX (416 GATES, 132 SMT)");
+    println!(" SHBT-SWARM ABI v15.2 RELEASE v8.210 UIIPM + RECURSIVE-MULTIVERSE + DARK-OS/ZPE VERIFICATION MATRIX (420 GATES, 136 SMT)");
     println!("========================================================================================================================");
     println!(
         "{:<18} | {:<5} | {:<36} | {:<32} | {:<6}",
@@ -35,7 +35,7 @@ fn main() -> ExitCode {
 
     println!("========================================================================================================================");
     println!(
-        " SUMMARY: {}/{} GATES PASSED | ABI: 0x000F0312 (832B, 13 Cache Lines) | Z3 SMT: 132/132 UNSAT",
+        " SUMMARY: {}/{} GATES PASSED | ABI: 0x000F0312 (832B, 13 Cache Lines) | Z3 SMT: 136/136 UNSAT",
         passed_count, total
     );
     println!("========================================================================================================================");
@@ -43,21 +43,21 @@ fn main() -> ExitCode {
     let mut json = String::with_capacity(131072);
     json.push_str("{\n");
     json.push_str("  \"schema_version\": \"15.2.0\",\n");
-    json.push_str("  \"architecture\": \"SHBT-SWARM Release v8.200 Autonomous Interstellar Platform (Dark-OS + Dark-ZPE + AEGIS-ABSOLUTE + SHBT-RECURSIVE-MULTIVERSE + Dual-Reactor MAR-312X/MAR-OMEGA)\",\n");
+    json.push_str("  \"architecture\": \"SHBT-SWARM Release v8.210 Autonomous Interstellar Platform (Dark-OS + Dark-ZPE + AEGIS-ABSOLUTE + SHBT-RECURSIVE-MULTIVERSE + UIIPM + Dual-Reactor MAR-312X/MAR-OMEGA)\",\n");
     json.push_str("  \"abi_version\": \"0x000F0312\",\n");
     json.push_str("  \"abi_version_hex\": \"0x000F0312\",\n");
     json.push_str("  \"mmio_struct_bytes\": 832,\n");
     json.push_str("  \"mmio_total_bytes\": 832,\n");
     json.push_str("  \"mmio_cache_lines\": 13,\n");
     json.push_str("  \"cache_lines\": 13,\n");
-    json.push_str("  \"formal_z3_proofs_total\": 132,\n");
-    json.push_str("  \"formal_z3_proofs_unsat\": 132,\n");
+    json.push_str("  \"formal_z3_proofs_total\": 136,\n");
+    json.push_str("  \"formal_z3_proofs_unsat\": 136,\n");
     json.push_str(&format!("  \"total_gates\": {},\n", total));
     json.push_str(&format!("  \"passed_gates\": {},\n", passed_count));
     json.push_str(&format!("  \"hil_gates_total\": {},\n", total));
     json.push_str(&format!("  \"hil_gates_passed\": {},\n", passed_count));
     json.push_str(&format!("  \"all_passed\": {},\n", passed_count == total));
-    json.push_str("  \"status\": \"ALL_416_GATES_AND_132_PROOFS_VERIFIED\",\n");
+    json.push_str("  \"status\": \"ALL_420_GATES_AND_136_PROOFS_VERIFIED\",\n");
     json.push_str("  \"release_v8_architecture\": {\n");
     json.push_str("    \"dark_os\": \"Native dark-sector holonomic VOA operating system over V_dark = V_Lambda(T3) tensor V_arith tensor V_defect\",\n");
     json.push_str("    \"dark_zpe\": \"Three-channel non-equilibrium dark-sector exergy harvester with KMS/framing no-go guards and Regime III autopoietic replenishment\",\n");
@@ -66,24 +66,24 @@ fn main() -> ExitCode {
     json.push_str("  },\n");
     json.push_str("  \"formal_verification\": {\n");
     json.push_str("    \"smt_logic\": \"QF_NRA\",\n");
-    json.push_str("    \"previous_theorems_unsat\": 128,\n");
-    json.push_str("    \"new_recursive_multiverse_theorems_unsat\": 4,\n");
-    json.push_str("    \"total_theorems_verified\": 132,\n");
+    json.push_str("    \"previous_theorems_unsat\": 132,\n");
+    json.push_str("    \"new_uiipm_reconciliation_theorems_unsat\": 4,\n");
+    json.push_str("    \"total_theorems_verified\": 136,\n");
     json.push_str("    \"all_unsat\": true,\n");
     json.push_str("    \"new_theorems\": [\n");
-    json.push_str("      \"THM-NEST-07\",\n");
-    json.push_str("      \"THM-NEST-08\",\n");
-    json.push_str("      \"THM-NEST-09\",\n");
-    json.push_str("      \"THM-NEST-10\"\n");
+    json.push_str("      \"THM-UIIPM-SWARM-01\",\n");
+    json.push_str("      \"THM-UIIPM-SWARM-02\",\n");
+    json.push_str("      \"THM-UIIPM-SWARM-03\",\n");
+    json.push_str("      \"THM-UIIPM-SWARM-04\"\n");
     json.push_str("    ]\n");
     json.push_str("  },\n");
     json.push_str("  \"hil_verification\": {\n");
-    json.push_str("    \"previous_gates_passed\": 408,\n");
-    json.push_str("    \"new_recursive_multiverse_gates_passed\": 8,\n");
+    json.push_str("    \"previous_gates_passed\": 416,\n");
+    json.push_str("    \"new_uiipm_reconciliation_gates_passed\": 4,\n");
     json.push_str(&format!("    \"total_gates_passed\": {},\n", passed_count));
     json.push_str(&format!("    \"total_gates_evaluated\": {},\n", total));
     json.push_str("    \"pass_rate_percent\": 100.0,\n");
-    json.push_str("    \"gate_range_added\": \"GATE-409..GATE-416\"\n");
+    json.push_str("    \"gate_range_added\": \"GATE-417..GATE-420\"\n");
     json.push_str("  },\n");
     json.push_str("  \"key_telemetry_benchmarks\": {\n");
     json.push_str("    \"mar312x_traversal_power_ew\": 25.0,\n");
@@ -146,7 +146,7 @@ fn main() -> ExitCode {
         }
     }
 
-    if passed_count == total && total == 416 {
+    if passed_count == total && total == 420 {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE

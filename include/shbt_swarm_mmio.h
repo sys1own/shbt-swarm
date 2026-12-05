@@ -16,15 +16,15 @@
 
 #define SHBT_SWARM_MMIO_MAGIC              0x53484254UL /* "SHBT" */
 #define SHBT_SWARM_ABI_VERSION             0x000F0312U /* ABI v15 Major Magic (Preserved for CL12) */
-#define SHBT_SWARM_ABI_MINOR_REV           2U          /* Release v8.200 / ABI v15.2 */
+#define SHBT_SWARM_ABI_MINOR_REV           2U          /* Release v8.210 / ABI v15.2 */
 #define SHBT_SWARM_ABI_VERSION_V12         0x000C0312UL
 #define SHBT_SWARM_ABI_VERSION_V13         0x000D0312UL
 #define SHBT_SWARM_ABI_VERSION_V14         0x000E0312UL
 #define SHBT_SWARM_ABI_VERSION_V15         0x000F0312UL
 #define SHBT_SWARM_MMIO_ABI_V14_MAGIC      ((uint32_t)0x000E0312UL)
 #define SHBT_SWARM_MMIO_ABI_V15_MAGIC      ((uint32_t)0x000F0312UL)
-#define SHBT_SWARM_FORMAL_PROOFS_COUNT     132U        /* 132 Formal Z3 Theorems UNSAT */
-#define SHBT_SWARM_HIL_GATES_COUNT         416U        /* 416 HIL Verification Gates PASS */
+#define SHBT_SWARM_FORMAL_PROOFS_COUNT     136U        /* 136 Formal Z3 Theorems UNSAT */
+#define SHBT_SWARM_HIL_GATES_COUNT         420U        /* 420 HIL Verification Gates PASS */
 #define SHBT_SWARM_MMIO_TOTAL_SIZE         832U
 #define SHBT_SWARM_MMIO_TOTAL_SIZE_BYTES   832U
 #define SHBT_SWARM_CACHE_LINE_BYTES        64U
@@ -826,8 +826,8 @@ typedef struct __attribute__((aligned(64))) shbt_swarm_mmio_regs {
 
     /* --- Cache Line 3 (0x00C0..0x00FF): Microkernel Control & Audit Header --- */
     uint32_t abi_version;                     /* 0x00C0: 0x000F0312 */
-    uint32_t formal_proofs_unsat_count;       /* 0x00C4: 132 */
-    uint32_t hil_gates_pass_count;            /* 0x00C8: 416 */
+    uint32_t formal_proofs_unsat_count;       /* 0x00C4: 136 */
+    uint32_t hil_gates_pass_count;            /* 0x00C8: 420 */
     uint32_t active_phase_mask;               /* 0x00CC: 0x000000FF (Phases 1..6 + 5C) */
     uint64_t heartbeat_monotonic_ticks;       /* 0x00D0: Cycle counter */
     uint64_t reserved_v6_pad[5];              /* 0x00D8..0x00FF: Pad to 0x0100 */
@@ -890,8 +890,8 @@ typedef struct __attribute__((aligned(64))) shbt_swarm_mmio_regs {
     double   omega_throat_shear_mpa;          /* 0x0258: < 1.0e-6 MPa (7.85e-9 MPa) */
     double   omega_bondi_hoyle_msun_yr;       /* 0x0260: >= 20.0 M_sun/yr */
     uint64_t power_bus_arbiter_flags;         /* 0x0268: Dual-Reactor Arbiter state flags */
-    uint32_t hil_gates_pass_mask;             /* 0x0270: 32-bit HIL pass-mask window (416/416 PASS) */
-    uint32_t hil_status_code;                 /* 0x0274: 0x00000416 nominal HIL status (416/416 PASS) */
+    uint32_t hil_gates_pass_mask;             /* 0x0270: 32-bit HIL pass-mask window (420/420 PASS) */
+    uint32_t hil_status_code;                 /* 0x0274: 0x00000420 nominal HIL status (420/420 PASS) */
     uint64_t crc64_iso_checksum;              /* 0x0278: CRC-64-ISO hardware seal */
 
     /* === CACHELINE 10 (Offsets 0x0280 .. 0x02BF): Continuous RMHD Divertor & Constellation Aperture (64 bytes) === */

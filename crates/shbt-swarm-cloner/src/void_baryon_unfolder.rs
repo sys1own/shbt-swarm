@@ -5,7 +5,8 @@
 #![forbid(unsafe_code)]
 
 /// Microscopic Inverse Stinespring Coset Baryon-Unfolding Superoperator \mathcal{R}_{\text{unfold}}^{\text{void}} (THM-DARK-V8-05).
-/// Unfolds ambient cosmological dark-completion modules (\Omega_{DM,0} = 0.260000) into balanced visible
+/// Unfolds ambient cosmological dark-completion modules (D_5-renormalized \Omega_{DM,0} = 0.260000; the exact bare
+/// ratio c_dark^comp/12 = 1197103/4352040 ~ 0.275067 is a distinct quantity) into balanced visible
 /// ship hull + nacelle + 41 bipartite fuel cores in intergalactic voids while strictly satisfying Theorem 2.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]

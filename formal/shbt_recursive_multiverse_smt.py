@@ -2,7 +2,8 @@
 """
 formal/shbt_recursive_multiverse_smt.py
 Release v8.200 / ABI v15.2 Formal Z3 SMT Verification Suite for SHBT-RECURSIVE-MULTIVERSE.
-Discharges THM-NEST-01 through THM-NEST-10 (10/10 UNSAT -> 132/132 workspace total).
+Discharges THM-NEST-01 through THM-NEST-10 (10/10 UNSAT; 132 cumulative at Release v8.200, 136/136 workspace total at
+Release v8.210 with formal/verify_uiipm_bridge.py).
 """
 import sys
 from z3 import Solver, Real, Int, Bool, Q, And, Or, Not, Implies, unsat
@@ -141,4 +142,4 @@ if __name__ == "__main__":
         verify_thm_nest_09, verify_thm_nest_10,
     ]:
         fn()
-    print("\nALL 10 SHBT-RECURSIVE-MULTIVERSE Z3 THEOREMS DISCHARGED: 10/10 UNSAT (132/132 WORKSPACE TOTAL).")
+    print("\nALL 10 SHBT-RECURSIVE-MULTIVERSE Z3 THEOREMS DISCHARGED: 10/10 UNSAT (part of the 136/136 WORKSPACE TOTAL).")

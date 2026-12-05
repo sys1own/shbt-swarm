@@ -1,5 +1,5 @@
 # Root Makefile for sys1own/shbt-swarm
-# Builds & verifies the C11 microkernel, Rust crates, 132 Z3 SMT theorems, 416 HIL gates, and LaTeX PDF.
+# Builds & verifies the C11 microkernel, Rust crates, 136 Z3 SMT theorems, 420 HIL gates, and LaTeX PDF.
 
 PYTHON ?= python3
 CC     ?= gcc
@@ -24,7 +24,7 @@ audit:
 	cargo run --release -p shbt-swarm-cli --bin swarm-audit
 
 pdf: audit
-	cd docs && pdflatex -interaction=nonstopmode -halt-on-error swarm.tex && pdflatex -interaction=nonstopmode -halt-on-error swarm.tex
+	cd docs && pdflatex -interaction=nonstopmode -halt-on-error swarm.tex && pdflatex -interaction=nonstopmode -halt-on-error swarm.tex && pdflatex -interaction=nonstopmode -halt-on-error swarm.tex
 	cp docs/swarm.pdf swarm.pdf
 
 clean:

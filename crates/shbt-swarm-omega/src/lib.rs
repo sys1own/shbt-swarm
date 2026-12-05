@@ -43,6 +43,12 @@ pub mod cross_lapse_airgap;
 pub use cross_lapse_airgap::*;
 pub mod dark_zpe_extractor;
 pub use dark_zpe_extractor::*;
+pub mod finite_screen_desitter;
+pub mod type_ii1_crossed_product;
+pub use finite_screen_desitter::{
+    FiniteScreenDeSitterAudit, FiniteScreenFault, FiniteScreenVerdict, E_GH_SCREEN_REFERENCE_J,
+    P_EXTRACT_BENCHMARK_W, TAU_DEPL_REFERENCE_YR, T_GH_BENCHMARK_H_INFTY_K, T_GH_SCREEN_K,
+};
 
 
 

@@ -8,6 +8,11 @@
 pub mod vacuum_pinning;
 pub mod cobordism_pinch;
 pub mod dehn_ingress_airlock;
+pub mod esw_semicausality;
+pub use esw_semicausality::{
+    verify_esw_causality_class, CobordismCausalityClass, CobordismConduit, ConduitScope, EswFault,
+    ESW_ZERO_TOL,
+};
 pub use cobordism_pinch::{
     CobordismPinchController, DaiFreedCobordismAnomalyVerifier, DaiFreedAnomalyReport,
     MAX_GW_MEMORY_RESIDUAL_NORM, SHBT_AEGIS_ADM_MONOPOLE_NULL_LOCK,

@@ -6,7 +6,9 @@
 
 #![forbid(unsafe_code)]
 
-/// Conductor of the visible CRT primary ring `D_cond = 2*3*5*7*11*157`.
+/// Squarefree conductor `D_cond = 2*3*5*7*11*157` of the conductor CRT ring (lanes `{2,3,5,7,11,157}`,
+/// idempotent sum `1,450,681 = 4*D_cond + 1`). The cyclic primary lift `{16,3,5,7,11,157}` is a separate ring:
+/// see [`GaloisCrtNormProjector`] and `crate::uiipm_dual_crt`.
 pub const DARK_VOA_CONDUCTOR: u64 = 362_670;
 /// Total dark primary-module count: `8 * D_cond`.
 pub const DARK_VOA_PRIMARIES: u64 = 2_901_360;
@@ -25,7 +27,7 @@ pub const DARK_DYNKIN_SLOTS: usize = 346;
 /// Dark-ZPE braid compensator width used by the framing closure identity.
 pub const DARK_BRAID_COMPENSATOR_CHANNELS: i64 = 124;
 
-/// CRT moduli for `D_cond = 362,670 = 2*3*5*7*11*157`.
+/// CRT moduli of the squarefree conductor ring `D_cond = 362,670 = 2*3*5*7*11*157` (never pair with lane 16).
 pub const CRT_MODULI: [u64; 6] = [2, 3, 5, 7, 11, 157];
 /// CRT idempotents satisfying `e_i = 1 mod p_i` and `e_i = 0 mod p_j` for `i != j`.
 pub const CRT_IDEMPOTENTS: [u64; 6] = [181_335, 241_780, 290_136, 259_050, 131_880, 346_500];
@@ -978,7 +980,8 @@ impl Default for GaloisCrtNormProjector {
 impl GaloisCrtNormProjector {
     pub const PRIME_LANES: [u32; 6] = [16, 3, 5, 7, 11, 157];
     pub const N_PRIM_DARK: u64 = 2_901_360;
-    /// Idempotents e_i mod N_prim_dark:
+    /// Idempotents e~_i mod N_prim_dark = 2,901,360 (cyclic primary lift, sum 8,704,081 = 3*N_prim + 1;
+    /// distinct from the conductor ring sum 1,450,681).
     pub const CRT_IDEMPOTENTS: [u64; 6] = [
         1_269_345, // Lane 1: 16 (2^4)
         967_120,   // Lane 2: 3

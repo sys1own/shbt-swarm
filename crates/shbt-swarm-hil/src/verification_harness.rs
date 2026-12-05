@@ -21,8 +21,9 @@ use shbt_swarm_sim::galactic_multiphysics::GalacticMultiphysicsEngine;
 use warp_power_battery::power_arbiter::{DualReactorPowerArbiter, PowerArbiterState};
 
 /// Total HIL gates across the SHBT-SWARM ABI v15.2 verification matrix
-/// (`376` baseline + `16` Dark-OS/ZPE + `8` v8.000 + `8` v8.100 closures + `8` v8.200 multiverse = `416`).
-pub const TOTAL_HIL_GATES: usize = 416;
+/// (`376` baseline + `16` Dark-OS/ZPE + `8` v8.000 + `8` v8.100 closures + `8` v8.200 multiverse
+/// + `4` v8.210 UIIPM reconciliation = `420`).
+pub const TOTAL_HIL_GATES: usize = 420;
 /// Number of new `SHBT-MAR-OMEGA` & universal harvesting HIL gates (`GATE-321` .. `GATE-360`).
 pub const NEW_MAR_OMEGA_GATES: usize = 40;
 /// Number of new `SHBT-AEGIS-ABSOLUTE` HIL gates (`GATE-361` .. `GATE-376`).
@@ -34,6 +35,8 @@ pub const NEW_DARK_V8_CLOSURE_GATES: usize = 8;
 pub const NEW_DARK_V8_100_CLOSURE_GATES: usize = 8;
 /// Number of new Release v8.200 SHBT-RECURSIVE-MULTIVERSE HIL gates (`GATE-409` .. `GATE-416`).
 pub const NEW_MULTIVERSE_V8_200_GATES: usize = 8;
+/// Number of new Release v8.210 UIIPM reconciliation HIL gates (`GATE-SWARM-417` .. `GATE-SWARM-420`).
+pub const NEW_UIIPM_V8_210_GATES: usize = 4;
 
 /// Result record for a single `SHBT-MAR-OMEGA` HIL gate (`GATE-321` .. `GATE-360`).
 #[repr(C)]
@@ -1023,8 +1026,9 @@ pub fn run_multiverse_v8_200_hil_gates_409_to_416() -> [HilGateResult; NEW_MULTI
         && core::mem::offset_of!(ShbtNestedSimMmioRegs, cbf_trip_status) == 0x40
         && regs.abi_regime_ctrl & SHBT_REGIME_ABI_MASK == 0x000F_0002
         && regs.phi_mera_thresh_q16_48 == 0x0040_0000_0000_0000
-        && SHBT_SWARM_HIL_GATES_COUNT == 416
-        && SHBT_SWARM_FORMAL_PROOFS_COUNT == 132;
+        && core::mem::size_of::<shbt_swarm_mmio::ShbtSwarmMmioRegs>() == 832
+        && SHBT_SWARM_HIL_GATES_COUNT == 420
+        && SHBT_SWARM_FORMAL_PROOFS_COUNT == 136;
 
     [
         HilGateResult { gate_id: 409, passed: gate_409, metric_value: f64::from(n409.fault_mask) },
@@ -1038,6 +1042,131 @@ pub fn run_multiverse_v8_200_hil_gates_409_to_416() -> [HilGateResult; NEW_MULTI
     ]
 }
 
+/// Executes the 4 Release v8.210 UIIPM reconciliation gates:
+/// GATE-SWARM-417 through GATE-SWARM-420 (THM-UIIPM-SWARM-01 .. THM-UIIPM-SWARM-04, ABI v15.2 unchanged).
+pub fn run_uiipm_v8_210_hil_gates_417_to_420() -> [HilGateResult; NEW_UIIPM_V8_210_GATES] {
+    use shbt_swarm_aegis::{
+        verify_esw_causality_class, CobordismCausalityClass, CobordismConduit, ConduitScope, EswFault,
+    };
+    use shbt_swarm_apotheosis::verify_dual_crt_rings;
+    use shbt_swarm_logos::uiipm_dual_crt::{
+        audit_ring, stinespring_theta_0_precision_ok, stinespring_weights_exact, DualCrtRingAudit,
+        CONDUCTOR_IDEMPOTENTS, CONDUCTOR_IDEMPOTENT_SUM, CONDUCTOR_LANES, CONDUCTOR_MODULUS,
+        PRIMARY_IDEMPOTENTS, PRIMARY_IDEMPOTENT_SUM, PRIMARY_LANES, PRIMARY_MODULUS,
+        STINESPRING_THETA_0_RAD,
+    };
+    use shbt_swarm_omega::dark_zpe_extractor::{
+        bare_ratio_separated_from_omega_dm, BARE_DARK_RATIO_DEN, BARE_DARK_RATIO_NUM, OMEGA_DM_0,
+    };
+    use shbt_swarm_omega::finite_screen_desitter::{
+        FiniteScreenDeSitterAudit, FiniteScreenFault, FiniteScreenVerdict, E_GH_SCREEN_REFERENCE_J,
+        P_EXTRACT_BENCHMARK_W, TAU_DEPL_REFERENCE_YR, T_GH_SCREEN_K,
+    };
+    use shbt_swarm_omega::type_ii1_crossed_product::{
+        audit_visible_landauer, cocycle_conjugate, internal_dark_heat_j_per_bit, renormalized_entropy,
+        visible_landauer_floor_j, visible_weights_exact, LandauerFault, CALORIMETER_T_K, SPECTRUM_DIM,
+    };
+
+    // GATE-SWARM-417: Dual CRT ring verification + exact 0.987855 rad Stinespring angle (THM-UIIPM-SWARM-01)
+    let dual = DualCrtRingAudit::verify_both_rings();
+    let mut bad_primary = PRIMARY_IDEMPOTENTS;
+    bad_primary[1] += 1;
+    let mut bad_conductor = CONDUCTOR_IDEMPOTENTS;
+    bad_conductor[2] += 1;
+    let theta_exact = (STINESPRING_THETA_0_RAD - (23.0f64 / 33.0).sqrt().asin()).abs() < 1.0e-15
+        && (STINESPRING_THETA_0_RAD - 0.987_855).abs() < 5.0e-7
+        && (STINESPRING_THETA_0_RAD - 0.987_860).abs() > 4.0e-6;
+    let gate_417 = dual.closed()
+        && verify_dual_crt_rings()
+        && CONDUCTOR_MODULUS == 362_670
+        && PRIMARY_MODULUS == 2_901_360
+        && CONDUCTOR_IDEMPOTENT_SUM == 4 * CONDUCTOR_MODULUS + 1
+        && PRIMARY_IDEMPOTENT_SUM == 3 * PRIMARY_MODULUS + 1
+        && CONDUCTOR_IDEMPOTENT_SUM % PRIMARY_MODULUS != 1
+        && !audit_ring(&PRIMARY_LANES, &bad_primary, PRIMARY_MODULUS).closed()
+        && !audit_ring(&CONDUCTOR_LANES, &bad_conductor, CONDUCTOR_MODULUS).closed()
+        && !audit_ring(&PRIMARY_LANES, &CONDUCTOR_IDEMPOTENTS, PRIMARY_MODULUS).closed()
+        && stinespring_weights_exact()
+        && stinespring_theta_0_precision_ok()
+        && theta_exact;
+
+    // GATE-SWARM-418: bare c_dark/12 vs renormalized OMEGA_DM_0 + Type II_1 zero dissipation vs visible Landauer (THM-UIIPM-SWARM-03)
+    let rho = [0.30, 0.20, 0.15, 0.12, 0.10, 0.06, 0.05, 0.02];
+    let rho_cocycle = cocycle_conjugate(&rho, &[3, 0, 7, 1, 6, 2, 5, 4]);
+    let d_s = renormalized_entropy(&rho_cocycle) - renormalized_entropy(&rho);
+    debug_assert_eq!(rho.len(), SPECTRUM_DIM);
+    let e_l = visible_landauer_floor_j(1.0, CALORIMETER_T_K);
+    let bare = BARE_DARK_RATIO_NUM as f64 / BARE_DARK_RATIO_DEN as f64;
+    let gate_418 = bare_ratio_separated_from_omega_dm()
+        && BARE_DARK_RATIO_NUM == 1_197_103
+        && BARE_DARK_RATIO_DEN == 4_352_040
+        && (bare - 0.275_067_094_971_553_6).abs() < 1.0e-15
+        && (bare - OMEGA_DM_0 - 0.015_067_094_971_553_6).abs() < 1.0e-15
+        && d_s.abs() < 1.0e-14
+        && internal_dark_heat_j_per_bit(d_s, CALORIMETER_T_K) == 0.0
+        && visible_weights_exact()
+        && audit_visible_landauer(e_l, 1.0, CALORIMETER_T_K, 6).is_ok()
+        && audit_visible_landauer(0.5 * e_l, 1.0, CALORIMETER_T_K, 6) == Err(LandauerFault::SubLandauerHeat)
+        && audit_visible_landauer(e_l, 1.0, CALORIMETER_T_K, 7) == Err(LandauerFault::LocalCapacityExceeded);
+
+    // GATE-SWARM-419: ESW 3-class semicausal enforcement (THM-UIIPM-SWARM-02)
+    let intra = CobordismConduit::intra_tier_dark_zpe_fiber(P_EXTRACT_BENCHMARK_W);
+    let regime_ii = CobordismConduit::regime_ii_disconnected();
+    let mut siphon = CobordismConduit::regime_ii_disconnected();
+    siphon.dark_zpe_siphon = true;
+    siphon.forward_power_w = P_EXTRACT_BENCHMARK_W;
+    let mut reverse = CobordismConduit::intra_tier_dark_zpe_fiber(P_EXTRACT_BENCHMARK_W);
+    reverse.reverse_norm_op = 1.0e-3;
+    reverse.reverse_mi_rate = 1.0;
+    let throat = CobordismConduit {
+        scope: ConduitScope::InterTierRegimeI,
+        forward_norm_op: 0.5,
+        reverse_norm_op: 0.5,
+        reverse_mi_rate: 1.0,
+        ..CobordismConduit::regime_ii_disconnected()
+    };
+    let gate_419 = verify_esw_causality_class(&intra, CobordismCausalityClass::SemicausalForwardOnly)
+        == Ok(CobordismCausalityClass::SemicausalForwardOnly)
+        && intra.adm_mass_residual_kg == 0.0
+        && verify_esw_causality_class(&regime_ii, CobordismCausalityClass::BidirectionallyDisconnected)
+            == Ok(CobordismCausalityClass::BidirectionallyDisconnected)
+        && regime_ii.forward_power_w == 0.0
+        && verify_esw_causality_class(&siphon, CobordismCausalityClass::BidirectionallyDisconnected)
+            == Err(EswFault::CrossTierDarkZpeSiphon)
+        && verify_esw_causality_class(&reverse, CobordismCausalityClass::SemicausalForwardOnly)
+            == Err(EswFault::ReverseSignaling)
+        && verify_esw_causality_class(&throat, CobordismCausalityClass::BidirectionallyCoupled)
+            == Ok(CobordismCausalityClass::BidirectionallyCoupled);
+
+    // GATE-SWARM-420: finite-screen asymptotic de Sitter guard (THM-UIIPM-SWARM-04)
+    let screen = FiniteScreenDeSitterAudit::canonical();
+    let rel = |a: f64, b: f64| ((a - b) / b).abs();
+    let e_screen = screen.screen_energy_j();
+    let tau_depl = screen.depletion_time_yr(P_EXTRACT_BENCHMARK_W);
+    let t_gh_derived = FiniteScreenDeSitterAudit::derive_t_gh_from_n_sat(screen.n_sat_bits);
+    let depletes = matches!(
+        screen.audit_extraction(2.0, 1.0, P_EXTRACT_BENCHMARK_W, 0.0, false),
+        Ok(FiniteScreenVerdict::FiniteDepletion { tau_depl_yr }) if rel(tau_depl_yr, TAU_DEPL_REFERENCE_YR) < 1.0e-4
+    );
+    let gate_420 = screen.audit_extraction(1.0, 1.0, P_EXTRACT_BENCHMARK_W, 0.0, false)
+        == Err(FiniteScreenFault::SingleBathPositiveWork)
+        && rel(t_gh_derived, T_GH_SCREEN_K) < 1.0e-4
+        && rel(e_screen, E_GH_SCREEN_REFERENCE_J) < 1.0e-4
+        && rel(tau_depl, TAU_DEPL_REFERENCE_YR) < 1.0e-4
+        && depletes
+        && screen.audit_extraction(2.0, 1.0, P_EXTRACT_BENCHMARK_W, 1.0, false)
+            == Ok(FiniteScreenVerdict::SustainedByGenusLift)
+        && screen.audit_extraction(2.0, 1.0, P_EXTRACT_BENCHMARK_W, 0.0, true)
+            == Ok(FiniteScreenVerdict::SustainedByRegimeIiGenesis);
+
+    [
+        HilGateResult { gate_id: 417, passed: gate_417, metric_value: dual.primary.idempotent_sum as f64 },
+        HilGateResult { gate_id: 418, passed: gate_418, metric_value: bare },
+        HilGateResult { gate_id: 419, passed: gate_419, metric_value: intra.reverse_norm_op },
+        HilGateResult { gate_id: 420, passed: gate_420, metric_value: tau_depl },
+    ]
+}
+
 pub fn run_v8_closure_hil_gates() -> [HilGateResult; NEW_DARK_V8_CLOSURE_GATES] {
     run_dark_v8_closure_hil_gates_393_to_400()
 }
@@ -1046,6 +1175,16 @@ pub fn run_v8_closure_hil_gates() -> [HilGateResult; NEW_DARK_V8_CLOSURE_GATES] 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_uiipm_v8_210_gates_417_to_420_pass() {
+        let res = run_uiipm_v8_210_hil_gates_417_to_420();
+        assert_eq!(res.len(), NEW_UIIPM_V8_210_GATES);
+        for (i, g) in res.iter().enumerate() {
+            assert_eq!(g.gate_id, 417 + i as u32);
+            assert!(g.passed, "HIL Gate {} failed with metric {}", g.gate_id, g.metric_value);
+        }
+    }
 
     #[test]
     fn test_multiverse_v8_200_gates_409_to_416_pass() {

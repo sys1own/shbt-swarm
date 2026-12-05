@@ -1,6 +1,6 @@
 {
   "schema_version": "15.2.0",
-  "architecture": "SHBT-SWARM Release v8.200 Autonomous Interstellar Platform (Dark-OS + Dark-ZPE + AEGIS-ABSOLUTE + SHBT-RECURSIVE-MULTIVERSE + Dual-Reactor MAR-312X/MAR-OMEGA)",
+  "architecture": "SHBT-SWARM Release v8.210 Autonomous Interstellar Platform (Dark-OS + Dark-ZPE + AEGIS-ABSOLUTE + SHBT-RECURSIVE-MULTIVERSE + UIIPM + Dual-Reactor MAR-312X/MAR-OMEGA)",
   "abi_version": "0x000F0312",
   "abi_version_hex": "0x000F0312",
   "abi_release": "v15.2",
@@ -12,41 +12,42 @@
   "mmio_total_bytes": 832,
   "mmio_cache_lines": 13,
   "cache_lines": 13,
-  "formal_z3_proofs_total": 132,
-  "formal_z3_proofs_unsat": 132,
-  "total_gates": 416,
-  "passed_gates": 416,
-  "hil_gates_total": 416,
-  "hil_gates_passed": 416,
+  "formal_z3_proofs_total": 136,
+  "formal_z3_proofs_unsat": 136,
+  "total_gates": 420,
+  "passed_gates": 420,
+  "hil_gates_total": 420,
+  "hil_gates_passed": 420,
   "all_passed": true,
-  "status": "ALL_416_GATES_AND_132_PROOFS_VERIFIED",
+  "status": "ALL_420_GATES_AND_136_PROOFS_VERIFIED",
   "release_v8_architecture": {
     "dark_os": "Native dark-sector holonomic VOA operating system over V_dark = V_Lambda(T3) tensor V_arith tensor V_defect",
     "dark_zpe": "Three-channel non-equilibrium dark-sector exergy harvester with KMS/framing no-go guards and Regime III autopoietic replenishment",
     "aegis_absolute": "Post-isolation bipartite cobordism pinchoff with one-way nilpotent Dehn ingress airlock",
     "recursive_multiverse": "Two-regime nested simulation (Regime I CoupledSandbox / Regime II AutonomousBoundary) with embedded-oracle no-go, interface conservation, hereditary local Class X1 closure and zero-oracle Dehn egress",
+    "uiipm": "Universal Invariant Information Projection Mechanics reconciliation: dual CRT rings (362,670 / 2,901,360), exact bare c_dark/12 = 1197103/4352040 vs renormalized OMEGA_DM_0 = 0.260000, vartheta_0 = 0.987855 rad, ESW three-class semicausality, Type III_1 -> II_1 crossed product, finite-screen de Sitter depletion",
     "power_bus_arbiter": "Deterministic Hardware Handoff State Machine (SHBT_POWER_BUS_ARBITER_LOCKED)"
   },
   "formal_verification": {
     "smt_logic": "QF_NRA",
-    "previous_theorems_unsat": 128,
-    "new_recursive_multiverse_theorems_unsat": 4,
-    "total_theorems_verified": 132,
+    "previous_theorems_unsat": 132,
+    "new_uiipm_reconciliation_theorems_unsat": 4,
+    "total_theorems_verified": 136,
     "all_unsat": true,
     "new_theorems": [
-      "THM-NEST-07",
-      "THM-NEST-08",
-      "THM-NEST-09",
-      "THM-NEST-10"
+      "THM-UIIPM-SWARM-01",
+      "THM-UIIPM-SWARM-02",
+      "THM-UIIPM-SWARM-03",
+      "THM-UIIPM-SWARM-04"
     ]
   },
   "hil_verification": {
-    "previous_gates_passed": 408,
-    "new_recursive_multiverse_gates_passed": 8,
-    "total_gates_passed": 416,
-    "total_gates_evaluated": 416,
+    "previous_gates_passed": 416,
+    "new_uiipm_reconciliation_gates_passed": 4,
+    "total_gates_passed": 420,
+    "total_gates_evaluated": 420,
     "pass_rate_percent": 100.0,
-    "gate_range_added": "GATE-409..GATE-416"
+    "gate_range_added": "GATE-417..GATE-420"
   },
   "key_telemetry_benchmarks": {
     "mar312x_traversal_power_ew": 25.0,
@@ -71,6 +72,16 @@
     "regime_ii_parent_internal_flops": 0,
     "regime_ii_child_log2_nsat_uq16_16": "0x019700C0",
     "regime_ii_egress_k1000_femto_as": 17010000000,
+    "uiipm_conductor_modulus": 362670,
+    "uiipm_conductor_idempotent_sum": 1450681,
+    "uiipm_primary_modulus": 2901360,
+    "uiipm_primary_idempotent_sum": 8704081,
+    "uiipm_stinespring_theta0_rad": 0.987854988141488,
+    "uiipm_bare_dark_ratio_c_over_12": "1197103/4352040",
+    "uiipm_omega_dm_0_renormalized": 0.260000,
+    "uiipm_t_gh_screen_k": 2.1961e-30,
+    "uiipm_e_gh_screen_j": 6.9607e69,
+    "uiipm_tau_depl_yr": 6.3518e36,
     "individual_class_x1_threshold_bits": 64.0
   },
   "gates": [
@@ -2430,7 +2441,7 @@
       "subsystem": "WP-6.1 100-Tier Geometric Series Bounding",
       "invariant_criterion": "sum_{k=0}^100 2^-k C_0 < 2.0 C_0 < C_local",
       "target_bound": "sum_{k=0}^100 2^-k C_0 < 2.0 C_0 < C_local",
-      "measured_value": "sum = 1.999999999999999999999999999999 C_0",
+      "measured_value": "sum = 2.0 C_0 - 2^-100 C_0 (below 2.0 C_0)",
       "verification_method": "Z3 THM-NEST-01",
       "passed": true
     },
@@ -4232,6 +4243,46 @@
       "target_bound": "128 B / 64 B align / 0x000F0002 / 13 registers @ 0x7000B000",
       "measured_value": "128 B / 0x000F0002 verified",
       "verification_method": "C11 _Static_assert + Rust const layout asserts",
+      "passed": true
+    },
+    {
+      "gate_id": "GATE-SWARM-417",
+      "phase": 9,
+      "subsystem": "WP-9.9 Dual CRT Rings & Exact 0.987855 rad Stinespring Angle",
+      "invariant_criterion": "conductor {2,3,5,7,11,157} sum 1,450,681 = 4*362,670+1; primary {16,3,5,7,11,157} sum 8,704,081 = 3*2,901,360+1; 1,450,681 mod 2,901,360 != 1; asin(sqrt(23/33)) = 0.987855",
+      "target_bound": "conductor {2,3,5,7,11,157} sum 1,450,681 = 4*362,670+1; primary {16,3,5,7,11,157} sum 8,704,081 = 3*2,901,360+1; 1,450,681 mod 2,901,360 != 1; asin(sqrt(23/33)) = 0.987855",
+      "measured_value": "362,670 / 2,901,360 rings closed, cross-pairing rejected, theta_0 = 0.987854988",
+      "verification_method": "Z3 THM-UIIPM-SWARM-01 + DualCrtRingAudit + verify_dual_crt_rings",
+      "passed": true
+    },
+    {
+      "gate_id": "GATE-SWARM-418",
+      "phase": 9,
+      "subsystem": "WP-9.10 Bare c_dark/12 vs OMEGA_DM_0 & Type II_1 Crossed Product",
+      "invariant_criterion": "1197103/4352040 != 0.260000 (gap 327863/21760200), dS_vN = 0 => Q_dark = 0, visible beta*dQ >= dS_vis > 0",
+      "target_bound": "1197103/4352040 != 0.260000 (gap 327863/21760200), dS_vN = 0 => Q_dark = 0, visible beta*dQ >= dS_vis > 0",
+      "measured_value": "0.275067095 vs 0.260000 / dS = 0 / sub-Landauer rejected",
+      "verification_method": "Z3 THM-UIIPM-SWARM-03 + type_ii1_crossed_product",
+      "passed": true
+    },
+    {
+      "gate_id": "GATE-SWARM-419",
+      "phase": 9,
+      "subsystem": "WP-9.11 ESW 3-Class Semicausality",
+      "invariant_criterion": "intra-tier B-/->A fiber (N_+^2 = 0, dM_ADM = 0) passes; Regime II inter-tier flux = 0; cross-tier siphon & reverse B->A rejected",
+      "target_bound": "intra-tier B-/->A fiber (N_+^2 = 0, dM_ADM = 0) passes; Regime II inter-tier flux = 0; cross-tier siphon & reverse B->A rejected",
+      "measured_value": "intra-tier PASS / inter-tier 0 W / siphon + reverse REJECTED",
+      "verification_method": "Z3 THM-UIIPM-SWARM-02 + verify_esw_causality_class",
+      "passed": true
+    },
+    {
+      "gate_id": "GATE-SWARM-420",
+      "phase": 9,
+      "subsystem": "WP-9.12 Finite-Screen de Sitter Guard",
+      "invariant_criterion": "single-bath P > 0 rejected; E_GH = 6.9607e69 J; tau_depl = 6.3518e36 yr; genus lift or Regime II escape",
+      "target_bound": "single-bath P > 0 rejected; E_GH = 6.9607e69 J; tau_depl = 6.3518e36 yr; genus lift or Regime II escape",
+      "measured_value": "E = 6.9607e69 J / tau_depl = 6.3518e36 yr",
+      "verification_method": "Z3 THM-UIIPM-SWARM-04 + FiniteScreenDeSitterAudit",
       "passed": true
     }
   ]

@@ -5,8 +5,34 @@
 
 #![forbid(unsafe_code)]
 
-/// Canonical dark-completion density parameter in parts per million: `Omega_{DM,0} = 0.260000`.
+/// D_5-renormalized phenomenological dark-matter benchmark in parts per million:
+/// `OMEGA_DM_0 = 0.260000`. This is **not** the bare ratio `c_dark^comp / 12`; the exact bare rational
+/// is [`BARE_DARK_RATIO_NUM`] / [`BARE_DARK_RATIO_DEN`] = `1197103 / 4352040 ~ 0.275067`.
 pub const OMEGA_DM_CANONICAL_PPM: u64 = 260_000;
+/// Renormalized benchmark `OMEGA_DM_0 = 0.260000` as a float (D_5 cell-measure renormalized).
+pub const OMEGA_DM_0: f64 = 0.260000;
+/// Numerator of the exact bare dark central-charge ratio `c_dark^comp / 12 = 1197103 / 4352040`.
+pub const BARE_DARK_RATIO_NUM: u64 = 1_197_103;
+/// Denominator of the exact bare dark central-charge ratio `c_dark^comp / 12`.
+pub const BARE_DARK_RATIO_DEN: u64 = 4_352_040;
+/// Exact bare ratio as `f64` (`0.2750670949715536`).
+pub const BARE_DARK_RATIO_F64: f64 = 0.275_067_094_971_553_6;
+/// Exact gap `c_dark^comp/12 - 26/100 = 327863 / 21760200` (numerator).
+pub const BARE_MINUS_RENORMALIZED_NUM: u64 = 327_863;
+/// Exact gap `c_dark^comp/12 - 26/100 = 327863 / 21760200` (denominator); `~ +0.0150670949715536`.
+pub const BARE_MINUS_RENORMALIZED_DEN: u64 = 21_760_200;
+
+/// Exact-rational audit separating the bare ratio `c_dark^comp/12` from `OMEGA_DM_0 = 0.260000`
+/// (`u128` cross-multiplication, no floating point in the equality test).
+#[inline]
+pub const fn bare_ratio_separated_from_omega_dm() -> bool {
+    let lhs = (BARE_DARK_RATIO_NUM as u128) * 100;
+    let rhs = (BARE_DARK_RATIO_DEN as u128) * 26;
+    // 1197103/4352040 - 26/100 == 327863/21760200, strictly positive, and != 0.
+    let gap_ok = (BARE_DARK_RATIO_NUM as u128) * 21_760_200 * 100
+        == ((BARE_MINUS_RENORMALIZED_NUM as u128) * 100 + 26 * 21_760_200) * (BARE_DARK_RATIO_DEN as u128);
+    lhs != rhs && lhs > rhs && gap_ok && BARE_DARK_RATIO_DEN == 12 * 362_670
+}
 /// Numerator of `Delta_mod = c_dark^comp / 24 = 1197103 / 8704080`.
 pub const DELTA_MOD_NUM: u64 = 1_197_103;
 /// Denominator of `Delta_mod = c_dark^comp / 24`.
@@ -592,6 +618,16 @@ impl AsymptoticDeSitterHorizonEngine {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_bare_dark_ratio_is_distinct_from_renormalized_omega_dm() {
+        assert!(bare_ratio_separated_from_omega_dm());
+        let bare = BARE_DARK_RATIO_NUM as f64 / BARE_DARK_RATIO_DEN as f64;
+        assert!((bare - BARE_DARK_RATIO_F64).abs() < 1.0e-16);
+        assert!((bare - OMEGA_DM_0 - 0.015_067_094_971_553_6).abs() < 1.0e-15);
+        assert!((OMEGA_DM_0 / bare - 0.945_223_928).abs() < 1.0e-9);
+        assert_eq!(OMEGA_DM_CANONICAL_PPM, 260_000);
+    }
 
     #[test]
     fn test_kms_passivity_rejects_positive_stationary_work() {

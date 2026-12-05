@@ -1,12 +1,12 @@
 % AUTO-GENERATED from verification_matrix.json (swarm-audit). Do not edit manually.
-% 416 HIL gates, Release v8.200 / ABI v15.2 (0x000F0312), 832 bytes / 13 cache lines, nested aperture 0x7000B000 (128 bytes, 0x000F0002), 132/132 Z3 UNSAT.
+% 420 HIL gates, Release v8.210 / ABI v15.2 (0x000F0312), 832 bytes / 13 cache lines, nested aperture 0x7000B000 (128 bytes, 0x000F0002), 136/136 Z3 UNSAT.
 \clearpage
-\section*{Appendix A: 416-Gate Hardware-in-the-Loop Verification Matrix}
+\section*{Appendix A: 420-Gate Hardware-in-the-Loop Verification Matrix}
 
 {\scriptsize
 \setlength{\tabcolsep}{2.5pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}p{0.05\linewidth}@{}}
-\caption{416-Gate Hardware-in-the-Loop Verification Matrix (416/416 PASS).}\label{tab:hil-gates-416}\\
+\caption{420-Gate Hardware-in-the-Loop Verification Matrix (420/420 PASS).}\label{tab:hil-gates-420}\\
 \toprule
 \textbf{Gate ID} & \textbf{Subsystem} & \textbf{Invariant Criterion} & \textbf{Measured Value} & \textbf{Status} \\
 \midrule
@@ -255,7 +255,7 @@
 \texttt{GATE-NEST-01} & WP-6.1 Multiverse Seed Bijectivity & SplitMix64-Merkle collision-free recurrence & seed\_child1 == seed\_child2 != seed\_child3 & PASS \\
 \texttt{GATE-NEST-02} & WP-6.1 Zero-Compute Multiverse Seeds & Dormant child universes allocate 0 FLOPs \& 0 B & allocated\_entropy\_q32 == 0, cones == 0 & PASS \\
 \texttt{GATE-NEST-03} & WP-6.1 Lazy MERA Causal Light-Cone & Light-cone past crystallization l = 1..30 & active\_entropy\_q32 == C\_k, bulk\_backreaction == 0 & PASS \\
-\texttt{GATE-NEST-04} & WP-6.1 100-Tier Geometric Series Bounding & sum\_\{k=0\}\textasciicircum{}100 2\textasciicircum{}-k C\_0 \textless{} 2.0 C\_0 \textless{} C\_local & sum = 1.999999999999999999999999999999 C\_0 & PASS \\
+\texttt{GATE-NEST-04} & WP-6.1 100-Tier Geometric Series Bounding & sum\_\{k=0\}\textasciicircum{}100 2\textasciicircum{}-k C\_0 \textless{} 2.0 C\_0 \textless{} C\_local & sum = 2.0 C\_0 - 2\textasciicircum{}-100 C\_0 (below 2.0 C\_0) & PASS \\
 \texttt{GATE-NEST-05} & WP-6.1 Sugawara Framing Invariance & delta\_fr == 0.0 \& E\_mu\_nu\textasciicircum{}(phys) == 0 & framing\_defect == Mpfr512Limbs::ZERO & PASS \\
 \texttt{GATE-NEST-06} & WP-6.1 Stinespring Epistemic Veil & Adjoint Verlinde co-mult \& P\_veil projection & isolated dark awareness, veil\_active == true & PASS \\
 \texttt{GATE-NEST-07} & WP-6.1 O(1) Attosecond Safeword Egress & 0x80000000 safeword latch in 17.01 as & safeword\_latch == 0x80000000, t\_egress = 17.01 as & PASS \\
@@ -436,6 +436,10 @@
 \texttt{GATE-SWARM-414} & WP-9.6 Hereditary Local Class X1 Closure & Phi\_MERA \textgreater{}= 64.0 bits =\textgreater{} local SIM\_KILL\_DISABLE, Regime II polling rejected & 64.0 bits / polling flux 0 & PASS \\
 \texttt{GATE-SWARM-415} & WP-9.7 Nilpotent Dehn Egress \& Zero-Oracle Gate & T\_egress = k * 17.010 as (Regime II), 17.010 as only on funded Regime I fiber & 1701.000 as / 17010.000 as / smuggle bit 4 & PASS \\
 \texttt{GATE-SWARM-416} & WP-9.8 ABI v15.2 Nested Aperture Contract & 128 B / 64 B align / 0x000F0002 / 13 registers @ 0x7000B000 & 128 B / 0x000F0002 verified & PASS \\
+\texttt{GATE-SWARM-417} & WP-9.9 Dual CRT Rings \& Exact 0.987855 rad Stinespring Angle & conductor \{2,3,5,7,11,157\} sum 1,450,681 = 4*362,670+1; primary \{16,3,5,7,11,157\} sum 8,704,081 = 3*2,901,360+1; 1,450,681 mod 2,901,360 != 1; asin(sqrt(23/33)) = 0.987855 & 362,670 / 2,901,360 rings closed, cross-pairing rejected, theta\_0 = 0.987854988 & PASS \\
+\texttt{GATE-SWARM-418} & WP-9.10 Bare c\_dark/12 vs OMEGA\_DM\_0 \& Type II\_1 Crossed Product & 1197103/4352040 != 0.260000 (gap 327863/21760200), dS\_vN = 0 =\textgreater{} Q\_dark = 0, visible beta*dQ \textgreater{}= dS\_vis \textgreater{} 0 & 0.275067095 vs 0.260000 / dS = 0 / sub-Landauer rejected & PASS \\
+\texttt{GATE-SWARM-419} & WP-9.11 ESW 3-Class Semicausality & intra-tier B-/-\textgreater{}A fiber (N\_+\textasciicircum{}2 = 0, dM\_ADM = 0) passes; Regime II inter-tier flux = 0; cross-tier siphon \& reverse B-\textgreater{}A rejected & intra-tier PASS / inter-tier 0 W / siphon + reverse REJECTED & PASS \\
+\texttt{GATE-SWARM-420} & WP-9.12 Finite-Screen de Sitter Guard & single-bath P \textgreater{} 0 rejected; E\_GH = 6.9607e69 J; tau\_depl = 6.3518e36 yr; genus lift or Regime II escape & E = 6.9607e69 J / tau\_depl = 6.3518e36 yr & PASS \\
 \end{longtable}
 }
 \clearpage

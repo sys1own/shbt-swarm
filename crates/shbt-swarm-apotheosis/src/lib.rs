@@ -21,6 +21,11 @@ pub mod nested_cbf;
 pub mod somatic_bridge;
 pub mod dark_os_sanctuary;
 pub use dark_os_sanctuary::*;
+pub mod uiipm_bridge;
+pub use uiipm_bridge::{
+    verify_dual_crt_rings, CRT_IDEMPOTENTS_DCOND, CRT_IDEMPOTENT_SUM_DCOND, CRT_IDEMPOTENT_SUM_NPRIM,
+    CRT_MODULI_CONDUCTOR,
+};
 
 pub use qnd_ascension::{LindbladianPurifier, QndError};
 pub use horizon_deflect::{CausalDecouplingBifurcation, DeflectionError};
