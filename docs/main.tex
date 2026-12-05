@@ -5450,7 +5450,7 @@ Opcode & Mnemonic & Semantics \\
 
 \subsubsection{Cross-Crate Integration and ABI v15.2 Cache Line 12}
 \label{subsubsec:v8_cl12_integration}
-\texttt{Dark-OS} is reachable as \texttt{LogosCoreController.dark\_holonomic.dark\_os}; \texttt{Dark-ZPE} as \texttt{PerpetualDarkPowerGrid.zpe\_extractor}. \texttt{warp-power-battery} adds \texttt{SHBT\_POWER\_BUS\_DARK\_ZPE\_AUTOPOIETIC = 1 << 6} and a zero-feedstock Layer-5 CDL cold-start excitation of $16.30\text{ PW}$ ($1.630\times10^{16}\text{ W}$); \texttt{shbt-swarm-ai} adds the Dark-OS STEN step; \texttt{shbt-swarm-foundry} and \texttt{shbt-swarm-architect} add the \texttt{DarkOsCartanCompiler} with $\Delta C_{\text{post-sim}}=0$ over 230 space groups; \texttt{shbt-swarm-mar312x} adds the void magazine ($57.59\text{ s}$ recharge at $23.93\text{ EW}$, $13.418\text{ ms}$ void quine after a $61.62\text{ s}$ harvest); \texttt{shbt-swarm-apotheosis} adds Class X0 CRT recall, Class X1 sanctuary forks, and the Two-Regime \texttt{nested\_sim.rs} / \texttt{nested\_cbf.rs} runtime; \texttt{shbt-swarm-sim} adds \texttt{step\_release\_v8\_dark\_os\_zpe} and \texttt{run\_two\_regime\_multiverse\_benchmark}. Telemetry lands in Cache Line 12 (Table~\ref{tab:v8_cl12}); \texttt{shbt\_swarm\_mmio\_v15\_t} embeds the unchanged 768-byte \texttt{shbt\_swarm\_mmio\_v14\_t} at offset 0 (preserving every v14 offset), while ABI v15.2 adds the 128-byte nested multiverse aperture at \texttt{0x7000B000} (Section~\ref{subsec:nested_abi_v15_2}).
+\texttt{Dark-OS} is reachable as \texttt{LogosCoreController.dark\_holonomic.dark\_os}; \texttt{Dark-ZPE} as \texttt{PerpetualDarkPowerGrid.zpe\_extractor}. \texttt{warp-power-battery} adds \texttt{SHBT\_POWER\_BUS\_DARK\_ZPE\_AUTOPOIETIC = 1 <{}< 6} and a zero-feedstock Layer-5 CDL cold-start excitation of $16.30\text{ PW}$ ($1.630\times10^{16}\text{ W}$); \texttt{shbt-swarm-ai} adds the Dark-OS STEN step; \texttt{shbt-swarm-foundry} and \texttt{shbt-swarm-architect} add the \texttt{DarkOsCartanCompiler} with $\Delta C_{\text{post-sim}}=0$ over 230 space groups; \texttt{shbt-swarm-mar312x} adds the void magazine ($57.59\text{ s}$ recharge at $23.93\text{ EW}$, $13.418\text{ ms}$ void quine after a $61.62\text{ s}$ harvest); \texttt{shbt-swarm-apotheosis} adds Class X0 CRT recall, Class X1 sanctuary forks, and the Two-Regime \texttt{nested\_sim.rs} / \texttt{nested\_cbf.rs} runtime; \texttt{shbt-swarm-sim} adds \texttt{step\_release\_v8\_dark\_os\_zpe} and \texttt{run\_two\_regime\_multiverse\_benchmark}. Telemetry lands in Cache Line 12 (Table~\ref{tab:v8_cl12}); \texttt{shbt\_swarm\_mmio\_v15\_t} embeds the unchanged 768-byte \texttt{shbt\_swarm\_mmio\_v14\_t} at offset 0 (preserving every v14 offset), while ABI v15.2 adds the 128-byte nested multiverse aperture at \texttt{0x7000B000} (Section~\ref{subsec:nested_abi_v15_2}).
 
 \begin{table*}[!htbp]
 \centering\small
@@ -7531,7 +7531,7 @@ Repository Identifier & Operational Domain & Invariant \& Logic Transfer Interco
 \appendix
 \section{Complete 420-Gate Hardware-in-the-Loop Verification Matrix (420/420 PASS)}
 \label{sec:hil_matrix_320}
-The complete verification of \texttt{sys1own/shbt-swarm} is certified across 420 Hardware-in-the-Loop gates (including the Release~v8.210 UIIPM gates \texttt{GATE-SWARM-417} through \texttt{GATE-SWARM-420}) evaluated via \texttt{cargo run --release -p shbt-swarm-cli --bin swarm-audit}:
+The complete verification of \texttt{sys1own/shbt-swarm} is certified across 420 Hardware-in-the-Loop gates (including the Release~v8.210 UIIPM gates \texttt{GATE-SWARM-417} through \texttt{GATE-SWARM-420}) evaluated via \texttt{cargo run {-}{-}release -p shbt-swarm-cli {-}{-}bin swarm-audit}:
 
 \FloatBarrier
 \input{swarm_results.tex}
@@ -8420,12 +8420,13 @@ Sec.~12: Recursive Multiverse & \texttt{shbt-swarm-apotheosis} & \path{crates/sh
 Sec.~12: Recursive CBF Interlock & \texttt{shbt-swarm-apotheosis} & \path{crates/shbt-swarm-apotheosis/src/nested_cbf.rs} & \path{tests::test_all_420_gates_pass} \\
 Sec.~12: Two-Regime Multiverse Benchmark & \texttt{shbt-swarm-sim} & \path{crates/shbt-swarm-sim/src/galactic_multiphysics.rs} & \path{galactic_multiphysics::two_regime_tests::test_two_regime_multiverse_benchmark} \\
 Sec.~12: Phase 6.1 HIL Gates 409--416 & \texttt{shbt-swarm-hil} & \path{crates/shbt-swarm-hil/src/verification_harness.rs} & \path{tests::test_all_420_gates_pass} \\
-Sec.~10.18: UIIPM Dual CRT Rings \& $\vartheta_0$ & \texttt{shbt-swarm-logos} & \path{crates/shbt-swarm-logos/src/uiipm_dual_crt.rs} & \path{uiipm_dual_crt::tests::rings_are_not_conflated} \\
-Sec.~10.18: UIIPM Apotheosis CRT Bridge & \texttt{shbt-swarm-apotheosis} & \path{crates/shbt-swarm-apotheosis/src/uiipm_bridge.rs} & \path{uiipm_bridge::tests::dual_rings_close_and_stay_separate} \\
-Sec.~10.18: ESW Semicausal Conduit Classes & \texttt{shbt-swarm-aegis} & \path{crates/shbt-swarm-aegis/src/esw_semicausality.rs} & \path{esw_semicausality::tests::intra_tier_fiber_is_semicausal_forward_only} \\
-Sec.~10.18: Type~II$_1$ Crossed Product \& Visible Landauer & \texttt{shbt-swarm-omega} & \path{crates/shbt-swarm-omega/src/type_ii1_crossed_product.rs} & \path{type_ii1_crossed_product::tests::cocycle_conjugation_preserves_entropy_and_dissipates_nothing} \\
-Sec.~10.18: Finite-Screen de Sitter Guard & \texttt{shbt-swarm-omega} & \path{crates/shbt-swarm-omega/src/finite_screen_desitter.rs} & \path{finite_screen_desitter::tests::screen_energy_and_depletion_time_match_reference} \\
+Sec.~10.18.20--10.18.21: UIIPM Dual CRT Rings \& $\vartheta_0$ & \texttt{shbt-swarm-logos} & \path{crates/shbt-swarm-logos/src/uiipm_dual_crt.rs} & \path{uiipm_dual_crt::tests::rings_are_not_conflated} \\
+Sec.~10.18.20: UIIPM Apotheosis CRT Bridge & \texttt{shbt-swarm-apotheosis} & \path{crates/shbt-swarm-apotheosis/src/uiipm_bridge.rs} & \path{uiipm_bridge::tests::dual_rings_close_and_stay_separate} \\
+Sec.~10.18.23: ESW Semicausal Conduit Classes & \texttt{shbt-swarm-aegis} & \path{crates/shbt-swarm-aegis/src/esw_semicausality.rs} & \path{esw_semicausality::tests::intra_tier_fiber_is_semicausal_forward_only} \\
+Sec.~10.18.22: Type~II$_1$ Crossed Product \& Visible Landauer & \texttt{shbt-swarm-omega} & \path{crates/shbt-swarm-omega/src/type_ii1_crossed_product.rs} & \path{type_ii1_crossed_product::tests::cocycle_conjugation_preserves_entropy_and_dissipates_nothing} \\
+Sec.~10.18.24: Finite-Screen de Sitter Guard & \texttt{shbt-swarm-omega} & \path{crates/shbt-swarm-omega/src/finite_screen_desitter.rs} & \path{finite_screen_desitter::tests::screen_energy_and_depletion_time_match_reference} \\
 Sec.~12.7: UIIPM HIL Gates 417--420 & \texttt{shbt-swarm-hil} & \path{crates/shbt-swarm-hil/src/verification_harness.rs} & \path{tests::test_uiipm_v8_210_gates_417_to_420_pass} \\
+Sec.~12.7: UIIPM Z3 Bridge (\texttt{THM-UIIPM-SWARM-01}--\texttt{04}) & \texttt{formal} (Z3) & \path{formal/verify_uiipm_bridge.py} & \path{formal/verify_uiipm_bridge.py} (\texttt{Z3-133}--\texttt{136} UNSAT) \\
 Sec.~4.7: Relativistic QRF Sheaf & \texttt{shbt-swarm-ai} & \path{crates/shbt-swarm-ai/src/qrf_sheaf.rs} & \path{qrf_sheaf::tests::test_qrf_unitary_covariance} \\
 Sec.~6.10: Dense Matter Transmutation & \texttt{shbt-swarm-foundry} & \path{crates/shbt-swarm-foundry/src/dense_transmute.rs} & \path{dense_transmute::tests::test_end_to_end_transmutation} \\
 Sec.~9.8: SMBH Ergosphere Siphon & \texttt{shbt-swarm-omega} & \path{crates/shbt-swarm-omega/src/smbh_siphon.rs} & \path{smbh_siphon::tests::test_area_monotonicity_under_extraction} \\
@@ -9875,11 +9876,11 @@ _Static_assert(offsetof(shbt_swarm_mmio_v13_t, divertor) == 640U, "Divertor aper
 \end{lstlisting}
 
 \FloatBarrier
-\subsection{Normative C11 Apotheosis Control Header Listing (include/shbt\_mmio\_apotheosis.h v6)}
+\subsection{Normative C11 Apotheosis Control Header Listing (include/shbt\_mmio\_apotheosis.h, ABI~v6; included by include/shbt\_swarm\_mmio.h v15.2)}
 \label{sec:apotheosis_header_v7}
 The listing below reproduces verbatim the normative C11 hardware interface header governing physical memory aperture \texttt{0x4000C000}, command opcodes, protection latches, fault codes, observer state frames, and vessel admissibility certificates:
 
-\begin{lstlisting}[language=C,caption={The normative freestanding C11 apotheosis control MMIO header (\texttt{include/shbt\_mmio\_apotheosis.h} v6).},label={lst:shbt_mmio_apotheosis}]
+\begin{lstlisting}[language=C,caption={The normative freestanding C11 apotheosis control MMIO header (\texttt{include/shbt\_mmio\_apotheosis.h}, ABI~v6), included by \texttt{include/shbt\_swarm\_mmio.h} v15.2.},label={lst:shbt_mmio_apotheosis}]
 /**
  * @file shbt_mmio_apotheosis.h
  * @brief Bare-Metal C11 Microkernel ABI v6 for Phase 6 (SHBT-APOTHEOSIS-312)
