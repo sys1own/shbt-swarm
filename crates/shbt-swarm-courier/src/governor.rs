@@ -46,8 +46,8 @@ pub const RHO_I_STAR_BITS_PER_LY: f64 = 1.878_485e26;
 
 pub const MODE_A_POWER_W: f64 = 5.707_010_7e21;
 pub const MODE_A_VS_C: f64 = 9.122_6e8;
-pub const MODE_D1_POWER_W: f64 = 864.43e21;
-pub const MODE_D1_VS_C: f64 = 1.122_7e10;
+pub const MODE_D1_POWER_W: f64 = 864.432_209_1e21;
+pub const MODE_D1_VS_C: f64 = 1.122_748_670_451_5e10;
 pub const MODE_D2_POWER_W: f64 = MAX_REGIME_III_W;
 pub const MODE_D2_VS_C: f64 = 7.116_139_8e10;
 pub const LEGACY_CONFIG_C_POWER_W: f64 = 9.998_114_6e21;

@@ -1321,6 +1321,8 @@ pub fn step_courier_soliton_v9(
         true,
     );
     all_steps_ok &= cruise_mode == target_mode;
+    let peak_genus_g = gov.active_genus_g;
+    let peak_crt_banks = gov.crt_bank_depth;
     let corridor = simulate_corridor(2, distance_ly, target_mode);
 
     // 3. Deceleration spline ramp (tau: 1 -> 0) and park
@@ -1351,8 +1353,8 @@ pub fn step_courier_soliton_v9(
     ap.cl13.focused_power_pw_u64 = (target_power_w * 1.0e-15) as u64;
     ap.cl13.soliton_vs_c_uq48_16 = encode_uq48_16(target_vs_c).unwrap_or(0);
     ap.cl13.wall_delta_um_u64 = (delta_star * 1.0e6) as u64;
-    ap.cl13.active_genus_g_u64 = gov.active_genus_g.max(1);
-    ap.cl13.crt_bank_depth_u32 = gov.crt_bank_depth.max(1);
+    ap.cl13.active_genus_g_u64 = peak_genus_g.max(1);
+    ap.cl13.crt_bank_depth_u32 = peak_crt_banks.max(1);
     ap.cl13.seal_integrity();
     ap.cl14.seal_integrity();
     let abi_v16_ecc_verified =
@@ -1382,8 +1384,8 @@ pub fn step_courier_soliton_v9(
         adm_wake_residual: adm_wake,
         residual_acceleration_mps2: a_res,
         fidelity_error: fidelity_err,
-        active_genus_g: gov.active_genus_g,
-        crt_bank_depth: gov.crt_bank_depth,
+        active_genus_g: peak_genus_g,
+        crt_bank_depth: peak_crt_banks,
         abi_v16_ecc_verified,
         passed,
     }
@@ -1396,14 +1398,16 @@ mod courier_v9_tests {
 
     #[test]
     fn test_step_courier_soliton_v9_all_modes() {
-        for mode in [
-            CourierPowerMode::AutonomousRamjetA,
-            CourierPowerMode::CrtNativeExpressD1,
-            CourierPowerMode::RegimeIiiApexD2,
+        for (mode, expected_g, expected_banks) in [
+            (CourierPowerMode::AutonomousRamjetA, 1_557_u64, 1_u32),
+            (CourierPowerMode::CrtNativeExpressD1, 2_901_360_u64, 1_u32),
+            (CourierPowerMode::RegimeIiiApexD2, 738_732_805_u64, 255_u32),
         ] {
             let rep = step_courier_soliton_v9(mode, 2.537e6);
             assert!(rep.passed);
             assert!(rep.abi_v16_ecc_verified);
+            assert_eq!(rep.active_genus_g, expected_g);
+            assert_eq!(rep.crt_bank_depth, expected_banks);
             assert!((rep.max_abs_s_double_prime - 5.773_502_7).abs() < 1e-5);
             assert!((rep.integral_s_squared - 181.0 / 462.0).abs() < 1e-7);
             assert!(rep.adm_wake_residual <= 3.21e-13);
