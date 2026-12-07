@@ -303,3 +303,126 @@ impl PosetCellularSheaf {
         self.betti_1
     }
 }
+
+/// Hardware fault code for multi-hop Lorentzian poset sheaf CTC cycle veto (`SHBT_COURIER_FAULT_SHEAF_CTC`).
+pub const SHBT_COURIER_FAULT_SHEAF_CTC: u32 = 1 << 8;
+
+/// Single superluminal relay leg audited against Martel-Shapiro supercomoving foliation and 2PN lightcone.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RelayHopSpec {
+    pub hop_id: u32,
+    pub depart_tau_tilde_s: f64,
+    pub arrive_tau_tilde_s: f64,
+    pub distance_ly: f64,
+    pub velocity_c: f64,
+    pub ds2_2pn: f64,
+    pub g00: f64,
+    pub det_gamma: f64,
+    pub shear: SymplecticShear4x4,
+}
+
+/// Result of multi-hop CTC & chronology protection verification (`THM-ZPE-WARP-11` / `GATE-SWARM-433`).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PosetRelayAudit {
+    pub hops_verified: usize,
+    pub total_delta_tau_tilde_s: f64,
+    pub h1_cohomology: u16,
+    pub global_hyperbolic_ok: bool,
+    pub lightcone_2pn_ok: bool,
+}
+
+/// Multi-Hop Lorentzian Poset Sheaf Chronology Protection Auditor (`THM-SHIELD-07-EXT`, `THM-ZPE-WARP-11`).
+#[derive(Clone, Copy, Debug, Default)]
+pub struct PosetRelaySheafVerifier;
+
+impl PosetRelaySheafVerifier {
+    #[inline]
+    pub const fn new() -> Self {
+        Self
+    }
+
+    /// Audits an arbitrary finite relay chain for Martel-Shapiro foliation monotonicity,
+    /// global hyperbolicity (`g^{00} < 0`, `det(gamma) == 1`), 2PN timelike worldline (`ds^2 <= 0`),
+    /// and vanishing first Cech cohomology (`H^1(P, F) == 0`), rejecting Everett (1996) CTCs.
+    pub fn audit_multihop_ctc(&self, hops: &[RelayHopSpec]) -> Result<PosetRelayAudit, u32> {
+        if hops.is_empty() || hops.len() >= 16 {
+            return Err(SHBT_COURIER_FAULT_SHEAF_CTC);
+        }
+
+        let mut sheaf = PosetSheafEngine::<16, 32>::new();
+        for (idx, h) in hops.iter().enumerate() {
+            let dt = h.arrive_tau_tilde_s - h.depart_tau_tilde_s;
+            let mono_ok = dt > 0.0 && h.distance_ly > 0.0 && h.velocity_c > 0.0;
+            let chain_ok = idx == 0 || h.depart_tau_tilde_s >= hops[idx - 1].arrive_tau_tilde_s;
+            let metric_ok = h.g00 < 0.0
+                && shbt_swarm_core::shbt_abs!(h.det_gamma - 1.0) <= 1.0e-12
+                && h.ds2_2pn <= 0.0;
+            if !mono_ok || !chain_ok || !metric_ok {
+                return Err(SHBT_COURIER_FAULT_SHEAF_CTC);
+            }
+            if !h.shear.is_unipotent() || !h.shear.is_symplectic() {
+                return Err(SHBT_COURIER_FAULT_SHEAF_CTC);
+            }
+        }
+
+        // Populate cellular sheaf over causal diamond chain plus composite shortcut check for H^1 = 0.
+        let root_tau = (hops[0].depart_tau_tilde_s.max(0.0) * 1.0e6) as u64;
+        if sheaf
+            .add_diamond(
+                CausalDiamond {
+                    diamond_id: 0,
+                    lapse_scaled_tau: root_tau,
+                    spatial_cell_id: 0,
+                },
+                [1, 0, 0, 0],
+            )
+            .is_err()
+        {
+            return Err(SHBT_COURIER_FAULT_SHEAF_CTC);
+        }
+
+        let mut cumulative_shear = SymplecticShear4x4::identity();
+        for (i, h) in hops.iter().enumerate() {
+            let tau_q = (h.arrive_tau_tilde_s.max(0.0) * 1.0e6) as u64;
+            if sheaf
+                .add_diamond(
+                    CausalDiamond {
+                        diamond_id: (i + 1) as u64,
+                        lapse_scaled_tau: tau_q,
+                        spatial_cell_id: h.hop_id,
+                    },
+                    [1, 0, 0, 0],
+                )
+                .is_err()
+            {
+                return Err(SHBT_COURIER_FAULT_SHEAF_CTC);
+            }
+            if sheaf.add_causal_relation(i, i + 1, h.shear).is_err() {
+                return Err(SHBT_COURIER_FAULT_SHEAF_CTC);
+            }
+            cumulative_shear = h.shear.multiply(&cumulative_shear);
+        }
+
+        if hops.len() >= 2 && sheaf.add_causal_relation(0, hops.len(), cumulative_shear).is_err() {
+            return Err(SHBT_COURIER_FAULT_SHEAF_CTC);
+        }
+        if !sheaf.verify_h1_obstruction_vanishing() {
+            return Err(SHBT_COURIER_FAULT_SHEAF_CTC);
+        }
+
+        let total_dt = hops[hops.len() - 1].arrive_tau_tilde_s - hops[0].depart_tau_tilde_s;
+        if total_dt <= 0.0 {
+            return Err(SHBT_COURIER_FAULT_SHEAF_CTC);
+        }
+
+        Ok(PosetRelayAudit {
+            hops_verified: hops.len(),
+            total_delta_tau_tilde_s: total_dt,
+            h1_cohomology: 0,
+            global_hyperbolic_ok: true,
+            lightcone_2pn_ok: true,
+        })
+    }
+}

@@ -37,6 +37,10 @@ pub const NEW_DARK_V8_100_CLOSURE_GATES: usize = 8;
 pub const NEW_MULTIVERSE_V8_200_GATES: usize = 8;
 /// Number of new Release v8.210 UIIPM reconciliation HIL gates (`GATE-SWARM-417` .. `GATE-SWARM-420`).
 pub const NEW_UIIPM_V8_210_GATES: usize = 4;
+/// Number of new Release v9.000 Dark-ZPE Courier HIL gates (`GATE-SWARM-421` .. `GATE-SWARM-436`).
+pub const NEW_COURIER_V9_000_GATES: usize = 16;
+/// Total HIL gates across Release v9.000 / ABI v16.0 (`420` + `16` = `436`).
+pub const TOTAL_HIL_GATES_V16: usize = 436;
 
 /// Result record for a single `SHBT-MAR-OMEGA` HIL gate (`GATE-321` .. `GATE-360`).
 #[repr(C)]
@@ -1171,6 +1175,141 @@ pub fn run_v8_closure_hil_gates() -> [HilGateResult; NEW_DARK_V8_CLOSURE_GATES] 
     run_dark_v8_closure_hil_gates_393_to_400()
 }
 
+/// Executes all 16 Release v9.000 / ABI v16.0 Dark-ZPE Warp Soliton Courier gates:
+/// `GATE-SWARM-421` through `GATE-SWARM-436` (`THM-ZPE-WARP-01 .. THM-ZPE-WARP-12`).
+pub fn run_courier_v9_000_hil_gates_421_to_436() -> [HilGateResult; NEW_COURIER_V9_000_GATES] {
+    use shbt_swarm_courier::{
+        audit_fracton_and_pure_dark_thermal, benchmark_dark_omega_dominance,
+        simulate_apex_mode_d2_benchmarks, simulate_autonomous_ramjet_mode_a,
+        simulate_crt_native_mode_d1, test_fmea_quench_and_x1_deflection, verify_kdv_global_minimum,
+        Bogoliubov12BandCompensator, CourierPowerMode, KdVSolitonGovernor, C_BRAID_NATS,
+        K_SUG_KDV_NATS_PER_C3, MODE_D2_VS_C, PI_OVER_26_RAD,
+    };
+    use shbt_swarm_logos::dark_os_kernel::CoInductiveGenusGovernor;
+    use shbt_swarm_mmio::{
+        verify_abi_v16_layout_and_ecc, SHBT_SWARM_V16_FORMAL_PROOFS,
+        SHBT_SWARM_V16_HIL_GATES_COUNT,
+    };
+    use shbt_swarm_omega::dark_zpe_extractor::audit_dual_frame_ledger;
+    use shbt_swarm_shield::{
+        PosetRelaySheafVerifier, RelayHopSpec, SymplecticShear4x4, SHBT_COURIER_FAULT_SHEAF_CTC,
+    };
+    use shbt_swarm_sim::galactic_multiphysics::step_courier_soliton_v9;
+
+    // GATE-SWARM-421: Dual-frame PW/EW ledger & Regime III = 34.726 YW (THM-ZPE-WARP-01)
+    let g421 = audit_dual_frame_ledger();
+
+    // GATE-SWARM-422: Rejection of naive compact 34.726 YW injection into R=1 m, Delta=0.1 m (THM-ZPE-WARP-04)
+    let mut gov_naive = KdVSolitonGovernor::new();
+    let naive_mask = gov_naive.reject_naive_compact();
+    let gate_422 = naive_mask.is_some();
+
+    // GATE-SWARM-423: 12-band so(10)_312 Bogoliubov compensator & Landau-Zener floor (THM-ZPE-WARP-02)
+    let mut bog = Bogoliubov12BandCompensator::new();
+    let g423 = bog.verify_lz_floor();
+    let gate_423 = g423.passed && g423.per_band_shift_rad < PI_OVER_26_RAD;
+
+    // GATE-SWARM-424: Co-inductive genus scaling across 1..255 CRT banks & Bousso margin (THM-ZPE-WARP-03)
+    let mut logos_gov = CoInductiveGenusGovernor::new_baseline();
+    let dh_d2 = K_SUG_KDV_NATS_PER_C3 * MODE_D2_VS_C * MODE_D2_VS_C * MODE_D2_VS_C;
+    let g_d2 = (dh_d2 / C_BRAID_NATS).ceil() as u64;
+    let delta_d2 = KdVSolitonGovernor::optimal_wall_delta_m(MODE_D2_VS_C);
+    let r_eff_d2 = 2.0 * delta_d2;
+    let reg3_res = logos_gov.scale_reg3_handles(g_d2, dh_d2, r_eff_d2);
+    let gate_424 = reg3_res
+        .is_ok_and(|a| a.active_genus_g == 738_732_805 && a.crt_bank_depth == 255 && a.congestion_ratio < 1.0e-60)
+        && logos_gov
+            .scale_reg3_handles(g_d2, dh_d2 * 2.0, r_eff_d2)
+            == Err(0x0000_0004);
+
+    // GATE-SWARM-425: Horizon blue-sheet CCZ4 lock & dual-ledger Ford-Roman QI (THM-ZPE-WARP-04)
+    let gov_std = KdVSolitonGovernor::new();
+    let g425 = gov_std.audit_horizon_bluesheet();
+
+    // GATE-SWARM-426: Dark-OS flat-KZ bandwidth 3,200,000x, CFL <= 0.50, zero phase error (THM-ZPE-WARP-05)
+    let g426 = gov_std.verify_darkos_cfl_lock();
+
+    // GATE-SWARM-427: Global minimum of Pure-Dark KdV soliton profile (THM-ZPE-WARP-07)
+    let g427 = verify_kdv_global_minimum();
+
+    // GATE-SWARM-428: Autonomous Ch1 pure-dark ramjet equilibrium (THM-ZPE-WARP-08)
+    let g428 = simulate_autonomous_ramjet_mode_a();
+
+    // GATE-SWARM-429: Geometric dominance over Dark-OMEGA Config C (THM-ZPE-WARP-09)
+    let g429 = benchmark_dark_omega_dominance();
+
+    // GATE-SWARM-430: CRT-native Express Mode D1 single-bank lock (THM-ZPE-WARP-03)
+    let g430 = simulate_crt_native_mode_d1();
+
+    // GATE-SWARM-431: Apex Mode D2 6-corridor benchmarks & linear J_info <= K_J P_act (THM-ZPE-WARP-06)
+    let g431 = simulate_apex_mode_d2_benchmarks();
+
+    // GATE-SWARM-432: Multi-layer fracton thermal closure & Pure-Dark Q_int == 0 (THM-ZPE-WARP-10)
+    let g432 = audit_fracton_and_pure_dark_thermal();
+
+    // GATE-SWARM-433: Multi-hop Lorentzian poset sheaf chronology protection H^1 = 0 (THM-ZPE-WARP-11)
+    let verifier = PosetRelaySheafVerifier::new();
+    let hops = [
+        RelayHopSpec {
+            hop_id: 1,
+            depart_tau_tilde_s: 0.0,
+            arrive_tau_tilde_s: 0.002116,
+            distance_ly: 4.2465,
+            velocity_c: MODE_D2_VS_C,
+            ds2_2pn: -1.0,
+            g00: -1.0,
+            det_gamma: 1.0,
+            shear: SymplecticShear4x4::identity(),
+        },
+        RelayHopSpec {
+            hop_id: 2,
+            depart_tau_tilde_s: 0.002116,
+            arrive_tau_tilde_s: 1125.06,
+            distance_ly: 2.537e6,
+            velocity_c: MODE_D2_VS_C,
+            ds2_2pn: -1.0,
+            g00: -1.0,
+            det_gamma: 1.0,
+            shear: SymplecticShear4x4::identity(),
+        },
+    ];
+    let mut bad_ctc = hops;
+    bad_ctc[1].arrive_tau_tilde_s = -1.0;
+    let g433_ok = verifier.audit_multihop_ctc(&hops);
+    let gate_433 = g433_ok.is_ok_and(|a| a.h1_cohomology == 0 && a.global_hyperbolic_ok)
+        && verifier.audit_multihop_ctc(&bad_ctc) == Err(SHBT_COURIER_FAULT_SHEAF_CTC);
+
+    // GATE-SWARM-434: FMEA quench (17.01 as), Ch1 failover (< 1.701 ps), Class X1 QP-CBF (THM-ZPE-WARP-12)
+    let g434 = test_fmea_quench_and_x1_deflection();
+
+    // GATE-SWARM-435: Closed-loop digital-twin step_courier_soliton_v9 (THM-ZPE-WARP-12)
+    let g435 = step_courier_soliton_v9(CourierPowerMode::RegimeIiiApexD2, 2.537e6);
+
+    // GATE-SWARM-436: ABI v16.0 layout (960 B / 128 B / 0x00100312), UQ48.16, SECDED & CRC-32C (THM-ZPE-WARP-12)
+    let gate_436 = verify_abi_v16_layout_and_ecc()
+        && SHBT_SWARM_V16_HIL_GATES_COUNT == 436
+        && SHBT_SWARM_V16_FORMAL_PROOFS == 148;
+
+    [
+        HilGateResult { gate_id: 421, passed: g421.passed, metric_value: g421.regime_iii_total_yw },
+        HilGateResult { gate_id: 422, passed: gate_422, metric_value: f64::from(naive_mask.unwrap_or(0)) },
+        HilGateResult { gate_id: 423, passed: gate_423, metric_value: g423.per_band_shift_rad },
+        HilGateResult { gate_id: 424, passed: gate_424, metric_value: reg3_res.map_or(0.0, |a| a.congestion_ratio) },
+        HilGateResult { gate_id: 425, passed: g425.passed, metric_value: g425.kappa_h_inv_s },
+        HilGateResult { gate_id: 426, passed: g426.passed, metric_value: g426.cfl_number },
+        HilGateResult { gate_id: 427, passed: g427.passed, metric_value: g427.s_i_kdv_0 },
+        HilGateResult { gate_id: 428, passed: g428.passed, metric_value: g428.equilibrium_vs_c },
+        HilGateResult { gate_id: 429, passed: g429.passed, metric_value: g429.config_c_vs_c },
+        HilGateResult { gate_id: 430, passed: g430.passed, metric_value: g430.velocity_c },
+        HilGateResult { gate_id: 431, passed: g431.passed, metric_value: g431.horizon_d2.net_bit_distance_rate_ly_s },
+        HilGateResult { gate_id: 432, passed: g432.passed, metric_value: g432.sp24_leak_at_34_7yw_w },
+        HilGateResult { gate_id: 433, passed: gate_433, metric_value: g433_ok.map_or(1.0, |a| f64::from(a.h1_cohomology)) },
+        HilGateResult { gate_id: 434, passed: g434.passed, metric_value: g434.ch1_failover_latency_s },
+        HilGateResult { gate_id: 435, passed: g435.passed, metric_value: g435.adm_wake_residual },
+        HilGateResult { gate_id: 436, passed: gate_436, metric_value: 960.0 },
+    ]
+}
+
 
 #[cfg(test)]
 mod tests {
@@ -1182,6 +1321,16 @@ mod tests {
         assert_eq!(res.len(), NEW_UIIPM_V8_210_GATES);
         for (i, g) in res.iter().enumerate() {
             assert_eq!(g.gate_id, 417 + i as u32);
+            assert!(g.passed, "HIL Gate {} failed with metric {}", g.gate_id, g.metric_value);
+        }
+    }
+
+    #[test]
+    fn test_courier_v9_000_gates_421_to_436_pass() {
+        let res = run_courier_v9_000_hil_gates_421_to_436();
+        assert_eq!(res.len(), NEW_COURIER_V9_000_GATES);
+        for (i, g) in res.iter().enumerate() {
+            assert_eq!(g.gate_id, 421 + i as u32);
             assert!(g.passed, "HIL Gate {} failed with metric {}", g.gate_id, g.metric_value);
         }
     }

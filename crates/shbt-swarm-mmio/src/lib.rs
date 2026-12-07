@@ -1338,6 +1338,313 @@ const _: () = {
     assert!(offset_of!(ShbtSwarmMmioV13, divertor) == 0x0280);
 };
 
+// ===========================================================================
+// Release v9.000 / ABI v16.0: SHBT-COURIER-312Z Pure-Dark Warp Soliton MMIO
+// ===========================================================================
+
+pub const SHBT_SWARM_ABI_V16_MAGIC: u32 = 0x0010_0312;
+pub const SHBT_ZPE_WARP_APERTURE_PHYS_ADDR: u64 = 0x7000_C000;
+pub const SHBT_ZPE_WARP_APERTURE_MAGIC: u32 = 0x0010_0001;
+pub const SHBT_SWARM_V16_HIL_GATES_COUNT: u32 = 436;
+pub const SHBT_SWARM_V16_FORMAL_PROOFS: u32 = 148;
+pub const SHBT_SWARM_V16_MMIO_TOTAL_SIZE: usize = 960;
+pub const SHBT_SWARM_V16_MMIO_CACHELINE_COUNT: usize = 15;
+
+pub const SHBT_COURIER_FAULT_BLUE_SHEET: u32 = 1 << 0;
+pub const SHBT_COURIER_FAULT_BOG_WZW: u32 = 1 << 1;
+pub const SHBT_COURIER_FAULT_FRAMING_GENUS: u32 = 1 << 2;
+pub const SHBT_COURIER_FAULT_CFL_CCZ4: u32 = 1 << 3;
+pub const SHBT_COURIER_FAULT_KMS_FR: u32 = 1 << 4;
+pub const SHBT_COURIER_FAULT_BEK_PENDRY: u32 = 1 << 5;
+pub const SHBT_COURIER_FAULT_X1_CORRIDOR: u32 = 1 << 6;
+pub const SHBT_COURIER_FAULT_CH1_DROPOUT: u32 = 1 << 7;
+pub const SHBT_COURIER_FAULT_SHEAF_CTC: u32 = 1 << 8;
+pub const SHBT_COURIER_FAULT_ALL_MASK: u32 = 0x0000_01FF;
+
+/// Freestanding Castagnoli CRC-32C (`0x82F63B78` reflected).
+#[inline]
+pub const fn crc32c_castagnoli(bytes: &[u8]) -> u32 {
+    let mut crc = 0xFFFF_FFFFu32;
+    let mut i = 0usize;
+    while i < bytes.len() {
+        crc ^= bytes[i] as u32;
+        let mut bit = 0u32;
+        while bit < 8 {
+            let mask = (0u32).wrapping_sub(crc & 1);
+            crc = (crc >> 1) ^ (0x82F6_3B78u32 & mask);
+            bit += 1;
+        }
+        i += 1;
+    }
+    !crc
+}
+
+/// Encodes non-negative velocity `vs_c` into UQ48.16 (`max = 2.8147e14 c`).
+#[inline]
+pub fn encode_uq48_16(vs_c: f64) -> Option<u64> {
+    if vs_c < 0.0 || !vs_c.is_finite() {
+        return None;
+    }
+    let scaled = vs_c * 65_536.0;
+    if scaled >= 18_446_744_073_709_551_616.0 {
+        return None;
+    }
+    Some((scaled + 0.5) as u64)
+}
+
+/// Decodes UQ48.16 fixed-point velocity back to `f64` multiples of `c`.
+#[inline]
+pub const fn decode_uq48_16(raw: u64) -> f64 {
+    (raw as f64) / 65_536.0
+}
+
+/// Cache Line 13: Soliton Kinematics, Horizon Stability & Genus Governor (`64 B`, `0x0340..0x037F`).
+#[repr(C, align(64))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ShbtZpeWarpCourierCl13 {
+    pub zpe_warp_abi_magic: u32,
+    pub courier_mode_state: u32,
+    pub focused_power_pw_u64: u64,
+    pub soliton_vs_c_uq48_16: u64,
+    pub wall_delta_um_u64: u64,
+    pub kappa_h_mhz_u64: u64,
+    pub active_genus_g_u64: u64,
+    pub crt_bank_depth_u32: u32,
+    pub bogoliubov_band_mask_u32: u32,
+    pub cl13_secded_ecc_u32: u32,
+    pub cl13_crc32c_u32: u32,
+}
+
+impl ShbtZpeWarpCourierCl13 {
+    #[inline]
+    pub const fn as_bytes(&self) -> [u8; 60] {
+        let m = self.zpe_warp_abi_magic.to_le_bytes();
+        let mode = self.courier_mode_state.to_le_bytes();
+        let p = self.focused_power_pw_u64.to_le_bytes();
+        let v = self.soliton_vs_c_uq48_16.to_le_bytes();
+        let d = self.wall_delta_um_u64.to_le_bytes();
+        let k = self.kappa_h_mhz_u64.to_le_bytes();
+        let g = self.active_genus_g_u64.to_le_bytes();
+        let c = self.crt_bank_depth_u32.to_le_bytes();
+        let b = self.bogoliubov_band_mask_u32.to_le_bytes();
+        let e = self.cl13_secded_ecc_u32.to_le_bytes();
+        [
+            m[0], m[1], m[2], m[3], mode[0], mode[1], mode[2], mode[3],
+            p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7],
+            v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7],
+            d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7],
+            k[0], k[1], k[2], k[3], k[4], k[5], k[6], k[7],
+            g[0], g[1], g[2], g[3], g[4], g[5], g[6], g[7],
+            c[0], c[1], c[2], c[3], b[0], b[1], b[2], b[3],
+            e[0], e[1], e[2], e[3],
+        ]
+    }
+
+    #[inline]
+    pub fn seal_integrity(&mut self) {
+        let p_vs = shbt_swarm_core::encode_hamming72_64(self.soliton_vs_c_uq48_16);
+        let p_pw = shbt_swarm_core::encode_hamming72_64(self.focused_power_pw_u64);
+        let p_g = shbt_swarm_core::encode_hamming72_64(self.active_genus_g_u64);
+        self.cl13_secded_ecc_u32 =
+            (u32::from(p_g) << 16) | (u32::from(p_pw) << 8) | u32::from(p_vs);
+        let buf = self.as_bytes();
+        self.cl13_crc32c_u32 = crc32c_castagnoli(&buf);
+    }
+
+    #[inline]
+    pub fn verify_integrity(&self) -> bool {
+        let p_vs = (self.cl13_secded_ecc_u32 & 0xFF) as u8;
+        let p_pw = ((self.cl13_secded_ecc_u32 >> 8) & 0xFF) as u8;
+        let p_g = ((self.cl13_secded_ecc_u32 >> 16) & 0xFF) as u8;
+        let (_, _, s1) = shbt_swarm_core::decode_hamming72_64(self.soliton_vs_c_uq48_16, p_vs);
+        let (_, _, s2) = shbt_swarm_core::decode_hamming72_64(self.focused_power_pw_u64, p_pw);
+        let (_, _, s3) = shbt_swarm_core::decode_hamming72_64(self.active_genus_g_u64, p_g);
+        let buf = self.as_bytes();
+        matches!(s1, shbt_swarm_core::EccStatus::Clean)
+            && matches!(s2, shbt_swarm_core::EccStatus::Clean)
+            && matches!(s3, shbt_swarm_core::EccStatus::Clean)
+            && crc32c_castagnoli(&buf) == self.cl13_crc32c_u32
+    }
+}
+
+/// Cache Line 14: Dark-ZPE Channel Telemetry, Sheaf Lock & Integrity Latches (`64 B`, `0x0380..0x03BF`).
+#[repr(C, align(64))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ShbtZpeWarpCourierCl14 {
+    pub ch1_homology_pw_u64: u64,
+    pub ch2_casimir_tw_u64: u64,
+    pub ch3_ergotropy_pw_u64: u64,
+    pub sugawara_dh_milli_nats_u64: u64,
+    pub pendry_rate_ebps_u64: u64,
+    pub courier_fault_latch_u32: u32,
+    pub fracton_shunt_layers_u16: u16,
+    pub relay_sheaf_h1_zero_u16: u16,
+    pub det_g_err_atto_u32: u32,
+    pub adm_wake_err_atto_u32: u32,
+    pub cl14_secded_ecc_u32: u32,
+    pub cl14_crc32c_u32: u32,
+}
+
+impl ShbtZpeWarpCourierCl14 {
+    #[inline]
+    pub const fn as_bytes(&self) -> [u8; 60] {
+        let c1 = self.ch1_homology_pw_u64.to_le_bytes();
+        let c2 = self.ch2_casimir_tw_u64.to_le_bytes();
+        let c3 = self.ch3_ergotropy_pw_u64.to_le_bytes();
+        let dh = self.sugawara_dh_milli_nats_u64.to_le_bytes();
+        let pr = self.pendry_rate_ebps_u64.to_le_bytes();
+        let fl = self.courier_fault_latch_u32.to_le_bytes();
+        let fs = self.fracton_shunt_layers_u16.to_le_bytes();
+        let h1 = self.relay_sheaf_h1_zero_u16.to_le_bytes();
+        let dg = self.det_g_err_atto_u32.to_le_bytes();
+        let aw = self.adm_wake_err_atto_u32.to_le_bytes();
+        let e14 = self.cl14_secded_ecc_u32.to_le_bytes();
+        [
+            c1[0], c1[1], c1[2], c1[3], c1[4], c1[5], c1[6], c1[7],
+            c2[0], c2[1], c2[2], c2[3], c2[4], c2[5], c2[6], c2[7],
+            c3[0], c3[1], c3[2], c3[3], c3[4], c3[5], c3[6], c3[7],
+            dh[0], dh[1], dh[2], dh[3], dh[4], dh[5], dh[6], dh[7],
+            pr[0], pr[1], pr[2], pr[3], pr[4], pr[5], pr[6], pr[7],
+            fl[0], fl[1], fl[2], fl[3], fs[0], fs[1], h1[0], h1[1],
+            dg[0], dg[1], dg[2], dg[3], aw[0], aw[1], aw[2], aw[3],
+            e14[0], e14[1], e14[2], e14[3],
+        ]
+    }
+
+    #[inline]
+    pub fn seal_integrity(&mut self) {
+        let p_c1 = shbt_swarm_core::encode_hamming72_64(self.ch1_homology_pw_u64);
+        let p_c3 = shbt_swarm_core::encode_hamming72_64(self.ch3_ergotropy_pw_u64);
+        let p_pr = shbt_swarm_core::encode_hamming72_64(self.pendry_rate_ebps_u64);
+        self.cl14_secded_ecc_u32 =
+            (u32::from(p_pr) << 16) | (u32::from(p_c3) << 8) | u32::from(p_c1);
+        let buf = self.as_bytes();
+        self.cl14_crc32c_u32 = crc32c_castagnoli(&buf);
+    }
+
+    #[inline]
+    pub fn verify_integrity(&self) -> bool {
+        let p_c1 = (self.cl14_secded_ecc_u32 & 0xFF) as u8;
+        let p_c3 = ((self.cl14_secded_ecc_u32 >> 8) & 0xFF) as u8;
+        let p_pr = ((self.cl14_secded_ecc_u32 >> 16) & 0xFF) as u8;
+        let (_, _, s1) = shbt_swarm_core::decode_hamming72_64(self.ch1_homology_pw_u64, p_c1);
+        let (_, _, s2) = shbt_swarm_core::decode_hamming72_64(self.ch3_ergotropy_pw_u64, p_c3);
+        let (_, _, s3) = shbt_swarm_core::decode_hamming72_64(self.pendry_rate_ebps_u64, p_pr);
+        let buf = self.as_bytes();
+        matches!(s1, shbt_swarm_core::EccStatus::Clean)
+            && matches!(s2, shbt_swarm_core::EccStatus::Clean)
+            && matches!(s3, shbt_swarm_core::EccStatus::Clean)
+            && crc32c_castagnoli(&buf) == self.cl14_crc32c_u32
+    }
+}
+
+/// Master ABI v16.0 Register Block (`960 B` / 15 Cache Lines @ `0x70000000`).
+#[repr(C, align(64))]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ShbtSwarmMmioV16 {
+    pub v15_base: ShbtSwarmMmioV15,
+    pub cl13: ShbtZpeWarpCourierCl13,
+    pub cl14: ShbtZpeWarpCourierCl14,
+}
+
+/// Dedicated Standalone Courier Aperture (`128 B` / 2 Cache Lines @ `0x7000C000`).
+#[repr(C, align(64))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ShbtZpeWarpAperture {
+    pub cl13: ShbtZpeWarpCourierCl13,
+    pub cl14: ShbtZpeWarpCourierCl14,
+}
+
+impl ShbtZpeWarpAperture {
+    /// Constructs a nominal Regime III Apex (`Mode D2`) aperture sealed with SECDED + CRC-32C.
+    pub fn new_nominal_apex_d2() -> Self {
+        let mut ap = Self {
+            cl13: ShbtZpeWarpCourierCl13 {
+                zpe_warp_abi_magic: SHBT_ZPE_WARP_APERTURE_MAGIC,
+                courier_mode_state: 4, // RegimeIiiApexD2
+                focused_power_pw_u64: 34_726_000_000,
+                soliton_vs_c_uq48_16: encode_uq48_16(71_161_400_000.0).unwrap_or(0),
+                wall_delta_um_u64: 3_724_660_000,
+                kappa_h_mhz_u64: 4_409_171_076,
+                active_genus_g_u64: 738_732_805,
+                crt_bank_depth_u32: 255,
+                bogoliubov_band_mask_u32: 0x0FFF,
+                cl13_secded_ecc_u32: 0,
+                cl13_crc32c_u32: 0,
+            },
+            cl14: ShbtZpeWarpCourierCl14 {
+                ch1_homology_pw_u64: 25_000_000_000,
+                ch2_casimir_tw_u64: 1_306_000_000_000,
+                ch3_ergotropy_pw_u64: 8_420_000_000,
+                sugawara_dh_milli_nats_u64: 28_217_000_000_000,
+                pendry_rate_ebps_u64: 847_180_000_000,
+                courier_fault_latch_u32: 0,
+                fracton_shunt_layers_u16: 0,
+                relay_sheaf_h1_zero_u16: 0,
+                det_g_err_atto_u32: 0,
+                adm_wake_err_atto_u32: 321_000,
+                cl14_secded_ecc_u32: 0,
+                cl14_crc32c_u32: 0,
+            },
+        };
+        ap.cl13.seal_integrity();
+        ap.cl14.seal_integrity();
+        ap
+    }
+}
+
+/// Verifies ABI v16.0 struct sizes, offsets, UQ48.16 velocity encoding, SECDED ECC, and CRC-32C (`GATE-SWARM-436`).
+pub fn verify_abi_v16_layout_and_ecc() -> bool {
+    let layout_ok = size_of::<ShbtZpeWarpCourierCl13>() == 64
+        && size_of::<ShbtZpeWarpCourierCl14>() == 64
+        && size_of::<ShbtZpeWarpAperture>() == 128
+        && size_of::<ShbtSwarmMmioV16>() == 960
+        && align_of::<ShbtSwarmMmioV16>() == 64
+        && offset_of!(ShbtSwarmMmioV16, v15_base) == 0x0000
+        && offset_of!(ShbtSwarmMmioV16, cl13) == 0x0340
+        && offset_of!(ShbtSwarmMmioV16, cl14) == 0x0380;
+    if !layout_ok {
+        return false;
+    }
+    let ap = ShbtZpeWarpAperture::new_nominal_apex_d2();
+    let decoded_vs = decode_uq48_16(ap.cl13.soliton_vs_c_uq48_16);
+    let vs_ok = abs_f64(decoded_vs - 71_161_400_000.0) < 1.0;
+
+    // Verify 1-bit SECDED repair and CRC tamper rejection.
+    let mut test_word = ap.cl13.soliton_vs_c_uq48_16 ^ (1u64 << 21);
+    let mut test_p = (ap.cl13.cl13_secded_ecc_u32 & 0xFF) as u8;
+    let (healed, _, status) = shbt_swarm_core::decode_hamming72_64(test_word, test_p);
+    test_word = healed;
+    test_p = shbt_swarm_core::encode_hamming72_64(test_word);
+    let secded_ok = matches!(status, shbt_swarm_core::EccStatus::SingleBitCorrected { flipped_bit: 21 })
+        && test_word == ap.cl13.soliton_vs_c_uq48_16
+        && test_p == (ap.cl13.cl13_secded_ecc_u32 & 0xFF) as u8;
+
+    let mut tampered = ap;
+    tampered.cl14.relay_sheaf_h1_zero_u16 = 1;
+    let tamper_detected = !tampered.cl14.verify_integrity();
+
+    ap.cl13.verify_integrity() && ap.cl14.verify_integrity() && vs_ok && secded_ok && tamper_detected
+}
+
+const _: () = {
+    assert!(size_of::<ShbtZpeWarpCourierCl13>() == 64);
+    assert!(align_of::<ShbtZpeWarpCourierCl13>() == 64);
+    assert!(size_of::<ShbtZpeWarpCourierCl14>() == 64);
+    assert!(align_of::<ShbtZpeWarpCourierCl14>() == 64);
+    assert!(size_of::<ShbtZpeWarpAperture>() == 128);
+    assert!(align_of::<ShbtZpeWarpAperture>() == 64);
+    assert!(size_of::<ShbtSwarmMmioV16>() == 960);
+    assert!(align_of::<ShbtSwarmMmioV16>() == 64);
+    assert!(offset_of!(ShbtSwarmMmioV16, v15_base) == 0x0000);
+    assert!(offset_of!(ShbtSwarmMmioV16, cl13) == 0x0340);
+    assert!(offset_of!(ShbtSwarmMmioV16, cl14) == 0x0380);
+    assert!(offset_of!(ShbtZpeWarpCourierCl13, soliton_vs_c_uq48_16) == 0x10);
+    assert!(offset_of!(ShbtZpeWarpCourierCl13, active_genus_g_u64) == 0x28);
+    assert!(offset_of!(ShbtZpeWarpCourierCl14, courier_fault_latch_u32) == 0x28);
+    assert!(offset_of!(ShbtZpeWarpCourierCl14, relay_sheaf_h1_zero_u16) == 0x2E);
+};
+
 
 /// Volatile MMIO controller supporting both bare-metal physical addresses (0x70000000)
 /// and host-aligned simulation arenas.
@@ -1811,6 +2118,21 @@ mod tests {
         let mut fault_regs2 = regs;
         fault_regs2.omega_throat_shear_mpa = 1.0e-5;
         assert_ne!(fault_regs2.audit_v12_invariants() & SHBT_SWARM_FAULT_MAR312X_HOOP_STRESS, 0);
+    }
+
+    #[test]
+    fn test_v16_courier_abi_layout_ecc_and_uq48_16() {
+        assert_eq!(core::mem::size_of::<ShbtZpeWarpCourierCl13>(), 64);
+        assert_eq!(core::mem::size_of::<ShbtZpeWarpCourierCl14>(), 64);
+        assert_eq!(core::mem::size_of::<ShbtZpeWarpAperture>(), 128);
+        assert_eq!(core::mem::size_of::<ShbtSwarmMmioV16>(), 960);
+        assert_eq!(core::mem::offset_of!(ShbtSwarmMmioV16, cl13), 0x0340);
+        assert_eq!(core::mem::offset_of!(ShbtSwarmMmioV16, cl14), 0x0380);
+        assert!(verify_abi_v16_layout_and_ecc());
+
+        let raw = encode_uq48_16(71_161_400_000.0).unwrap();
+        assert_eq!(raw >> 16, 71_161_400_000);
+        assert!((decode_uq48_16(raw) - 71_161_400_000.0).abs() < 1e-6);
     }
 }
 

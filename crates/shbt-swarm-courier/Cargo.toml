@@ -1,0 +1,15 @@
+[package]
+name = "shbt-swarm-courier"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Phase 6.2 Release v9.000 Dark-ZPE Exergy Focusing & Pure-Dark KdV Warp Soliton Information Transport (SHBT-COURIER-312Z)"
+
+[dependencies]
+shbt-swarm-core = { path = "../shbt-swarm-core" }
+shbt-swarm-mmio = { path = "../shbt-swarm-mmio" }
+shbt-swarm-omega = { path = "../shbt-swarm-omega" }
+shbt-swarm-logos = { path = "../shbt-swarm-logos" }
+shbt-swarm-shield = { path = "../shbt-swarm-shield" }
+shbt-swarm-mar312x = { path = "../shbt-swarm-mar312x" }
+warp-power-battery = { path = "../warp-power-battery" }

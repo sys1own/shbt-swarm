@@ -44,6 +44,7 @@ dependencies = [
 name = "shbt-swarm-cli"
 version = "0.4.312"
 dependencies = [
+ "shbt-swarm-courier",
  "shbt-swarm-hil",
  "shbt-swarm-mmio",
  "shbt-swarm-sim",
@@ -60,6 +61,19 @@ dependencies = [
 [[package]]
 name = "shbt-swarm-core"
 version = "0.4.312"
+
+[[package]]
+name = "shbt-swarm-courier"
+version = "0.4.312"
+dependencies = [
+ "shbt-swarm-core",
+ "shbt-swarm-logos",
+ "shbt-swarm-mar312x",
+ "shbt-swarm-mmio",
+ "shbt-swarm-omega",
+ "shbt-swarm-shield",
+ "warp-power-battery",
+]
 
 [[package]]
 name = "shbt-swarm-foundry"
@@ -79,6 +93,7 @@ dependencies = [
  "shbt-swarm-bio",
  "shbt-swarm-cloner",
  "shbt-swarm-core",
+ "shbt-swarm-courier",
  "shbt-swarm-foundry",
  "shbt-swarm-logos",
  "shbt-swarm-mar312x",
@@ -135,6 +150,7 @@ dependencies = [
  "shbt-swarm-bio",
  "shbt-swarm-cloner",
  "shbt-swarm-core",
+ "shbt-swarm-courier",
  "shbt-swarm-foundry",
  "shbt-swarm-logos",
  "shbt-swarm-mar312x",

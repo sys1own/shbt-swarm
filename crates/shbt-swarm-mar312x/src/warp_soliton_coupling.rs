@@ -14,7 +14,7 @@ use crate::hbt_pic_rotator::{
     COHERENT_RESTORATION_NS,
 };
 use crate::crowbar_smes::{
-    CROWBAR_TRIP_LATENCY_FS, SMES_RECOVERY_RATIO,
+    CROWBAR_TRIP_LATENCY_FS, CROWBAR_TRIP_LATENCY_PS, SMES_RECOVERY_RATIO,
 };
 use crate::Mar312xPowerTier;
 
@@ -302,6 +302,41 @@ impl Mar312xSolitonDriveBridge {
             acoustic_holdoff_ns: ACOUSTIC_HOLDOFF_NS,
             restoration_ns: COHERENT_RESTORATION_NS,
             fault_flags: self.fault_flags,
+        }
+    }
+}
+
+/// Release v9.000 Hot-Standby Failover Hook for `SHBT-COURIER-312Z` (`< 1.701 ps` Tier B contingency).
+#[repr(C)]
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Mar312xHotStandbyHook {
+    pub armed: bool,
+    pub nominal_power_w: f64,
+    pub tier4_velocity_c: f64,
+    pub failover_latency_ps: f64,
+    pub fracton_layers: u16,
+}
+
+impl Mar312xHotStandbyHook {
+    pub const FAILOVER_CEILING_PS: f64 = 1.701;
+
+    #[inline]
+    pub const fn new_armed() -> Self {
+        Self {
+            armed: true,
+            nominal_power_w: 2.480e19,
+            tier4_velocity_c: TIER4_VELOCITY_C,
+            failover_latency_ps: CROWBAR_TRIP_LATENCY_PS,
+            fracton_layers: 12,
+        }
+    }
+
+    #[inline]
+    pub fn engage_failover(&self) -> Result<(f64, f64), u32> {
+        if self.armed && self.failover_latency_ps <= Self::FAILOVER_CEILING_PS {
+            Ok((self.tier4_velocity_c, self.failover_latency_ps * 1.0e-12))
+        } else {
+            Err(FAULT_CROWBAR_TRIPPED)
         }
     }
 }

@@ -12,7 +12,10 @@ pub mod hocbf_engine;
 pub mod poset_sheaf;
 pub mod hexamer_consensus;
 pub use hocbf_engine::{BarrierConfig, HocbfEngine, LinearConstraint, PhysicalState, QpFilterResult};
-pub use poset_sheaf::{CausalDiamond, PosetSheafEngine, SymplecticShear4x4, HOMOLOGY_RANK};
+pub use poset_sheaf::{
+    CausalDiamond, PosetRelayAudit, PosetRelaySheafVerifier, PosetSheafEngine, RelayHopSpec,
+    SymplecticShear4x4, HOMOLOGY_RANK, SHBT_COURIER_FAULT_SHEAF_CTC,
+};
 pub use hexamer_consensus::*;
 
 pub const C_CRIT_SAPIENT_Q16: u64 = 1_000_000 << 16; // C_crit^sapient = 10^6 nat-layers
@@ -297,5 +300,41 @@ mod tests {
         engine.add_causal_relation(idx0, idx1, shear).unwrap();
         assert!(engine.verify_global_section());
         assert!(engine.verify_h1_obstruction_vanishing());
+    }
+
+    #[test]
+    fn test_poset_relay_sheaf_chronology_protection() {
+        let verifier = PosetRelaySheafVerifier::new();
+        let hops = [
+            RelayHopSpec {
+                hop_id: 1,
+                depart_tau_tilde_s: 0.0,
+                arrive_tau_tilde_s: 0.002116,
+                distance_ly: 4.2465,
+                velocity_c: 7.11614e10,
+                ds2_2pn: -1.0,
+                g00: -1.0,
+                det_gamma: 1.0,
+                shear: SymplecticShear4x4::identity(),
+            },
+            RelayHopSpec {
+                hop_id: 2,
+                depart_tau_tilde_s: 0.002116,
+                arrive_tau_tilde_s: 1127.176,
+                distance_ly: 2.537e6,
+                velocity_c: 7.11614e10,
+                ds2_2pn: -1.0,
+                g00: -1.0,
+                det_gamma: 1.0,
+                shear: SymplecticShear4x4::identity(),
+            },
+        ];
+        let ok = verifier.audit_multihop_ctc(&hops).unwrap();
+        assert_eq!(ok.h1_cohomology, 0);
+        assert!(ok.global_hyperbolic_ok);
+
+        let mut ctc = hops;
+        ctc[1].arrive_tau_tilde_s = -0.001; // Everett 1996 past-directed CTC hop
+        assert_eq!(verifier.audit_multihop_ctc(&ctc), Err(SHBT_COURIER_FAULT_SHEAF_CTC));
     }
 }

@@ -11,6 +11,7 @@
 #include "../include/shbt_swarm_mmio.h"
 #include "../include/shbt_mmio_apotheosis.h"
 #include "../include/shbt_nested_sim_abi.h"
+#include "../include/shbt_zpe_warp_abi.h"
 #include "../kernel/include/shbt_ecc.h"
 
 /* The standalone `gcc tests/reference_test.c` verification command has no separate
@@ -317,6 +318,78 @@ int main(void) {
     assert(w_2pi == 0U);
     assert(shbt_swarm_hbt_bias_mv(w_2pi) == 3800U);
 
-    printf("[PASS] C11 static asserts, struct offsets, Hamming(72,64) SECDED, 8x8 HBT/PIC bias, and 50.518 kHz kernel tick verified.\n");
+    /* 5. Verify Release v9.000 / ABI v16.0 SHBT-COURIER-312Z layout, UQ48.16, ECC & CRC-32C */
+    assert(sizeof(shbt_zpe_warp_courier_cl13_t) == 64U);
+    assert(sizeof(shbt_zpe_warp_courier_cl14_t) == 64U);
+    assert(sizeof(shbt_zpe_warp_aperture_t) == 128U);
+    assert(sizeof(shbt_swarm_mmio_v16_t) == 960U);
+    assert(SHBT_SWARM_ABI_V16_MAGIC == 0x00100312U);
+    assert(SHBT_ZPE_WARP_APERTURE_MAGIC == 0x00100001U);
+    assert(SHBT_ZPE_WARP_APERTURE_PHYS_ADDR == 0x7000C000ULL);
+    assert(SHBT_SWARM_V16_HIL_GATES_COUNT == 436U);
+    assert(SHBT_SWARM_V16_FORMAL_PROOFS == 148U);
+    assert(SHBT_SWARM_V16_MMIO_TOTAL_SIZE == 960U);
+    assert(SHBT_SWARM_V16_MMIO_CL_COUNT == 15U);
+    assert(SHBT_COURIER_FAULT_ALL_MASK == 0x000001FFU);
+    assert(offsetof(shbt_swarm_mmio_v16_t, v15_base) == 0x0000U);
+    assert(offsetof(shbt_swarm_mmio_v16_t, cl13) == 0x0340U);
+    assert(offsetof(shbt_swarm_mmio_v16_t, cl14) == 0x0380U);
+
+    /* Verify UQ48.16 velocity encoding for 7.11614e10 c without overflow */
+    {
+        const uint64_t vs_d2 = UINT64_C(71161400000);
+        uint64_t encoded = shbt_uq48_16_from_c_int(vs_d2);
+        assert((encoded >> 16U) == vs_d2);
+        assert(shbt_uq48_16_to_c_int(encoded) == vs_d2);
+        assert(vs_d2 < ((UINT64_C(1) << 48U) - UINT64_C(1)));
+
+        static shbt_swarm_mmio_v16_t v16_mmio;
+        memset(&v16_mmio, 0, sizeof(v16_mmio));
+        v16_mmio.cl13.zpe_warp_abi_magic = SHBT_SWARM_ABI_V16_MAGIC;
+        v16_mmio.cl13.courier_mode_state = SHBT_COURIER_MODE_REGIME_III_APEX_D2;
+        v16_mmio.cl13.focused_power_pw_u64 = UINT64_C(34726000000);
+        v16_mmio.cl13.soliton_vs_c_uq48_16 = encoded;
+        v16_mmio.cl13.wall_delta_um_u64 = UINT64_C(3724660000);
+        v16_mmio.cl13.kappa_h_mhz_u64 = UINT64_C(4409171076);
+        v16_mmio.cl13.active_genus_g_u64 = UINT64_C(738732805);
+        v16_mmio.cl13.crt_bank_depth_u32 = 255U;
+        v16_mmio.cl13.bogoliubov_band_mask_u32 = SHBT_COURIER_BOG_12BAND_MASK;
+
+        uint8_t p13_vs = shbt_ecc_encode_hamming72_64(v16_mmio.cl13.soliton_vs_c_uq48_16);
+        uint8_t p13_pw = shbt_ecc_encode_hamming72_64(v16_mmio.cl13.focused_power_pw_u64);
+        v16_mmio.cl13.cl13_secded_ecc_u32 = ((uint32_t)p13_pw << 8U) | (uint32_t)p13_vs;
+        v16_mmio.cl13.cl13_crc32c_u32 = shbt_crc32c_castagnoli((const uint8_t *)&v16_mmio.cl13, 0x3CU);
+
+        v16_mmio.cl14.ch1_homology_pw_u64 = UINT64_C(25000000000);
+        v16_mmio.cl14.ch2_casimir_tw_u64 = UINT64_C(1306000000000);
+        v16_mmio.cl14.ch3_ergotropy_pw_u64 = UINT64_C(8420000000);
+        v16_mmio.cl14.sugawara_dh_milli_nats_u64 = UINT64_C(28217000000000);
+        v16_mmio.cl14.pendry_rate_ebps_u64 = UINT64_C(847180000000);
+        v16_mmio.cl14.courier_fault_latch_u32 = 0U;
+        v16_mmio.cl14.fracton_shunt_layers_u16 = 0U;
+        v16_mmio.cl14.relay_sheaf_h1_zero_u16 = 0U;
+        v16_mmio.cl14.det_g_err_atto_u32 = 0U;
+        v16_mmio.cl14.adm_wake_err_atto_u32 = 321000U; /* 3.21e-13 <= 1e-12 */
+        uint8_t p14_ch1 = shbt_ecc_encode_hamming72_64(v16_mmio.cl14.ch1_homology_pw_u64);
+        v16_mmio.cl14.cl14_secded_ecc_u32 = (uint32_t)p14_ch1;
+        v16_mmio.cl14.cl14_crc32c_u32 = shbt_crc32c_castagnoli((const uint8_t *)&v16_mmio.cl14, 0x3CU);
+
+        static shbt_zpe_warp_aperture_t ap;
+        ap.cl13 = v16_mmio.cl13;
+        ap.cl14 = v16_mmio.cl14;
+        assert(shbt_zpe_warp_validate_aperture(&ap) == 0U);
+
+        /* Verify single-bit SECDED repair on soliton_vs_c_uq48_16 and CRC tamper trip */
+        uint64_t flipped_vs = v16_mmio.cl13.soliton_vs_c_uq48_16 ^ (UINT64_C(1) << 21U);
+        uint8_t fixed_p = (uint8_t)(v16_mmio.cl13.cl13_secded_ecc_u32 & 0xFFU);
+        assert(shbt_ecc_decode_hamming72_64(&flipped_vs, &fixed_p) == SHBT_ECC_SINGLE_CORRECTED);
+        assert(flipped_vs == v16_mmio.cl13.soliton_vs_c_uq48_16);
+
+        ap.cl14.relay_sheaf_h1_zero_u16 = 1U;
+        assert((shbt_zpe_warp_validate_aperture(&ap) & SHBT_COURIER_FAULT_SHEAF_CTC) != 0U);
+        assert((shbt_zpe_warp_validate_aperture(&ap) & SHBT_COURIER_FAULT_BOG_WZW) != 0U);
+    }
+
+    printf("[PASS] C11 static asserts, struct offsets, Hamming(72,64) SECDED, 8x8 HBT/PIC bias, ABI v16.0 (960 B), and 50.518 kHz kernel tick verified.\n");
     return 0;
 }

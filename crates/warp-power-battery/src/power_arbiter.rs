@@ -298,6 +298,34 @@ impl DualReactorPowerArbiter {
 
         self.state == PowerArbiterState::HarvestActive && self.omega_power_watts >= 1.0e21
     }
+
+    /// Returns `true` when the Tier B `SHBT-MAR-312X` 24.80-25.00 EW hot-standby failover
+    /// is armed and isolated for `< 1.701 ps` fallback from `SHBT-COURIER-312Z`.
+    #[inline]
+    pub fn hot_standby_failover_ready(&self) -> bool {
+        self.verify_dual_reactor_isolation() && SWITCHING_WINDOW_PS <= 1.701
+    }
+
+    /// Executes deterministic `< 1.701 ps` hot-standby failover to `SHBT-MAR-312X` (`2,482,950 c`)
+    /// with zero bus voltage sag (`Delta V_bus == 0`) and zero switching entropy (`Delta S == 0`).
+    #[inline]
+    pub fn trigger_courier_mar312x_failover(&mut self) -> Result<f64, u64> {
+        if !self.hot_standby_failover_ready() {
+            self.crowbar_tripped = true;
+            self.status_flags |= SHBT_POWER_BUS_CROWBAR_FAULT;
+            return Err(self.status_flags);
+        }
+        self.state = PowerArbiterState::CruiseTraversal;
+        self.mar312x_power_watts = MAR312X_NOMINAL_POWER_WATTS;
+        self.omega_power_watts = 0.0;
+        self.handoff_phase_error_rad = 0.0;
+        self.bus_voltage_perturbation_volts = 0.0;
+        self.handoff_entropy_production_j_k = 0.0;
+        self.status_flags = SHBT_POWER_BUS_MAR312X_ACTIVE
+            | SHBT_POWER_BUS_HANDOFF_SYNC
+            | SHBT_POWER_BUS_ARBITER_LOCKED;
+        Ok(SWITCHING_WINDOW_PS * 1.0e-12)
+    }
 }
 
 #[cfg(test)]

@@ -1,12 +1,12 @@
 % AUTO-GENERATED from verification_matrix.json (swarm-audit). Do not edit manually.
-% 420 HIL gates, Release v8.210 / ABI v15.2 (0x000F0312), 832 bytes / 13 cache lines, nested aperture 0x7000B000 (128 bytes, 0x000F0002), 136/136 Z3 UNSAT.
+% 436 HIL gates, Release v9.000 / ABI v16.0 (0x00100312), 960 bytes / 15 cache lines, nested 0x7000B000 (128 B, 0x000F0002), courier 0x7000C000 (128 B, 0x00100001), 148/148 Z3 UNSAT.
 \clearpage
-\section*{Appendix A: 420-Gate Hardware-in-the-Loop Verification Matrix}
+\section*{Appendix A: 436-Gate Hardware-in-the-Loop Verification Matrix}
 
 {\scriptsize
 \setlength{\tabcolsep}{2.5pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}p{0.05\linewidth}@{}}
-\caption{420-Gate Hardware-in-the-Loop Verification Matrix (420/420 PASS).}\label{tab:hil-gates-420}\\
+\caption{436-Gate Hardware-in-the-Loop Verification Matrix (436/436 PASS).}\label{tab:hil-gates-436}\\
 \toprule
 \textbf{Gate ID} & \textbf{Subsystem} & \textbf{Invariant Criterion} & \textbf{Measured Value} & \textbf{Status} \\
 \midrule
@@ -440,6 +440,22 @@
 \texttt{GATE-SWARM-418} & WP-9.10 Bare c\_dark/12 vs OMEGA\_DM\_0 \& Type II\_1 Crossed Product & 1197103/4352040 != 0.260000 (gap 327863/21760200), dS\_vN = 0 =\textgreater{} Q\_dark = 0, visible beta*dQ \textgreater{}= dS\_vis \textgreater{} 0 & 0.275067095 vs 0.260000 / dS = 0 / sub-Landauer rejected & PASS \\
 \texttt{GATE-SWARM-419} & WP-9.11 ESW 3-Class Semicausality & intra-tier B-/-\textgreater{}A fiber (N\_+\textasciicircum{}2 = 0, dM\_ADM = 0) passes; Regime II inter-tier flux = 0; cross-tier siphon \& reverse B-\textgreater{}A rejected & intra-tier PASS / inter-tier 0 W / siphon + reverse REJECTED & PASS \\
 \texttt{GATE-SWARM-420} & WP-9.12 Finite-Screen de Sitter Guard & single-bath P \textgreater{} 0 rejected; E\_GH = 6.9607e69 J; tau\_depl = 6.3518e36 yr; genus lift or Regime II escape & E = 6.9607e69 J / tau\_depl = 6.3518e36 yr & PASS \\
+\texttt{GATE-SWARM-421} & WP-10.1 Dark-ZPE Dual-Frame Ledger & 1378.06/23.930 = 57.587 s; quine 61.619 s; Reg III 34.726 YW; 32327/616 exact & 57.587 s, 61.619 s, 34.726 YW & PASS \\
+\texttt{GATE-SWARM-422} & WP-10.2 Naive Compact Rejection & 34.726 YW into R=1 m, Delta=0.1 m trips BLUE\_SHEET \textbar{} BOG \textbar{} FRAMING \textbar{} CFL & All 5 guards tripped in 17.01 as & PASS \\
+\texttt{GATE-SWARM-423} & WP-10.3 12-Band so(10)\_312 Bogoliubov & mask 0x0FFF, dtheta\_m \textless{} pi/26, 8pi\textasciicircum{}2/kappa\_1 \textgreater{} 120 ln 10, \textbar{}beta\textbar{}\textasciicircum{}2 \textless{}= 1e-120 & 0.11929 rad, 2.492e-229 \textless{}\textless{} 1e-120 & PASS \\
+\texttt{GATE-SWARM-424} & WP-10.4 Co-Inductive Genus Scaling & 1..255 CRT banks, g*C\_braid \textgreater{}= dh\_vis, S\_gen/S\_Bousso \textless{} 1e-60 & g = 738,732,805, ratio 6.605e-68 & PASS \\
+\texttt{GATE-SWARM-425} & WP-10.5 Horizon Blue-Sheet \& FR QI & kappa\_H \textless{}= 4.409171e15 s\textasciicircum{}-1, Delta\_FR \textgreater{} 0, \textbar{}rho\_wall\textbar{}/\textbar{}rho\_QI\textbar{} = 0.616 & 4.409171e15 s\textasciicircum{}-1, +1.482e-14 J/m\textasciicircum{}3 & PASS \\
+\texttt{GATE-SWARM-426} & WP-10.6 Dark-OS Flat-KZ CFL Lock & bandwidth 3,200,000x, CFL \textless{}= 0.50, C(0) = 1.0, \textbar{}det(g)+1\textbar{} \textless{}= 1e-12 & CFL = 0.097428, C = 1.0, err 0 & PASS \\
+\texttt{GATE-SWARM-427} & WP-10.7 KdV Soliton Global Minimum & s(0) I(0) = 8 pi\textasciicircum{}2/(135 sqrt(3)) = 0.337672 \textless{} s(2) I(2) = 0.80018 & 0.337672 vs 0.80018 (2.37x gain) & PASS \\
+\texttt{GATE-SWARM-428} & WP-10.8 Ch1 Autonomous Void Ramjet & A\_stab x\textasciicircum{}2 - B\_ram x - P\_23 = 0 stable root at 9.1226e8 c, 5.7070 ZW & 9.1226e8 c, Delta* = 47.75 m & PASS \\
+\texttt{GATE-SWARM-429} & WP-10.9 Dark-OMEGA Geometric Dominance & Config C (10 ZW, a=2) \textless{} Config A (5.71 ZW, KdV); Sp(16) \textless{}= 500 kW & 7.8439e8 c \textless{} 9.1226e8 c (-42.9\% P) & PASS \\
+\texttt{GATE-SWARM-430} & WP-10.10 CRT-Native Express Mode D1 & 1 CRT bank g = 2,901,360, 864.43 ZW, 1.1227e10 c, Delta* = 587.66 m & 1.1227e10 c, crt\_bank\_depth = 1 & PASS \\
+\texttt{GATE-SWARM-431} & WP-10.11 Apex Mode D2 \& J\_info Product & Proxima 2.116 ms, M31 18.751 min, Horizon 238.670 d, J\_info \textless{}= K\_J P & 7.11614e10 c, 3.0143e40 b*c/s & PASS \\
+\texttt{GATE-SWARM-432} & WP-10.12 Fracton \& Pure-Dark Thermal & Stage-2 Q\_int == 0 W; Sp(16) fails YW; Sp(20) 63.1 kW; Sp(24) \textless{}= 5 W & 0.0 W flight; 4.487 W Sp(24) dock & PASS \\
+\texttt{GATE-SWARM-433} & WP-10.13 Poset Sheaf Chronology Gate & H\textasciicircum{}1(P, F) = 0, supercomoving dtau\_tilde \textgreater{} 0, ds\textasciicircum{}2\_2PN \textless{}= 0, CTC vetoed & H\textasciicircum{}1 = 0x0000, CTC bit 8 vetoed & PASS \\
+\texttt{GATE-SWARM-434} & WP-10.14 FMEA Quench \& X1 Deflection & 17.01 as quench on framing/Bogoliubov/Ch3, Ch1 \textless{} 1.701 ps, X1 QP-CBF & 17.01 as park, SIM\_KILL\_DISABLE = 1 & PASS \\
+\texttt{GATE-SWARM-435} & WP-10.15 Digital Twin Courier Step v9 & 5th-order max\textbar{}s''\textbar{} = 5.7735, int s\textasciicircum{}2 = 181/462, wake \textless{}= 1e-12, 1-F \textless{}= 1e-122 & s''=5.7735, wake 3.21e-13, a\_res\textless{}=1e-7 & PASS \\
+\texttt{GATE-SWARM-436} & WP-10.16 ABI v16.0 Layout, UQ48.16 \& ECC & sizeof(v16) = 960 B (15 CL), aperture 128 B @ 0x7000C000, SECDED + CRC-32C & 960 B, 128 B, 0x00100312, UQ48.16 OK & PASS \\
 \end{longtable}
 }
 \clearpage

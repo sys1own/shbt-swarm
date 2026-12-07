@@ -99,3 +99,45 @@ _Static_assert(SHBT_APOTH_CMD_HORIZON_DEFLECT_ARM == 0x00000002U, "SHBT_APOTH_CM
 _Static_assert(SHBT_APOTH_CMD_MERA_MEM_COMPRESS == 0x00000004U, "SHBT_APOTH_CMD_MERA_MEM_COMPRESS");
 _Static_assert(SHBT_APOTH_FAULT_QND_COLLAPSE == 0x00000040U, "SHBT_APOTH_FAULT_QND_COLLAPSE");
 _Static_assert(SHBT_APOTH_FAULT_P_ZOMBIE_COLLAPSE == 0x00000080U, "SHBT_APOTH_FAULT_P_ZOMBIE_COLLAPSE");
+
+#include "../include/shbt_zpe_warp_abi.h"
+
+uint32_t shbt_zpe_warp_validate_aperture(const shbt_zpe_warp_aperture_t *ap) {
+    if (ap == NULL) {
+        return SHBT_COURIER_FAULT_KMS_FR;
+    }
+
+    uint32_t faults = ap->cl14.courier_fault_latch_u32;
+    if (ap->cl13.zpe_warp_abi_magic != SHBT_SWARM_ABI_V16_MAGIC
+        && ap->cl13.zpe_warp_abi_magic != SHBT_ZPE_WARP_APERTURE_MAGIC) {
+        faults |= SHBT_COURIER_FAULT_KMS_FR;
+    }
+
+    uint32_t crc13 = shbt_crc32c_castagnoli((const uint8_t *)&ap->cl13, 0x3CU);
+    uint32_t crc14 = shbt_crc32c_castagnoli((const uint8_t *)&ap->cl14, 0x3CU);
+    if (crc13 != ap->cl13.cl13_crc32c_u32 || crc14 != ap->cl14.cl14_crc32c_u32) {
+        faults |= SHBT_COURIER_FAULT_BOG_WZW;
+    }
+
+    if (ap->cl13.bogoliubov_band_mask_u32 != SHBT_COURIER_BOG_12BAND_MASK) {
+        faults |= SHBT_COURIER_FAULT_BOG_WZW;
+    }
+
+    if (ap->cl13.crt_bank_depth_u32 == 0U || ap->cl13.crt_bank_depth_u32 > SHBT_COURIER_MAX_CRT_BANKS) {
+        faults |= SHBT_COURIER_FAULT_FRAMING_GENUS;
+    }
+
+    if (ap->cl14.relay_sheaf_h1_zero_u16 != 0U) {
+        faults |= SHBT_COURIER_FAULT_SHEAF_CTC;
+    }
+
+    if (ap->cl14.det_g_err_atto_u32 > SHBT_COURIER_DET_G_ERR_ATTO_MAX) {
+        faults |= SHBT_COURIER_FAULT_CFL_CCZ4;
+    }
+
+    if (ap->cl14.adm_wake_err_atto_u32 > SHBT_COURIER_ADM_WAKE_ATTO_MAX) {
+        faults |= SHBT_COURIER_FAULT_CFL_CCZ4;
+    }
+
+    return faults;
+}

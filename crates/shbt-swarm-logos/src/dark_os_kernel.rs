@@ -305,6 +305,71 @@ impl CoInductiveGenusGovernor {
             BEKENSTEIN_CONGESTION_INVARIANT * (scale_ratio / genus_ratio);
         self.margolus_levitin_ops_per_sec = Self::BASELINE_OPS_PER_SEC * scale_ratio;
     }
+
+    /// Hardware fault code emitted on framing or genus saturation violation (`SHBT_SWARM_FAULT_FRAMING_WEYL`).
+    pub const FAULT_FRAMING_WEYL: u32 = 0x0000_0004;
+    /// Maximum CRT bank depth supported in Regime III courier operation (`255 * 2,901,360` handles).
+    pub const MAX_REG3_CRT_BANKS: u32 = 255;
+    /// Planck length squared `L_P^2 = (1.616255e-35)^2 m^2`.
+    pub const PLANCK_LENGTH_SQ_M2: f64 = 2.612_280_225_025e-70;
+    /// Exact topological capacity per Fibonacci handle: `100 / phi^2 = 38.19660112501052 nats`.
+    pub const HANDLE_BRAID_CAPACITY_NATS: f64 = 38.196_601_125_010_52;
+    /// Bits per 124-braid Fibonacci handle: `124 * log2(phi) = 86.085997288...`.
+    pub const BITS_PER_GENUS_HANDLE: f64 = 86.085_997_288_465_54;
+
+    /// Dynamically scales the co-inductive genus across `1..=255` stacked `N_prim^dark = 2,901,360`
+    /// CRT banks for Regime III courier transport (`THM-ZPE-WARP-03` / `GATE-SWARM-424`).
+    pub fn scale_reg3_handles(
+        &mut self,
+        required_handles: u64,
+        visible_sugawara_dh_nats: f64,
+        effective_radius_m: f64,
+    ) -> Result<Reg3GenusAudit, u32> {
+        let max_handles = u64::from(Self::MAX_REG3_CRT_BANKS) * DARK_VOA_PRIMARIES;
+        if required_handles == 0 || required_handles > max_handles || effective_radius_m <= 0.0 {
+            return Err(Self::FAULT_FRAMING_WEYL);
+        }
+        let capacity_nats = (required_handles as f64) * Self::HANDLE_BRAID_CAPACITY_NATS;
+        if capacity_nats + 1.0e-6 < visible_sugawara_dh_nats {
+            return Err(Self::FAULT_FRAMING_WEYL);
+        }
+        let s_genus_bits = (required_handles as f64) * Self::BITS_PER_GENUS_HANDLE;
+        let area_m2 = 4.0 * core::f64::consts::PI * effective_radius_m * effective_radius_m;
+        let s_bousso_bits = area_m2 / (4.0 * Self::PLANCK_LENGTH_SQ_M2 * core::f64::consts::LN_2);
+        if s_genus_bits >= s_bousso_bits {
+            return Err(Self::FAULT_FRAMING_WEYL);
+        }
+        let crt_banks = required_handles.div_ceil(DARK_VOA_PRIMARIES) as u32;
+        let congestion_ratio = s_genus_bits / s_bousso_bits;
+
+        self.active_genus_g = required_handles;
+        self.braid_capacity_nats = capacity_nats;
+        self.bekenstein_congestion_ratio = congestion_ratio;
+        self.exterior_adm_monopole_kg = 0.0;
+
+        Ok(Reg3GenusAudit {
+            active_genus_g: required_handles,
+            crt_bank_depth: crt_banks,
+            braid_capacity_nats: capacity_nats,
+            s_genus_bits,
+            s_bousso_bits,
+            congestion_ratio,
+            framing_closed: true,
+        })
+    }
+}
+
+/// Telemetry returned by [`CoInductiveGenusGovernor::scale_reg3_handles`].
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Reg3GenusAudit {
+    pub active_genus_g: u64,
+    pub crt_bank_depth: u32,
+    pub braid_capacity_nats: f64,
+    pub s_genus_bits: f64,
+    pub s_bousso_bits: f64,
+    pub congestion_ratio: f64,
+    pub framing_closed: bool,
 }
 
 /// Direct In-Ledger VOA Autopoietic Nucleator \hat{\mathcal{N}}_{\text{VOA}}^{\text{direct}} (THM-DARK-V8-06).
@@ -1182,6 +1247,21 @@ mod tests {
         let residues = proj.project_weight_1_tick(test_val);
         let reconstructed = proj.reconstruct_residue(residues);
         assert_eq!(reconstructed, test_val % GaloisCrtNormProjector::N_PRIM_DARK);
+    }
+
+    #[test]
+    fn test_scale_reg3_handles_modes_a_d1_d2() {
+        let mut gov = CoInductiveGenusGovernor::new_baseline();
+        let a = gov.scale_reg3_handles(1_557, 59_451.0, 95.50).unwrap();
+        assert_eq!(a.crt_bank_depth, 1);
+
+        let d1 = gov.scale_reg3_handles(DARK_VOA_PRIMARIES, 1.108e8, 1_175.32).unwrap();
+        assert_eq!(d1.crt_bank_depth, 1);
+
+        let d2 = gov.scale_reg3_handles(738_732_805, 2.8217e10, 7_449.31).unwrap();
+        assert_eq!(d2.crt_bank_depth, 255);
+        assert!(d2.congestion_ratio < 1.0e-60);
+        assert!(gov.scale_reg3_handles(738_732_805, 3.0e10, 7_449.31).is_err());
     }
 
 }

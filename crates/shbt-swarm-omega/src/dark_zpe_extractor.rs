@@ -615,6 +615,117 @@ impl AsymptoticDeSitterHorizonEngine {
     }
 }
 
+/// Release v9.000 / ABI v16.0: Exact WZW central-charge erratum closure (sys1own/shbt-precision).
+/// `c_vis + c_parent = 1325/154 + 351/8 = 32327/616 == 52.478896103896105` (superseding legacy `16186/308`).
+pub const WZW_C_TOTAL_EXACT_NUM: u64 = 32_327;
+pub const WZW_C_TOTAL_EXACT_DEN: u64 = 616;
+pub const WZW_C_TOTAL_LEGACY_TYPO_NUM: u64 = 16_186;
+pub const WZW_C_TOTAL_LEGACY_TYPO_DEN: u64 = 308;
+
+/// Dual-frame exterior (`alpha_ext = 1.0`) vs. hyper-temporal enclave (`alpha_cabin = 1e-3`) ledger constants.
+pub const EXTERIOR_CH1_RAW_PW: f64 = 4.661_695;
+pub const EXTERIOR_CH1_WARP_PW: f64 = 15.510;
+pub const EXTERIOR_CH2_CASIMIR_PW: f64 = 4.185;
+pub const EXTERIOR_CH3_ERGOTROPY_PW: f64 = 8.420;
+pub const EXTERIOR_COMBINED_PW: f64 = 28.115;
+pub const HYPER_TEMPORAL_LAPSE_INV: f64 = 1_000.0;
+pub const HYPER_TEMPORAL_CH1_EW: f64 = 15.510;
+pub const HYPER_TEMPORAL_CH3_EW: f64 = 8.420;
+pub const HYPER_TEMPORAL_CH1_CH3_EW: f64 = 23.930;
+pub const HYPER_TEMPORAL_COMBINED_EW: f64 = 23.934_185;
+pub const MAGAZINE_USABLE_EJ: f64 = 1_378.056_838;
+pub const QUINE_UNFOLD_EJ: f64 = 1_474.550_8;
+pub const B_RAM_CH1_W_PER_C: f64 = 6.246_601_82e12;
+pub const REGIME_III_CH1_YW: f64 = 25.000;
+pub const REGIME_III_CH2_YW: f64 = 1.306;
+pub const REGIME_III_CH3_YW: f64 = 8.420;
+pub const REGIME_III_TOTAL_YW: f64 = 34.726;
+
+/// Exact rational audit confirming `c_vis + c_parent = 1325/154 + 351/8 == 32327/616 != 16186/308`.
+#[inline]
+pub const fn verify_wzw_exact_sum_32327_616() -> bool {
+    let sum_num: u128 = 1325 * 8 + 351 * 154;
+    let sum_den: u128 = 154 * 8;
+    let lhs = sum_num * (WZW_C_TOTAL_EXACT_DEN as u128);
+    let rhs = (WZW_C_TOTAL_EXACT_NUM as u128) * sum_den;
+    let typo_lhs = (WZW_C_TOTAL_EXACT_NUM as u128) * (WZW_C_TOTAL_LEGACY_TYPO_DEN as u128);
+    let typo_rhs = (WZW_C_TOTAL_LEGACY_TYPO_NUM as u128) * (WZW_C_TOTAL_EXACT_DEN as u128);
+    lhs == rhs && typo_lhs != typo_rhs
+}
+
+/// Dual-frame Dark-ZPE reconciliation audit (`THM-ZPE-WARP-01` / `GATE-SWARM-421`).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DualFrameLedgerAudit {
+    pub exterior_ch1_pw: f64,
+    pub exterior_ch2_pw: f64,
+    pub exterior_ch3_pw: f64,
+    pub exterior_total_pw: f64,
+    pub hyper_temporal_ch1_ew: f64,
+    pub hyper_temporal_ch2_ew: f64,
+    pub hyper_temporal_ch3_ew: f64,
+    pub hyper_temporal_ch1_ch3_ew: f64,
+    pub hyper_temporal_total_ew: f64,
+    pub magazine_recharge_s: f64,
+    pub quine_unfold_s: f64,
+    pub regime_iii_total_yw: f64,
+    pub b_ram_ch1_w_per_c: f64,
+    pub ch1_mega_ratio: f64,
+    pub ch2_mega_ratio: f64,
+    pub ch3_mega_ratio: f64,
+    pub wzw_exact_32327_616_ok: bool,
+    pub passed: bool,
+}
+
+/// Reconciles exterior (`alpha_ext = 1.0`) vs. hyper-temporal (`alpha_cabin = 1e-3`) Dark-ZPE ledgers.
+#[inline]
+pub fn audit_dual_frame_ledger() -> DualFrameLedgerAudit {
+    let ht_ch1 = EXTERIOR_CH1_WARP_PW; // 15.510 PW * 1000 = 15.510 EW
+    let ht_ch2 = EXTERIOR_CH2_CASIMIR_PW * 1.0e-3; // Hubble-locked: 0.004185 EW
+    let ht_ch3 = EXTERIOR_CH3_ERGOTROPY_PW; // 8.420 PW * 1000 = 8.420 EW
+    let ht_13 = ht_ch1 + ht_ch3;
+    let ht_tot = ht_13 + ht_ch2;
+    let ext_tot = EXTERIOR_CH1_WARP_PW + EXTERIOR_CH2_CASIMIR_PW + EXTERIOR_CH3_ERGOTROPY_PW;
+    let recharge_s = MAGAZINE_USABLE_EJ / ht_13;
+    let unfold_s = QUINE_UNFOLD_EJ / ht_13;
+    let reg3_tot = REGIME_III_CH1_YW + REGIME_III_CH2_YW + REGIME_III_CH3_YW;
+    let b_ram = (ht_ch1 * 1.0e18) / 2_482_950.0;
+
+    let ch1_ratio = (REGIME_III_CH1_YW * 1.0e24) / (EXTERIOR_CH1_WARP_PW * 1.0e15);
+    let ch2_ratio = (REGIME_III_CH2_YW * 1.0e24) / (EXTERIOR_CH2_CASIMIR_PW * 1.0e15);
+    let ch3_ratio = (REGIME_III_CH3_YW * 1.0e24) / (EXTERIOR_CH3_ERGOTROPY_PW * 1.0e15);
+
+    let wzw_ok = verify_wzw_exact_sum_32327_616();
+    let passed = wzw_ok
+        && shbt_swarm_core::shbt_abs!(ht_13 - 23.930) < 1.0e-9
+        && shbt_swarm_core::shbt_abs!(recharge_s - 57.587) <= 0.005
+        && shbt_swarm_core::shbt_abs!(unfold_s - 61.619) <= 0.005
+        && shbt_swarm_core::shbt_abs!(reg3_tot - 34.726) < 1.0e-9
+        && shbt_swarm_core::shbt_abs!(b_ram - B_RAM_CH1_W_PER_C) / B_RAM_CH1_W_PER_C < 1.0e-7
+        && shbt_swarm_core::shbt_abs!(ch3_ratio - 1.0e9) < 1.0;
+
+    DualFrameLedgerAudit {
+        exterior_ch1_pw: EXTERIOR_CH1_WARP_PW,
+        exterior_ch2_pw: EXTERIOR_CH2_CASIMIR_PW,
+        exterior_ch3_pw: EXTERIOR_CH3_ERGOTROPY_PW,
+        exterior_total_pw: ext_tot,
+        hyper_temporal_ch1_ew: ht_ch1,
+        hyper_temporal_ch2_ew: ht_ch2,
+        hyper_temporal_ch3_ew: ht_ch3,
+        hyper_temporal_ch1_ch3_ew: ht_13,
+        hyper_temporal_total_ew: ht_tot,
+        magazine_recharge_s: recharge_s,
+        quine_unfold_s: unfold_s,
+        regime_iii_total_yw: reg3_tot,
+        b_ram_ch1_w_per_c: b_ram,
+        ch1_mega_ratio: ch1_ratio,
+        ch2_mega_ratio: ch2_ratio,
+        ch3_mega_ratio: ch3_ratio,
+        wzw_exact_32327_616_ok: wzw_ok,
+        passed,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -716,6 +827,17 @@ mod tests {
         let fp = engine.export_fixed_point_state(1.0);
         assert_eq!(fp.p_net_milli_yw, 34_726);
         assert!(fp.single_bath_passivity_enforced);
+    }
+
+    #[test]
+    fn test_dual_frame_ledger_and_wzw_erratum() {
+        let audit = audit_dual_frame_ledger();
+        assert!(audit.passed);
+        assert!(audit.wzw_exact_32327_616_ok);
+        assert!((audit.hyper_temporal_ch1_ch3_ew - 23.930).abs() < 1e-9);
+        assert!((audit.magazine_recharge_s - 57.587).abs() < 1e-3);
+        assert!((audit.quine_unfold_s - 61.619).abs() < 1e-3);
+        assert!((audit.regime_iii_total_yw - 34.726).abs() < 1e-9);
     }
 
 }

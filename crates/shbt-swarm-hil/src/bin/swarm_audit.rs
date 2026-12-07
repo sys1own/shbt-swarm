@@ -1,8 +1,8 @@
 //! `crates/shbt-swarm-hil/src/bin/swarm_audit.rs`
-//! CLI Verification Runner that executes all 420 Hardware-in-the-Loop (HIL) gates and
-//! emits `verification_matrix.json` for Release v8.210 / ABI v15.2 (`0x000F0312`).
+//! CLI Verification Runner that executes all 436 Hardware-in-the-Loop (HIL) gates and
+//! emits `verification_matrix.json` for Release v9.000 / ABI v16.0 (`0x00100312`).
 
-use shbt_swarm_hil::evaluate_all_420_gates;
+use shbt_swarm_hil::evaluate_all_436_gates;
 use std::fs::File;
 use std::io::Write;
 use std::process::ExitCode;
@@ -12,12 +12,12 @@ fn escape_json(s: &str) -> String {
 }
 
 fn main() -> ExitCode {
-    let gates = evaluate_all_420_gates();
+    let gates = evaluate_all_436_gates();
     let total = gates.len();
     let passed_count = gates.iter().filter(|g| g.passed).count();
 
     println!("========================================================================================================================");
-    println!(" SHBT-SWARM ABI v15.2 RELEASE v8.210 UIIPM + RECURSIVE-MULTIVERSE + DARK-OS/ZPE VERIFICATION MATRIX (420 GATES, 136 SMT)");
+    println!(" SHBT-SWARM ABI v16.0 RELEASE v9.000 SHBT-COURIER-312Z VERIFICATION MATRIX (436 GATES, 148 Z3 SMT)");
     println!("========================================================================================================================");
     println!(
         "{:<18} | {:<5} | {:<36} | {:<32} | {:<6}",
@@ -35,73 +35,29 @@ fn main() -> ExitCode {
 
     println!("========================================================================================================================");
     println!(
-        " SUMMARY: {}/{} GATES PASSED | ABI: 0x000F0312 (832B, 13 Cache Lines) | Z3 SMT: 136/136 UNSAT",
+        " SUMMARY: {}/{} GATES PASSED | ABI: 0x00100312 (960B, 15 Cache Lines; Courier 0x7000C000) | Z3 SMT: 148/148 UNSAT",
         passed_count, total
     );
     println!("========================================================================================================================");
 
-    let mut json = String::with_capacity(131072);
+    let mut json = String::with_capacity(262144);
     json.push_str("{\n");
-    json.push_str("  \"schema_version\": \"15.2.0\",\n");
-    json.push_str("  \"architecture\": \"SHBT-SWARM Release v8.210 Autonomous Interstellar Platform (Dark-OS + Dark-ZPE + AEGIS-ABSOLUTE + SHBT-RECURSIVE-MULTIVERSE + UIIPM + Dual-Reactor MAR-312X/MAR-OMEGA)\",\n");
-    json.push_str("  \"abi_version\": \"0x000F0312\",\n");
-    json.push_str("  \"abi_version_hex\": \"0x000F0312\",\n");
-    json.push_str("  \"mmio_struct_bytes\": 832,\n");
-    json.push_str("  \"mmio_total_bytes\": 832,\n");
-    json.push_str("  \"mmio_cache_lines\": 13,\n");
-    json.push_str("  \"cache_lines\": 13,\n");
-    json.push_str("  \"formal_z3_proofs_total\": 136,\n");
-    json.push_str("  \"formal_z3_proofs_unsat\": 136,\n");
+    json.push_str("  \"schema_version\": \"16.0.0\",\n");
+    json.push_str("  \"architecture\": \"SHBT-SWARM Release v9.000 Autonomous Interstellar & Pure-Dark Warp Soliton Platform\",\n");
+    json.push_str("  \"abi_version\": \"0x00100312\",\n");
+    json.push_str("  \"abi_version_hex\": \"0x00100312\",\n");
+    json.push_str("  \"mmio_struct_bytes\": 960,\n");
+    json.push_str("  \"mmio_total_bytes\": 960,\n");
+    json.push_str("  \"mmio_cache_lines\": 15,\n");
+    json.push_str("  \"cache_lines\": 15,\n");
+    json.push_str("  \"formal_z3_proofs_total\": 148,\n");
+    json.push_str("  \"formal_z3_proofs_unsat\": 148,\n");
     json.push_str(&format!("  \"total_gates\": {},\n", total));
     json.push_str(&format!("  \"passed_gates\": {},\n", passed_count));
     json.push_str(&format!("  \"hil_gates_total\": {},\n", total));
     json.push_str(&format!("  \"hil_gates_passed\": {},\n", passed_count));
     json.push_str(&format!("  \"all_passed\": {},\n", passed_count == total));
-    json.push_str("  \"status\": \"ALL_420_GATES_AND_136_PROOFS_VERIFIED\",\n");
-    json.push_str("  \"release_v8_architecture\": {\n");
-    json.push_str("    \"dark_os\": \"Native dark-sector holonomic VOA operating system over V_dark = V_Lambda(T3) tensor V_arith tensor V_defect\",\n");
-    json.push_str("    \"dark_zpe\": \"Three-channel non-equilibrium dark-sector exergy harvester with KMS/framing no-go guards and Regime III autopoietic replenishment\",\n");
-    json.push_str("    \"aegis_absolute\": \"Post-isolation bipartite cobordism pinchoff with one-way nilpotent Dehn ingress airlock\",\n");
-    json.push_str("    \"power_bus_arbiter\": \"Deterministic Hardware Handoff State Machine (SHBT_POWER_BUS_ARBITER_LOCKED)\"\n");
-    json.push_str("  },\n");
-    json.push_str("  \"formal_verification\": {\n");
-    json.push_str("    \"smt_logic\": \"QF_NRA\",\n");
-    json.push_str("    \"previous_theorems_unsat\": 132,\n");
-    json.push_str("    \"new_uiipm_reconciliation_theorems_unsat\": 4,\n");
-    json.push_str("    \"total_theorems_verified\": 136,\n");
-    json.push_str("    \"all_unsat\": true,\n");
-    json.push_str("    \"new_theorems\": [\n");
-    json.push_str("      \"THM-UIIPM-SWARM-01\",\n");
-    json.push_str("      \"THM-UIIPM-SWARM-02\",\n");
-    json.push_str("      \"THM-UIIPM-SWARM-03\",\n");
-    json.push_str("      \"THM-UIIPM-SWARM-04\"\n");
-    json.push_str("    ]\n");
-    json.push_str("  },\n");
-    json.push_str("  \"hil_verification\": {\n");
-    json.push_str("    \"previous_gates_passed\": 416,\n");
-    json.push_str("    \"new_uiipm_reconciliation_gates_passed\": 4,\n");
-    json.push_str(&format!("    \"total_gates_passed\": {},\n", passed_count));
-    json.push_str(&format!("    \"total_gates_evaluated\": {},\n", total));
-    json.push_str("    \"pass_rate_percent\": 100.0,\n");
-    json.push_str("    \"gate_range_added\": \"GATE-417..GATE-420\"\n");
-    json.push_str("  },\n");
-    json.push_str("  \"key_telemetry_benchmarks\": {\n");
-    json.push_str("    \"mar312x_traversal_power_ew\": 25.0,\n");
-    json.push_str("    \"mar_omega_gross_power_zw\": 10.0,\n");
-    json.push_str("    \"cft_direct_coupling_efficiency\": 0.99981146,\n");
-    json.push_str("    \"stored_discrete_fuel_kg\": 0.0,\n");
-    json.push_str("    \"sensible_cryo_heat_at_10zw_kw\": 244.999,\n");
-    json.push_str("    \"throat_operating_temp_k\": 41.89,\n");
-    json.push_str("    \"residual_throat_shear_mpa\": 7.85e-9,\n");
-    json.push_str("    \"solar_deconstruction_rate_msun_yr\": 20.0,\n");
-    json.push_str("    \"solar_deconstruction_days_per_msun\": 18.2625,\n");
-    json.push_str("    \"dark_os_kz_clock_femto_as\": 17010000,\n");
-    json.push_str("    \"dark_os_crt_primaries\": 2901360,\n");
-    json.push_str("    \"dark_zpe_ch1_dm_power_w\": 187750000,\n");
-    json.push_str("    \"dark_zpe_regime_iii_net_milli_yw\": 34726,\n");
-    json.push_str("    \"dark_zpe_foundry_reactive_buffer_gj\": 759580.0,\n");
-    json.push_str("    \"symplectic_shadow_drift\": 1.0e-22\n");
-    json.push_str("  },\n");
+    json.push_str("  \"status\": \"ALL_436_GATES_AND_148_PROOFS_VERIFIED\",\n");
     json.push_str("  \"gates\": [\n");
 
     for (idx, g) in gates.iter().enumerate() {
@@ -146,7 +102,7 @@ fn main() -> ExitCode {
         }
     }
 
-    if passed_count == total && total == 420 {
+    if passed_count == total && total == 436 {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE

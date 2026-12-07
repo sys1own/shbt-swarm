@@ -1,5 +1,5 @@
 # Root Makefile for sys1own/shbt-swarm
-# Builds & verifies the C11 microkernel, Rust crates, 136 Z3 SMT theorems, 420 HIL gates, and LaTeX PDF.
+# Builds & verifies the C11 microkernel, Rust crates, 148 Z3 SMT theorems, 436 HIL gates, and LaTeX PDF.
 
 PYTHON ?= python3
 CC     ?= gcc

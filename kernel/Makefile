@@ -10,7 +10,7 @@ TARGET  := libshbt_swarm_kernel.a
 
 all: $(TARGET)
 
-%.o: %.c include/shbt_swarm_mmio.h include/shbt_ecc.h
+%.o: %.c include/shbt_swarm_mmio.h include/shbt_ecc.h include/shbt_zpe_warp_abi.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(TARGET): $(OBJS)
