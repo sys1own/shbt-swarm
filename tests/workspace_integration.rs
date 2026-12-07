@@ -192,9 +192,9 @@ fn integration_verify_all_420_gates() {
 }
 
 #[test]
-fn integration_verify_all_436_gates() {
-    let gates = shbt_swarm_hil::evaluate_all_436_gates();
-    assert_eq!(gates.len(), 436);
+fn integration_verify_all_468_gates() {
+    let gates = shbt_swarm_hil::evaluate_all_468_gates();
+    assert_eq!(gates.len(), 468);
     for gate in &gates {
         assert!(
             gate.passed,

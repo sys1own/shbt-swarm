@@ -17,6 +17,7 @@ members = [
     "crates/shbt-swarm-logos",
     "crates/shbt-swarm-apotheosis",
     "crates/shbt-swarm-courier",
+    "crates/shbt-swarm-bcr",
     "crates/shbt-swarm-hil",
     "crates/shbt-swarm-cli",
 ]

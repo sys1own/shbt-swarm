@@ -141,3 +141,235 @@ uint32_t shbt_zpe_warp_validate_aperture(const shbt_zpe_warp_aperture_t *ap) {
 
     return faults;
 }
+
+/* =========================================================================
+ * ABI v17.0 (Release v10.000): Cache-Line Hamming(72,64) SECDED + Aperture Validators
+ * ========================================================================= */
+#include "../include/shbt_swarm_abi_v17.h"
+
+void shbt_v17_cl_secded_encode(uint64_t words[8]) {
+    uint64_t packed = 0ULL;
+    uint8_t xor_check = 0U;
+    for (unsigned i = 0U; i < 7U; ++i) {
+        uint8_t p = shbt_ecc_encode_hamming72_64(words[i]);
+        xor_check ^= p;
+        packed |= ((uint64_t)p) << (8U * i);
+    }
+    packed |= ((uint64_t)xor_check) << 56U;
+    words[7] = packed;
+}
+
+static unsigned shbt_popcount8(uint8_t v) {
+    unsigned c = 0U;
+    for (unsigned b = 0U; b < 8U; ++b) {
+        if ((v & (1U << b)) != 0U) {
+            ++c;
+        }
+    }
+    return c;
+}
+
+int shbt_v17_cl_secded_scrub(uint64_t words[8], int *corrected_bit) {
+    if (corrected_bit != NULL) {
+        *corrected_bit = -1;
+    }
+
+    uint8_t p_bytes[8];
+    uint8_t xor_0_6 = 0U;
+    for (unsigned i = 0U; i < 7U; ++i) {
+        p_bytes[i] = (uint8_t)((words[7] >> (8U * i)) & 0xFFU);
+        xor_0_6 ^= p_bytes[i];
+    }
+    p_bytes[7] = (uint8_t)((words[7] >> 56U) & 0xFFU);
+    uint8_t diff_hdr = (uint8_t)(xor_0_6 ^ p_bytes[7]);
+
+    int payload_corr_count = 0;
+    int parity_corr_count = 0;
+    int last_bit = -1;
+
+    for (unsigned i = 0U; i < 7U; ++i) {
+        uint64_t orig_w = words[i];
+        uint8_t orig_p = p_bytes[i];
+        uint64_t w = orig_w;
+        uint8_t p = orig_p;
+        shbt_ecc_status_t st = shbt_ecc_decode_hamming72_64(&w, &p);
+        if (st == SHBT_ECC_DOUBLE_DETECTED) {
+            return (int)SHBT_ECC_DOUBLE_DETECTED;
+        }
+        if (st == SHBT_ECC_SINGLE_CORRECTED) {
+            if (w != orig_w) {
+                ++payload_corr_count;
+                words[i] = w;
+                uint64_t delta = w ^ orig_w;
+                for (unsigned bit = 0U; bit < 64U; ++bit) {
+                    if ((delta & (UINT64_C(1) << bit)) != 0U) {
+                        last_bit = (int)(i * 64U + bit);
+                        break;
+                    }
+                }
+            } else if (p != orig_p) {
+                ++parity_corr_count;
+                p_bytes[i] = p;
+                uint8_t dp = (uint8_t)(p ^ orig_p);
+                for (unsigned bit = 0U; bit < 8U; ++bit) {
+                    if ((dp & (1U << bit)) != 0U) {
+                        last_bit = (int)(448U + i * 8U + bit);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    if (payload_corr_count + parity_corr_count > 1) {
+        return (int)SHBT_ECC_DOUBLE_DETECTED;
+    }
+
+    if (payload_corr_count == 1) {
+        if (diff_hdr != 0U) {
+            /* Payload flip plus simultaneous ECC/header flip => >=2-bit error */
+            return (int)SHBT_ECC_DOUBLE_DETECTED;
+        }
+        if (corrected_bit != NULL) {
+            *corrected_bit = last_bit;
+        }
+        return (int)SHBT_ECC_SINGLE_CORRECTED;
+    }
+
+    if (parity_corr_count == 1) {
+        /* A single-bit flip in parity byte i MUST reflect identically in diff_hdr */
+        uint8_t recomputed_xor = 0U;
+        for (unsigned i = 0U; i < 7U; ++i) {
+            recomputed_xor ^= p_bytes[i];
+        }
+        if (recomputed_xor != p_bytes[7] || shbt_popcount8(diff_hdr) != 1U) {
+            return (int)SHBT_ECC_DOUBLE_DETECTED;
+        }
+        uint64_t packed = ((uint64_t)p_bytes[7]) << 56U;
+        for (unsigned i = 0U; i < 7U; ++i) {
+            packed |= ((uint64_t)p_bytes[i]) << (8U * i);
+        }
+        words[7] = packed;
+        if (corrected_bit != NULL) {
+            *corrected_bit = last_bit;
+        }
+        return (int)SHBT_ECC_SINGLE_CORRECTED;
+    }
+
+    if (diff_hdr != 0U) {
+        if (shbt_popcount8(diff_hdr) == 1U) {
+            /* Single-bit flip in XOR header check byte 7 itself */
+            words[7] = (words[7] & UINT64_C(0x00FFFFFFFFFFFFFF)) | (((uint64_t)xor_0_6) << 56U);
+            if (corrected_bit != NULL) {
+                for (unsigned bit = 0U; bit < 8U; ++bit) {
+                    if ((diff_hdr & (1U << bit)) != 0U) {
+                        *corrected_bit = (int)(504U + bit);
+                        break;
+                    }
+                }
+            }
+            return (int)SHBT_ECC_SINGLE_CORRECTED;
+        }
+        return (int)SHBT_ECC_DOUBLE_DETECTED;
+    }
+
+    return (int)SHBT_ECC_OK;
+}
+
+uint64_t shbt_supervoid_validate_aperture(const shbt_supervoid_foundry_aperture_t *ap) {
+    if (ap == NULL) {
+        return SHBT_SWARM_FAULT_BCR_SECDED_DED;
+    }
+    uint64_t faults = 0ULL;
+    for (unsigned cl = 0U; cl < 4U; ++cl) {
+        uint64_t line[8];
+        const uint8_t *base = ((const uint8_t *)ap) + cl * 64U;
+        for (unsigned w = 0U; w < 8U; ++w) {
+            uint64_t val = 0ULL;
+            for (unsigned b = 0U; b < 8U; ++b) {
+                val |= ((uint64_t)base[w * 8U + b]) << (8U * b);
+            }
+            line[w] = val;
+        }
+        int cbit = -1;
+        if (shbt_v17_cl_secded_scrub(line, &cbit) == (int)SHBT_ECC_DOUBLE_DETECTED) {
+            faults |= SHBT_SWARM_FAULT_BCR_SECDED_DED;
+        }
+    }
+    if (ap->magic_version != SHBT_SWARM_SUPERVOID_AP_MAGIC) {
+        faults |= SHBT_SWARM_FAULT_SV_HOMOLOGY_UNLOCK;
+    }
+    if (ap->constellation_nodes == 0U || ap->constellation_nodes > SHBT_SWARM_CONSTELLATION_MAX_CONES) {
+        faults |= SHBT_SWARM_FAULT_SV_FR_QI_BREACH;
+    }
+    if (ap->genus_hom_alloc < SHBT_SWARM_G_HOM_MIN) {
+        faults |= SHBT_SWARM_FAULT_SV_CARDY_STARVATION;
+    }
+    if (ap->t_peak_crys_mk > 35000U || ap->p_brem_nw != 0U) {
+        faults |= SHBT_SWARM_FAULT_SV_REEB_WOLF_THERMAL;
+    }
+    if (ap->ccz4_theta_log10_q16 > (-19 * 65536) || ap->zeta_cong_log10_q16 >= (-6 * 65536)) {
+        faults |= SHBT_SWARM_FAULT_SV_BOUSSO_CONGESTION;
+    }
+    if (ap->fr_margin_fj_m3_q16 <= 0) {
+        faults |= SHBT_SWARM_FAULT_SV_FR_QI_BREACH;
+    }
+    if (ap->adm_delta_m_q32 != 0U || ap->b_minus_l_delta != 0) {
+        faults |= SHBT_SWARM_FAULT_SV_ADM_BML_DRIFT;
+    }
+    if (ap->lightcone_causal_ok == 0U) {
+        faults |= SHBT_SWARM_FAULT_SV_HOMOLOGY_UNLOCK;
+    }
+    return faults;
+}
+
+uint64_t shbt_dark_bcr_validate_aperture(const shbt_dark_bcr_aperture_t *ap) {
+    if (ap == NULL) {
+        return SHBT_SWARM_FAULT_BCR_SECDED_DED;
+    }
+    uint64_t faults = ap->fault_latched_mask;
+    for (unsigned cl = 0U; cl < 4U; ++cl) {
+        uint64_t line[8];
+        const uint8_t *base = ((const uint8_t *)ap) + cl * 64U;
+        for (unsigned w = 0U; w < 8U; ++w) {
+            uint64_t val = 0ULL;
+            for (unsigned b = 0U; b < 8U; ++b) {
+                val |= ((uint64_t)base[w * 8U + b]) << (8U * b);
+            }
+            line[w] = val;
+        }
+        int cbit = -1;
+        if (shbt_v17_cl_secded_scrub(line, &cbit) == (int)SHBT_ECC_DOUBLE_DETECTED) {
+            faults |= SHBT_SWARM_FAULT_BCR_SECDED_DED;
+        }
+    }
+    static const uint16_t cond_mods[6] = {2U, 3U, 5U, 7U, 11U, 157U};
+    static const uint16_t prim_mods[6] = {16U, 3U, 5U, 7U, 11U, 157U};
+    if (ap->magic_version != SHBT_SWARM_DARK_BCR_AP_MAGIC || ap->galois_norm_check != 1ULL) {
+        faults |= SHBT_SWARM_FAULT_BCR_CRT_OVERFLOW;
+    }
+    for (unsigned i = 0U; i < 6U; ++i) {
+        if (ap->crt_cond_lanes[i] >= cond_mods[i] || ap->crt_prim_lanes[i] >= prim_mods[i]) {
+            faults |= SHBT_SWARM_FAULT_BCR_CRT_OVERFLOW;
+        }
+    }
+    if (ap->kz_kappa_level != SHBT_SWARM_KZ_KAPPA_LOCK || ap->kz_curv_norm_q32 != 0U) {
+        faults |= SHBT_SWARM_FAULT_BCR_KZ_CURVATURE;
+    }
+    if (ap->framing_defect_q32 != 0) {
+        faults |= SHBT_SWARM_FAULT_BCR_FRAMING_DEFECT;
+    }
+    if (ap->israel_sigma_q32 != 0ULL) {
+        faults |= SHBT_SWARM_FAULT_BCR_ISRAEL_STRESS;
+    }
+    if (ap->semicausal_comm_norm_q32 != 0ULL) {
+        faults |= SHBT_SWARM_FAULT_BCR_SEMICAUSAL_LOCK;
+    }
+    if (ap->q_int_dark_zj_bit != 0ULL || ap->quine_cyc_err_q32 != 0U || ap->quine_imprint_ticks != 1U) {
+        faults |= SHBT_SWARM_FAULT_BCR_NILPOTENT_ABORT;
+    }
+    if (ap->warp_cfl_q32 != SHBT_SWARM_WARP_CFL_Q32) {
+        faults |= SHBT_SWARM_FAULT_BCR_FRAMING_DEFECT;
+    }
+    return faults;
+}

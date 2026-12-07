@@ -34,6 +34,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "shbt-swarm-bcr"
+version = "0.4.312"
+dependencies = [
+ "shbt-swarm-core",
+]
+
+[[package]]
 name = "shbt-swarm-bio"
 version = "0.4.312"
 dependencies = [
@@ -44,6 +51,7 @@ dependencies = [
 name = "shbt-swarm-cli"
 version = "0.4.312"
 dependencies = [
+ "shbt-swarm-bcr",
  "shbt-swarm-courier",
  "shbt-swarm-hil",
  "shbt-swarm-mmio",
@@ -79,6 +87,7 @@ dependencies = [
 name = "shbt-swarm-foundry"
 version = "0.4.312"
 dependencies = [
+ "shbt-swarm-bcr",
  "shbt-swarm-core",
 ]
 
@@ -90,6 +99,7 @@ dependencies = [
  "shbt-swarm-ai",
  "shbt-swarm-apotheosis",
  "shbt-swarm-architect",
+ "shbt-swarm-bcr",
  "shbt-swarm-bio",
  "shbt-swarm-cloner",
  "shbt-swarm-core",
@@ -108,6 +118,7 @@ dependencies = [
 name = "shbt-swarm-logos"
 version = "0.4.312"
 dependencies = [
+ "shbt-swarm-bcr",
  "shbt-swarm-core",
 ]
 
@@ -129,6 +140,7 @@ dependencies = [
 name = "shbt-swarm-omega"
 version = "0.4.312"
 dependencies = [
+ "shbt-swarm-bcr",
  "shbt-swarm-core",
 ]
 
@@ -147,6 +159,7 @@ dependencies = [
  "shbt-swarm-ai",
  "shbt-swarm-apotheosis",
  "shbt-swarm-architect",
+ "shbt-swarm-bcr",
  "shbt-swarm-bio",
  "shbt-swarm-cloner",
  "shbt-swarm-core",

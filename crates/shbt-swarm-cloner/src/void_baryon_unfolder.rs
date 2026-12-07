@@ -198,6 +198,59 @@ impl NonLocalCosmicWebHomologyPuller {
     }
 }
 
+/// Phase 6.3 Supervoid Cardy-floor starvation and two-stage unfolding telemetry (`THM-VOID-SYNTH-01`).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SupervoidCardyUnfoldAudit {
+    pub eulerian_delta_dm: f64,
+    pub genus_alloc: u64,
+    pub effective_density_ratio: f64,
+    pub cardy_floor_ratio: f64,
+    pub cardy_starved: bool,
+    pub two_stage_active: bool,
+    pub effective_mdot_kg_per_s: f64,
+}
+
+/// Evaluates Cardy starvation (`delta_DM < -0.99303262`, `g < 38,688`) vs. Martel-Shapiro
+/// homology-lifted unfolding (`gamma_2st = 0` single-pass or `gamma_2st = 1`, `w_Mode1b = 56.845009 TJ/kg`).
+pub fn audit_supervoid_unfold_with_starvation(
+    eulerian_delta_dm: f64,
+    genus_alloc: u64,
+    two_stage: bool,
+    power_zpe_w: f64,
+) -> SupervoidCardyUnfoldAudit {
+    const G_HOM_MIN: u64 = 38_688;
+    const CARDY_FLOOR: f64 = 0.00696738;
+    const DELTA_DM_CRIT: f64 = -0.993_032_62;
+    const C_LIGHT: f64 = 299_792_458.0;
+    const W_MODE1B_J_PER_KG: f64 = 56.845_009e12;
+
+    let in_supervoid = eulerian_delta_dm < DELTA_DM_CRIT;
+    let effective_density_ratio = if genus_alloc >= G_HOM_MIN {
+        1.0
+    } else if in_supervoid {
+        (1.0 + eulerian_delta_dm).max(0.0)
+    } else {
+        1.0 + eulerian_delta_dm
+    };
+    let cardy_starved = effective_density_ratio < CARDY_FLOOR;
+    let effective_mdot_kg_per_s = if cardy_starved {
+        0.0
+    } else {
+        let denom = C_LIGHT * C_LIGHT + if two_stage { W_MODE1B_J_PER_KG } else { 0.0 };
+        power_zpe_w / denom
+    };
+    SupervoidCardyUnfoldAudit {
+        eulerian_delta_dm,
+        genus_alloc,
+        effective_density_ratio,
+        cardy_floor_ratio: CARDY_FLOOR,
+        cardy_starved,
+        two_stage_active: two_stage,
+        effective_mdot_kg_per_s,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -233,6 +286,21 @@ mod tests {
         assert_eq!(rep_warp.delta_q_em_total, 0);
         assert_eq!(rep_warp.visible_neutrino_flux, 0.0);
         assert!(rep_warp.bogoliubov_comp_angle_rad > rep_void_rest.bogoliubov_nominal_angle_rad);
+    }
+
+    #[test]
+    fn test_supervoid_cardy_starvation_and_two_stage_unfold() {
+        let starved = audit_supervoid_unfold_with_starvation(-0.995, 1_557, false, 5.707_006e21);
+        assert!(starved.cardy_starved);
+        assert_eq!(starved.effective_mdot_kg_per_s, 0.0);
+
+        let lifted = audit_supervoid_unfold_with_starvation(-0.995, 38_688, false, 23.930e18);
+        assert!(!lifted.cardy_starved);
+        assert!((lifted.effective_mdot_kg_per_s - 266.2572).abs() < 1e-3);
+
+        let two_st = audit_supervoid_unfold_with_starvation(-0.995, 38_688, true, 23.930e18);
+        assert!(!two_st.cardy_starved);
+        assert!((two_st.effective_mdot_kg_per_s - 266.0889).abs() < 1e-3);
     }
 
 }

@@ -1053,7 +1053,6 @@ impl GalacticMultiphysicsEngine {
     }
 }
 
-
 // ===========================================================================
 // Release v8.200 / ABI v15.2: SHBT-RECURSIVE-MULTIVERSE two-regime benchmark
 // ===========================================================================
@@ -1412,5 +1411,231 @@ mod courier_v9_tests {
             assert!((rep.integral_s_squared - 181.0 / 462.0).abs() < 1e-7);
             assert!(rep.adm_wake_residual <= 3.21e-13);
         }
+    }
+}
+
+/// Integrated Release v10.000 / ABI v17.0 Supervoid Foundry + Dark-BCR Digital Twin Report.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct SupervoidAndDarkBcrTwinReport {
+    pub constellation_cones: u32,
+    pub total_mdot_kg_s: f64,
+    pub time_10e23_crust_yr: f64,
+    pub diamond_l20_visible_w: f64,
+    pub diamond_l20_delta_t_k: f64,
+    pub e_rr_clamped_s_inv2: f64,
+    pub crt_state_after_5_domains: u32,
+    pub kz_ticks_executed: u64,
+    pub q_internal_dark_zj: u64,
+    pub abi_v17_fault_mask: u64,
+    pub abi_v17_layout_ok: bool,
+    pub passed: bool,
+}
+
+/// Steps coupled Phase 6.3 Supervoid Foundry and Phase 6.4 Universal Dark-BCR across all 5 actuation
+/// domains and seals ABI v17.0 telemetry (`CL15`, `CL16`, `0x7000D000`, `0x7000E000`).
+pub fn step_supervoid_and_dark_bcr_v10(
+    constellation_cones: u32,
+    eulerian_delta_dm: f64,
+) -> SupervoidAndDarkBcrTwinReport {
+    use shbt_swarm_bcr::{
+        compute_global_polytope_summary, evaluate_cross_lapse_dilation, evaluate_warp_soliton_cfl,
+        DarkBcrActuationTarget, DarkBcrController, FocusingMode, SupervoidFoundryEngine, SupervoidStepCommand, TargetPhaseClass, COND_IDEMPOTENTS,
+        DELTA_DM_CRIT_Q24, G_MODE_D2, G_NOM_DEFAULT, KDV_CFL_EXACT_Q32, MODE_D2_VS_C,
+        PRIM_IDEMPOTENTS, RHO_SPEC_UNITY_Q32, THETA_PURE_DARK_Q30, THETA_VISIBLE_Q30,
+    };
+    use shbt_swarm_foundry::supervoid_foundry::{
+        evaluate_adm_anti_collapse, evaluate_planetary_constellation,
+        evaluate_reeb_wolf_thermodynamics, SupervoidMaterial, R_EARTH_MEAN_M,
+    };
+    use shbt_swarm_mmio::{
+        verify_abi_v17_layout_and_ecc, ShbtDarkBcrAperture, ShbtSupervoidFoundryAperture,
+        ShbtSwarmCl15Supervoid, ShbtSwarmCl16DarkBcr, SHBT_SWARM_DARK_BCR_AP_MAGIC,
+        SHBT_SWARM_KZ_KAPPA_LOCK, SHBT_SWARM_SUPERVOID_AP_MAGIC, SHBT_SWARM_THETA_CORE_Q30,
+        SHBT_SWARM_WARP_CFL_Q32,
+    };
+
+    let poly = compute_global_polytope_summary().expect("polytope summary");
+    let mut bcr = DarkBcrController::new_nominal(G_NOM_DEFAULT);
+    let mut q_int_max = 0u64;
+    let domain_targets = [
+        DarkBcrActuationTarget::MatterFold {
+            space_group_id: 227,
+            phase_class: TargetPhaseClass::CrystallineSpaceGroup,
+            target_theta_q30: THETA_VISIBLE_Q30,
+            dh_vis_q32_32: 120u64 << 32,
+            fracton_layers: 20,
+        },
+        DarkBcrActuationTarget::GhostGravity {
+            delta_n_bits_lo: 8_708_200,
+            delta_n_bits_hi: 0,
+            target_accel_ug: 1_000_000,
+            standoff_mm: 12_500,
+            zeta_cong_log10_q16: -39 << 16,
+        },
+        DarkBcrActuationTarget::WarpSoliton {
+            mode: FocusingMode::ModeD2,
+            vs_over_c_q16: 0x0001_0000,
+            delta_wall_mm: 3_724_657,
+            ccz4_theta_log10_q16: -20 << 16,
+        },
+        DarkBcrActuationTarget::CrossLapseLens {
+            delta_alpha_log10_q16: 6 << 16,
+            dilation_err_log10_q16: -60 << 16,
+            israel_sigma_q32: 0,
+        },
+        DarkBcrActuationTarget::QuineImprint {
+            ribbon_id: 0x312,
+            cyclotomic_err_q32: 0,
+            target_theta_q30: THETA_PURE_DARK_Q30,
+        },
+    ];
+    for t in domain_targets {
+        let rec = bcr
+            .dispatch_tick_checked(t, RHO_SPEC_UNITY_Q32, 0, 0, &PRIM_IDEMPOTENTS, &COND_IDEMPOTENTS)
+            .expect("nominal 5-domain Dark-BCR dispatch");
+        q_int_max = q_int_max.max(rec.q_internal_dark_zj);
+    }
+
+    let delta_dm_q24 = (eulerian_delta_dm * ((1i64 << 24) as f64)) as i32;
+    let mut sv_engine = SupervoidFoundryEngine::new();
+    let sv_receipt = sv_engine
+        .step_supervoid_unfold(SupervoidStepCommand {
+            mode: if constellation_cones > 1 {
+                FocusingMode::Constellation
+            } else {
+                FocusingMode::ModeD2
+            },
+            phase_class: TargetPhaseClass::CrystallineSpaceGroup,
+            constellation_nodes: constellation_cones,
+            genus_alloc: G_MODE_D2.saturating_mul(constellation_cones as u64),
+            delta_dm_q24,
+            fracton_layers: 20,
+            compactness_q32: 1,
+            fr_ratio_q16: 0x9DB2,
+            zeta_cong_log10_q16: -32 << 16,
+            t_peak_mk: 25_001,
+        })
+        .expect("supervoid mode D2 / constellation unfold");
+
+    let shell = evaluate_planetary_constellation(constellation_cones).expect("valid shell count");
+    let diamond = evaluate_reeb_wolf_thermodynamics(
+        SupervoidMaterial::DiamondSg227,
+        shell.total_mdot_dir_kg_s,
+        20,
+        false,
+    );
+    let adm = evaluate_adm_anti_collapse(1.0e24, R_EARTH_MEAN_M);
+    let kdv = evaluate_warp_soliton_cfl(MODE_D2_VS_C);
+    let cl = evaluate_cross_lapse_dilation(1.0e12, 1.0e-60, 0.0);
+
+    let mut sv_ap = ShbtSupervoidFoundryAperture {
+        magic_version: SHBT_SWARM_SUPERVOID_AP_MAGIC,
+        status_flags: 1,
+        constellation_nodes: constellation_cones,
+        mera_depth_l: adm.adaptive_mera_depth,
+        genus_hom_alloc: sv_receipt.required_genus,
+        t_lattice_mk: 25_000,
+        t_peak_crys_mk: 25_001,
+        ccz4_theta_log10_q16: -20 << 16,
+        zeta_cong_log10_q16: -32 << 16,
+        fr_margin_fj_m3_q16: 14_820 << 16,
+        lightcone_causal_ok: 1,
+        ..Default::default()
+    };
+    sv_ap.encode_all_secded();
+
+    let mut bcr_ap = ShbtDarkBcrAperture {
+        magic_version: SHBT_SWARM_DARK_BCR_AP_MAGIC,
+        galois_norm_check: 1,
+        crt_cond_lanes: bcr.cond_reg.lanes,
+        crt_prim_lanes: bcr.prim_reg.lanes,
+        kz_kappa_level: SHBT_SWARM_KZ_KAPPA_LOCK,
+        braid_channels_124g: G_NOM_DEFAULT * 124,
+        warp_cfl_q32: KDV_CFL_EXACT_Q32,
+        quine_imprint_ticks: 1,
+        stinespring_theta_core_q30: SHBT_SWARM_THETA_CORE_Q30,
+        ..Default::default()
+    };
+    bcr_ap.encode_all_secded();
+
+    let mut cl15 = ShbtSwarmCl15Supervoid {
+        sv_mode_flags: 0x1C,
+        sv_bank_count_ext: 255u32.saturating_mul(constellation_cones),
+        sv_genus_alloc: sv_receipt.required_genus,
+        sv_mdot_g_per_s: sv_receipt.effective_mdot_kg_per_s,
+        sv_delta_dm_q24: DELTA_DM_CRIT_Q24,
+        sv_fracton_layers: 20,
+        sv_compactness_q32: 1,
+        sv_fr_ratio_q16: 0x9DB2,
+        sv_reeb_wolf_mk_q16: 10_000 << 16,
+        sv_fault_mask_ext: 0,
+        sv_secded_ecc: 0,
+    };
+    cl15.encode_secded();
+
+    let mut cl16 = ShbtSwarmCl16DarkBcr {
+        bcr_ctrl_flags: 0x3F,
+        bcr_active_domain: 5,
+        bcr_crt_prim_val: bcr.prim_reg.reconstruct().unwrap_or(0),
+        bcr_crt_cond_val: bcr.cond_reg.reconstruct().unwrap_or(0),
+        bcr_theta_core_q30: SHBT_SWARM_THETA_CORE_Q30,
+        bcr_theta_tgt_q30: SHBT_SWARM_THETA_CORE_Q30,
+        bcr_kz_tick_counter: bcr.kz_ticks,
+        bcr_cocycle_t_q32: 0x0001_0000_0000,
+        bcr_spec_rad_q32: RHO_SPEC_UNITY_Q32,
+        bcr_abort_count: bcr.abort_count,
+        bcr_secded_ecc: 0,
+    };
+    cl16.encode_secded();
+
+    let abi_v17_fault_mask = sv_ap.validate() | bcr_ap.validate();
+    let abi_v17_layout_ok = verify_abi_v17_layout_and_ecc()
+        && bcr_ap.warp_cfl_q32 == SHBT_SWARM_WARP_CFL_Q32;
+    let passed = poly.g_polytope_min == 6
+        && poly.framing_defect_residual.abs() < 1e-12
+        && sv_receipt.homology_locked
+        && sv_receipt.residual_thermal_ok
+        && diamond.delta_t_cattaneo_k < 1e-12
+        && adm.buchdahl_admissible
+        && adm.e_rr_clamped_s_inv2 <= 5.162e-26
+        && (kdv.cfl_number - 0.097428).abs() < 1e-6
+        && cl.bogoliubov_beta2 <= 1e-120
+        && abi_v17_fault_mask == 0
+        && abi_v17_layout_ok
+        && q_int_max == 0;
+
+    SupervoidAndDarkBcrTwinReport {
+        constellation_cones,
+        total_mdot_kg_s: shell.total_mdot_dir_kg_s,
+        time_10e23_crust_yr: shell.time_10e23_earth_crust_yr,
+        diamond_l20_visible_w: diamond.visible_power_w,
+        diamond_l20_delta_t_k: diamond.delta_t_cattaneo_k,
+        e_rr_clamped_s_inv2: adm.e_rr_clamped_s_inv2,
+        crt_state_after_5_domains: cl16.bcr_crt_prim_val,
+        kz_ticks_executed: bcr.kz_ticks,
+        q_internal_dark_zj: q_int_max,
+        abi_v17_fault_mask,
+        abi_v17_layout_ok,
+        passed,
+    }
+}
+
+#[cfg(test)]
+mod v10_digital_twin_tests {
+    use super::*;
+    use shbt_swarm_bcr::N_CONES_SHELL_MAX;
+
+    #[test]
+    fn test_step_supervoid_and_dark_bcr_v10_shell_cap() {
+        let rep = step_supervoid_and_dark_bcr_v10(N_CONES_SHELL_MAX, -0.995);
+        assert!(rep.passed);
+        assert_eq!(rep.constellation_cones, 2_297_906);
+        assert_eq!(rep.kz_ticks_executed, 5);
+        assert_eq!(rep.crt_state_after_5_domains, 5);
+        assert_eq!(rep.q_internal_dark_zj, 0);
+        assert_eq!(rep.abi_v17_fault_mask, 0);
+        assert!(rep.abi_v17_layout_ok);
+        assert!((rep.time_10e23_crust_yr - 3.569).abs() < 0.01);
+        assert!((rep.diamond_l20_visible_w - 96.28).abs() < 0.5);
     }
 }

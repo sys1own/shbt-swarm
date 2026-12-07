@@ -7,3 +7,4 @@ description = "Phase 3 Universal Matter Folding Superoperator (R_univ^SWARM), Dy
 
 [dependencies]
 shbt-swarm-core = { path = "../shbt-swarm-core" }
+shbt-swarm-bcr = { path = "../shbt-swarm-bcr" }

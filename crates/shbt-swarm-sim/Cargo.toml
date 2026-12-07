@@ -21,3 +21,4 @@ shbt-swarm-aegis = { path = "../shbt-swarm-aegis" }
 shbt-swarm-logos = { path = "../shbt-swarm-logos" }
 shbt-swarm-apotheosis = { path = "../shbt-swarm-apotheosis" }
 shbt-swarm-courier = { path = "../shbt-swarm-courier" }
+shbt-swarm-bcr = { path = "../shbt-swarm-bcr" }

@@ -3,7 +3,7 @@ name = "shbt-swarm-hil"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Hardware-in-the-Loop (HIL) & 104-Gate Formal Verification Harness for SHBT-SWARM"
+description = "Hardware-in-the-Loop (HIL) & 468-Gate Formal Verification Harness for SHBT-SWARM"
 
 [[bin]]
 name = "swarm-audit"
@@ -30,4 +30,5 @@ shbt-swarm-aegis = { path = "../shbt-swarm-aegis" }
 shbt-swarm-logos = { path = "../shbt-swarm-logos" }
 shbt-swarm-apotheosis = { path = "../shbt-swarm-apotheosis" }
 shbt-swarm-courier = { path = "../shbt-swarm-courier" }
+shbt-swarm-bcr = { path = "../shbt-swarm-bcr" }
 

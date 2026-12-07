@@ -841,3 +841,87 @@ mod tests {
     }
 
 }
+
+/// Multi-cone Mode D2 constellation allocation & finite de Sitter screen depletion telemetry (Release v10.000).
+#[repr(C)]
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct ConstellationDepletionTelemetry {
+    pub active_cones: u32,
+    pub max_disjoint_cones: u32,
+    pub total_genus_allocated: u64,
+    pub single_cone_power_w: f64,
+    pub total_power_w: f64,
+    pub total_mdot_kg_s: f64,
+    pub e_gh_screen_j: f64,
+    pub depletion_time_yr: f64,
+    pub ford_roman_ratio_per_cone: f64,
+    pub below_dyson_limit: bool,
+    pub valid: bool,
+}
+
+/// Allocates a disjoint Mode D2 planetary shell constellation (`1 <= active_cones <= N_CONES_SHELL_MAX`)
+/// and evaluates finite Gibbons-Hawking screen depletion `tau_depl = E_GH / P_tot` using
+/// `FiniteScreenDeSitterAudit::canonical()`.
+pub fn allocate_supervoid_constellation(
+    active_cones: u32,
+    genus_per_cone: u64,
+    single_cone_power_w: f64,
+) -> Option<ConstellationDepletionTelemetry> {
+    if active_cones == 0 || active_cones > shbt_swarm_bcr::N_CONES_SHELL_MAX {
+        return None;
+    }
+    let audit = crate::finite_screen_desitter::FiniteScreenDeSitterAudit::canonical();
+    let e_gh_screen_j = audit.screen_energy_j();
+    let total_power_w = (active_cones as f64) * single_cone_power_w;
+    let p_fr_max = 34.726e24 / 0.616;
+    let fr_ratio = single_cone_power_w / p_fr_max;
+    let c = shbt_swarm_bcr::C_LIGHT_M_S;
+    let total_mdot_kg_s = total_power_w / (c * c);
+    let p_dyson = (c * c * c * c * c) / (2.0 * shbt_swarm_bcr::G_NEWTON_SI);
+    let depletion_time_yr = audit.depletion_time_yr(total_power_w);
+    let total_genus_allocated = (active_cones as u64).saturating_mul(genus_per_cone);
+    let valid = fr_ratio < 1.0
+        && total_power_w < p_dyson
+        && genus_per_cone >= shbt_swarm_bcr::G_MODE_D2;
+    Some(ConstellationDepletionTelemetry {
+        active_cones,
+        max_disjoint_cones: shbt_swarm_bcr::N_CONES_SHELL_MAX,
+        total_genus_allocated,
+        single_cone_power_w,
+        total_power_w,
+        total_mdot_kg_s,
+        e_gh_screen_j,
+        depletion_time_yr,
+        ford_roman_ratio_per_cone: fr_ratio,
+        below_dyson_limit: total_power_w < p_dyson,
+        valid,
+    })
+}
+
+#[cfg(test)]
+mod v10_constellation_tests {
+    use super::*;
+
+    #[test]
+    fn test_allocate_supervoid_constellation_and_depletion() {
+        let tel = allocate_supervoid_constellation(
+            shbt_swarm_bcr::N_CONES_SHELL_MAX,
+            shbt_swarm_bcr::G_MODE_D2,
+            34.726e24,
+        )
+        .unwrap();
+        assert!(tel.valid);
+        assert!(tel.below_dyson_limit);
+        assert!(tel.e_gh_screen_j > 6.9e69 && tel.e_gh_screen_j < 7.0e69);
+        assert!(tel.depletion_time_yr > 2.7e30 && tel.depletion_time_yr < 2.8e30);
+        assert!(allocate_supervoid_constellation(0, shbt_swarm_bcr::G_MODE_D2, 34.726e24).is_none());
+        assert!(
+            allocate_supervoid_constellation(
+                shbt_swarm_bcr::N_CONES_SHELL_MAX + 1,
+                shbt_swarm_bcr::G_MODE_D2,
+                34.726e24
+            )
+            .is_none()
+        );
+    }
+}

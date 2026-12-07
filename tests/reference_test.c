@@ -12,6 +12,7 @@
 #include "../include/shbt_mmio_apotheosis.h"
 #include "../include/shbt_nested_sim_abi.h"
 #include "../include/shbt_zpe_warp_abi.h"
+#include "../include/shbt_swarm_abi_v17.h"
 #include "../kernel/include/shbt_ecc.h"
 
 /* The standalone `gcc tests/reference_test.c` verification command has no separate
@@ -390,6 +391,94 @@ int main(void) {
         assert((shbt_zpe_warp_validate_aperture(&ap) & SHBT_COURIER_FAULT_BOG_WZW) != 0U);
     }
 
-    printf("[PASS] C11 static asserts, struct offsets, Hamming(72,64) SECDED, 8x8 HBT/PIC bias, ABI v16.0 (960 B), and 50.518 kHz kernel tick verified.\n");
+    /* Release v10.000 / ABI v17.0 verification: CL15, CL16, 0x7000D000, 0x7000E000, full SECDED */
+    {
+        static shbt_swarm_mmio_v17_t v17_mmio;
+        memset(&v17_mmio, 0, sizeof(v17_mmio));
+        assert(sizeof(v17_mmio) == 1088U);
+        assert(offsetof(shbt_swarm_mmio_v17_t, cl15) == 0x03C0U);
+        assert(offsetof(shbt_swarm_mmio_v17_t, cl16) == 0x0400U);
+
+        v17_mmio.cl15.sv_mode_flags = 0x1CU;
+        v17_mmio.cl15.sv_bank_count_ext = 255U;
+        v17_mmio.cl15.sv_genus_alloc = 738732805ULL;
+        v17_mmio.cl15.sv_mdot_g_per_s = 386378858ULL;
+        v17_mmio.cl15.sv_delta_dm_q24 = -16693330; /* -0.995 in Q8.24 */
+        v17_mmio.cl15.sv_fracton_layers = 20U;
+        v17_mmio.cl15.sv_compactness_q32 = 1U;
+        v17_mmio.cl15.sv_fr_ratio_q16 = 0x9DB2U;
+        v17_mmio.cl15.sv_reeb_wolf_mk_q16 = (10000ULL << 16);
+        v17_mmio.cl15.sv_fault_mask_ext = 0ULL;
+        shbt_v17_cl_secded_encode((uint64_t *)&v17_mmio.cl15);
+
+        /* Sweep all 512 single-bit flips in CL15 and verify exact restoration */
+        for (unsigned bit = 0U; bit < 512U; ++bit) {
+            uint64_t corrupt[8];
+            memcpy(corrupt, &v17_mmio.cl15, 64U);
+            corrupt[bit / 64U] ^= (UINT64_C(1) << (bit % 64U));
+            int cbit = -1;
+            int st = shbt_v17_cl_secded_scrub(corrupt, &cbit);
+            assert(st == SHBT_ECC_SINGLE_CORRECTED);
+            assert(cbit == (int)bit);
+            assert(memcmp(corrupt, &v17_mmio.cl15, 64U) == 0);
+        }
+
+        /* Verify double-bit DED across payload+payload and payload+ECC boundaries */
+        {
+            uint64_t ded1[8];
+            memcpy(ded1, &v17_mmio.cl15, 64U);
+            ded1[0] ^= (UINT64_C(1) << 3U);
+            ded1[2] ^= (UINT64_C(1) << 17U);
+            assert(shbt_v17_cl_secded_scrub(ded1, NULL) == SHBT_ECC_DOUBLE_DETECTED);
+
+            uint64_t ded2[8];
+            memcpy(ded2, &v17_mmio.cl15, 64U);
+            ded2[1] ^= (UINT64_C(1) << 9U);
+            ded2[7] ^= (UINT64_C(1) << 60U);
+            assert(shbt_v17_cl_secded_scrub(ded2, NULL) == SHBT_ECC_DOUBLE_DETECTED);
+        }
+
+        /* Validate 256 B Supervoid Foundry Aperture (0x7000D000) */
+        static shbt_supervoid_foundry_aperture_t sv_ap;
+        memset(&sv_ap, 0, sizeof(sv_ap));
+        sv_ap.magic_version = SHBT_SWARM_SUPERVOID_AP_MAGIC;
+        sv_ap.constellation_nodes = SHBT_SWARM_CONSTELLATION_MAX_CONES;
+        sv_ap.mera_depth_L = 166U;
+        sv_ap.genus_hom_alloc = 738732805ULL;
+        sv_ap.t_lattice_mk = 25000U;
+        sv_ap.t_peak_crys_mk = 25001U;
+        sv_ap.ccz4_theta_log10_q16 = -20 * 65536;
+        sv_ap.zeta_cong_log10_q16 = -32 * 65536;
+        sv_ap.fr_margin_fj_m3_q16 = (14820LL << 16);
+        sv_ap.lightcone_causal_ok = 1U;
+        for (unsigned cl = 0U; cl < 4U; ++cl) {
+            shbt_v17_cl_secded_encode(((uint64_t *)&sv_ap) + cl * 8U);
+        }
+        assert(shbt_supervoid_validate_aperture(&sv_ap) == 0ULL);
+        sv_ap.constellation_nodes = SHBT_SWARM_CONSTELLATION_MAX_CONES + 1U;
+        shbt_v17_cl_secded_encode((uint64_t *)&sv_ap);
+        assert((shbt_supervoid_validate_aperture(&sv_ap) & SHBT_SWARM_FAULT_SV_FR_QI_BREACH) != 0ULL);
+
+        /* Validate 256 B Universal Dark-BCR Aperture (0x7000E000) */
+        static shbt_dark_bcr_aperture_t bcr_ap;
+        memset(&bcr_ap, 0, sizeof(bcr_ap));
+        bcr_ap.magic_version = SHBT_SWARM_DARK_BCR_AP_MAGIC;
+        bcr_ap.galois_norm_check = 1ULL;
+        bcr_ap.crt_cond_lanes[0] = 1U;
+        bcr_ap.crt_prim_lanes[0] = 15U;
+        bcr_ap.kz_kappa_level = SHBT_SWARM_KZ_KAPPA_LOCK;
+        bcr_ap.warp_cfl_q32 = SHBT_SWARM_WARP_CFL_Q32;
+        bcr_ap.quine_imprint_ticks = 1U;
+        bcr_ap.stinespring_theta_core_q30 = SHBT_SWARM_THETA_CORE_Q30;
+        for (unsigned cl = 0U; cl < 4U; ++cl) {
+            shbt_v17_cl_secded_encode(((uint64_t *)&bcr_ap) + cl * 8U);
+        }
+        assert(shbt_dark_bcr_validate_aperture(&bcr_ap) == 0ULL);
+        bcr_ap.crt_prim_lanes[0] = 16U; /* CRT lane overflow */
+        shbt_v17_cl_secded_encode((uint64_t *)&bcr_ap);
+        assert((shbt_dark_bcr_validate_aperture(&bcr_ap) & SHBT_SWARM_FAULT_BCR_CRT_OVERFLOW) != 0ULL);
+    }
+
+    printf("[PASS] C11 static asserts, struct offsets, Hamming(72,64) SECDED, 8x8 HBT/PIC bias, ABI v16.0 (960 B) + v17.0 (1088 B, 0x7000D000, 0x7000E000), and 50.518 kHz kernel tick verified.\n");
     return 0;
 }

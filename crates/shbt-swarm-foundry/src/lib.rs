@@ -30,6 +30,10 @@ pub mod cfl_hadronize;
 pub use cfl_hadronize::{
     HadronizeAndFoldTelemetry, CHERN_SIMONS_STIFFNESS_N_M, COLOR_TRIALITY_SLOTS,
 };
+pub mod void_baryon_unfolder;
+pub use void_baryon_unfolder::*;
+pub mod supervoid_foundry;
+pub use supervoid_foundry::*;
 
 
 pub use dynkin_router::{

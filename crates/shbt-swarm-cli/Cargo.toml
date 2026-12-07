@@ -10,3 +10,4 @@ shbt-swarm-hil = { path = "../shbt-swarm-hil" }
 shbt-swarm-sim = { path = "../shbt-swarm-sim" }
 shbt-swarm-mmio = { path = "../shbt-swarm-mmio" }
 shbt-swarm-courier = { path = "../shbt-swarm-courier" }
+shbt-swarm-bcr = { path = "../shbt-swarm-bcr" }

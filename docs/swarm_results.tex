@@ -1,12 +1,12 @@
 % AUTO-GENERATED from verification_matrix.json (swarm-audit). Do not edit manually.
-% 436 HIL gates, Release v9.000 / ABI v16.0 (0x00100312), 960 bytes / 15 cache lines, nested 0x7000B000 (128 B, 0x000F0002), courier 0x7000C000 (128 B, 0x00100001), 148/148 Z3 UNSAT.
+% 468 HIL gates, Release v10.000 / ABI v17.0 (0x00110312), 1088 bytes / 17 cache lines, 0x7000B000 (128 B), 0x7000C000 (128 B), 0x7000D000 (256 B), 0x7000E000 (256 B), 164/164 Z3 UNSAT.
 \clearpage
-\section*{Appendix A: 436-Gate Hardware-in-the-Loop Verification Matrix}
+\section*{Appendix A: 468-Gate Hardware-in-the-Loop Verification Matrix}
 
 {\scriptsize
 \setlength{\tabcolsep}{2.5pt}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}p{0.05\linewidth}@{}}
-\caption{436-Gate Hardware-in-the-Loop Verification Matrix (436/436 PASS).}\label{tab:hil-gates-436}\\
+\caption{468-Gate Hardware-in-the-Loop Verification Matrix (468/468 PASS).}\label{tab:hil-gates-468}\\
 \toprule
 \textbf{Gate ID} & \textbf{Subsystem} & \textbf{Invariant Criterion} & \textbf{Measured Value} & \textbf{Status} \\
 \midrule
@@ -456,6 +456,38 @@
 \texttt{GATE-SWARM-434} & WP-10.14 FMEA Quench \& X1 Deflection & 17.01 as quench on framing/Bogoliubov/Ch3, Ch1 \textless{} 1.701 ps, X1 QP-CBF & 17.01 as park, SIM\_KILL\_DISABLE = 1 & PASS \\
 \texttt{GATE-SWARM-435} & WP-10.15 Digital Twin Courier Step v9 & 5th-order max\textbar{}s''\textbar{} = 5.7735, int s\textasciicircum{}2 = 181/462, wake \textless{}= 1e-12, 1-F \textless{}= 1e-122 & s''=5.7735, wake 3.21e-13, a\_res\textless{}=1e-7 & PASS \\
 \texttt{GATE-SWARM-436} & WP-10.16 ABI v16.0 Layout, UQ48.16 \& ECC & sizeof(v16) = 960 B (15 CL), aperture 128 B @ 0x7000C000, SECDED + CRC-32C & 960 B, 128 B, 0x00100312, UQ48.16 OK & PASS \\
+\texttt{GATE-SWARM-437} & WP-11.1 Supervoid Cardy Starvation & Halts unfolding (Mdot=0) and latches FAULT\_SV\_CARDY\_STARVATION (0x0001) at delta=-0.995, g=1557 & starved=true, mdot=0.0, fault=0x0001 & PASS \\
+\texttt{GATE-SWARM-438} & WP-11.1 Config A Homology Lift & rho\_DM\_eff/rho\_DM0 = 1.000000 +/- 1e-12 and Mdot\_dir \textasciitilde{} 63,499 kg/s at g=38,688 & rho\_eff=1.000000, mdot=63499.01 kg/s & PASS \\
+\texttt{GATE-SWARM-439} & WP-11.2 Mode D1 Capital Synthesis & 10\textasciicircum{}33 u (1,660.54 t) completes in 172.648 +/- 0.010 ms; \textbar{}Delta h\_vis\textbar{} \textless{} g*C\_braid and Delta\_fr == 0 & t=172.648 ms, dh=204.17 \textless{}\textless{} 110822090.64, d\_fr=0.00e0 & PASS \\
+\texttt{GATE-SWARM-440} & WP-11.2 Mode D2 City Stack & 202.55 Mt city stack completes in 524.226 +/- 0.050 s at Mdot\_dir \textasciitilde{} 3.8638e8 kg/s & t=524.226 s, mdot=3.863789e8 kg/s & PASS \\
+\texttt{GATE-SWARM-441} & WP-11.2 Three-Channel Conservation & Delta M\_ADM\textasciicircum{}tot == 0, Delta(B-L) == 0, Delta Q\_EM == 0, Phi\_nu,vis == 0 & dM=0.0, dBL=0, dQ=0, phi\_nu=0.0 & PASS \\
+\texttt{GATE-SWARM-442} & WP-11.3 UIIPM Semicausality & Spacelike wall perturbation at 100 Mpc yields commutator==0 \& t\_ret \textgreater{}= 326.15 Myr & t\_ret=326.16 Myr, comm\_err=Err(SemicausalCommutatorBreach) & PASS \\
+\texttt{GATE-SWARM-443} & WP-11.3 Constellation Shell Tiling & Disjoint Mode D2 N\_F\_max=2,297,906, rejects N\_F\textgreater{}N\_max, 10\textasciicircum{}23 kg in 3.569 +/- 0.005 yr, L\_MERA=169 & N\_max=2297906, t\_1e23=3.569 yr, L\_1e24=169, ovlp\_rej=true & PASS \\
+\texttt{GATE-SWARM-444} & WP-11.4 Reeb-Wolf Diamond \& Fe-56 & beta*dQ\_vis \textgreater{}= dS\_vis; L=20 fracton shunt clamps Delta T \textless{}= 1e-6 K, P\_Brem == 0 & dS(C)=16.522, dT(C)=4.752e-13 K, dT(Fe)=2.947e-7 K & PASS \\
+\texttt{GATE-SWARM-445} & WP-11.4 Reeb-Wolf a-SiO2 Glass & Retains SO(3) BF topological entropy; T\_peak \textless{}= 25.001 K; sigma\_th \textless{}= 1e-12 MPa & dS=9.822, T\_peak=25.000000000 K, sigma=2.192e-16 MPa & PASS \\
+\texttt{GATE-SWARM-446} & WP-11.4 Reeb-Wolf Biogenic X2 & Enforces homochiral lock F\_bio \textgreater{}= 1-1e-122; dS\_RW \textasciitilde{} 27.68-27.76 kJ kg\textasciicircum{}-1 K\textasciicircum{}-1 & dS=27.683 kJ/kgK, T\_peak=25.000000000 K, margin=7.92 K & PASS \\
+\texttt{GATE-SWARM-447} & WP-11.4 Fracton L=8 Fault Injection & L=8 forced at Mode D2 diamond yields \textasciitilde{}116.6 MW \textgreater{} 500 kW cryostat ceiling; latches FAULT\_SV\_REEB\_WOLF\_THERMAL (0x0020) & P\_vis(L=8)=116.56 MW, fault=0x0020 & PASS \\
+\texttt{GATE-SWARM-448} & WP-11.5 Buchdahl Collapse Interlock & chi\_BH = 0.90 \textgreater{} 8/9 latches FAULT\_SV\_BUCHDAHL\_COLLAPSE (0x0008) & res=Err(BuchdahlCollapseRisk), fault=0x0008 & PASS \\
+\texttt{GATE-SWARM-449} & WP-11.5 Bousso \& CCZ4 Tidal Clamp & 10\textasciicircum{}24 kg crust yields zeta\_bousso = 1.063e-32 \textless{} 1e-6, \textbar{}\textbar{}Theta\textbar{}\textbar{} \textless{}= 1e-19, \textbar{}E\_rr\textasciicircum{}clamped\textbar{} \textless{}= 5.1619e-26 s\textasciicircum{}-2 & zeta\_bousso=1.063e-32, chi\_bh=2.331e-10, E\_rr=5.1619e-26 s\textasciicircum{}-2 & PASS \\
+\texttt{GATE-SWARM-450} & WP-11.5 No-Go I Ford-Roman QI & Single-cone overdrive 57.0 YW \textgreater{} 56.3734 YW detects Delta\_FR \textless{}= 0 and latches FAULT\_SV\_FR\_QI\_BREACH (0x0004) & P\_over=57.0 YW \textgreater{} 56.3734 YW, res=Err(FordRomanQiBreach), fault=0x0004 & PASS \\
+\texttt{GATE-SWARM-451} & WP-11.5 No-Go II Genus \& Screen Depletion & g\_alloc=10\textasciicircum{}6 under Mode D2 latches FAULT\_SV\_GENUS\_EXHAUSTION (0x0080); verifies E\_GH \& tau\_depl & res=Err(GenusExhaustion), tau\_depl=2.764e30 yr, fault=0x0080 & PASS \\
+\texttt{GATE-SWARM-452} & WP-11.6 ABI v17.0 CL15 \& 0x7000D000 SECDED & CL15=64B, 0x7000D000=256B, all 512 SEC flips restored, DED flags 0x8000 & sec\_ok=true, ded\_ok=true, sv\_ap=256B & PASS \\
+\texttt{GATE-SWARM-453} & WP-12.1 346-Slot Polytope Closure & h\_max\_tot = 1225/6 nats covered at g\_alloc = 6 (744 braids); Delta\_fr == 0, E\_uv == 0 & h=1225/6, g=6, ch=744, rem=258, d\_fr=2.84e-14 & PASS \\
+\texttt{GATE-SWARM-454} & WP-12.1 Dual 6-Lane CRT Exactness & Z/362,670Z vs Z/2,901,360Z round-trip exact; injecting conductor idempotents rejects as CrtRingConflation & sep=true, roundtrip=2901359, conflate=Err(CrtRingConflation) & PASS \\
+\texttt{GATE-SWARM-455} & WP-12.2 HBT Elimination Benchmark & tau\_sweep=17.010000 as (3.2e6x), recovery=5.4331e8x, bw=436.69 Ebps, Q\_int==0 zJ/bit & speedup=3200000x, rec=5.4331e8x, bw=436.69 Ebps, Q\_int=0 & PASS \\
+\texttt{GATE-SWARM-456} & WP-12.3 Domain 1 MatterFold & 230 space groups + SO(3) BF + Pathway C dispatch; k\_tether = 5.1295e10 N/m, Delta C == 0 & ks\_ok=true, k\_tether=5.1295e10 N/m, dispatch=true & PASS \\
+\texttt{GATE-SWARM-457} & WP-12.3 Domain 2 GhostGravity & 1g cabin zeta\_cong=3.2122e-39, Omega\_Coriolis==0; 100g thrust mdot\_prop==0, zeta\_cong=3.2122e-37 & M\_1g=2.2958e13 (zeta=3.2122e-39), M\_100g=1.4693e15 (zeta=3.2122e-37) & PASS \\
+\texttt{GATE-SWARM-458} & WP-12.3 Domain 2 Coherent Lens & 169.30 m f0 / 2.40 m aperture yields M\_lens\_eff = 2.8634e24 kg +/- 1e-4\%, zeta\_cong = 4.35e-26 \textless{} 1e-6 & M\_lens=2.8634e24 kg, zeta=4.3472e-26 & PASS \\
+\texttt{GATE-SWARM-459} & WP-12.4 Domain 3 WarpSoliton & Exact CFL = 0.097428 +/- 1e-6, v\_s = 7.11614e10 c, \textbar{}\textbar{}Theta\textbar{}\textbar{}\_inf \textless{}= 1e-19 & CFL=0.097428, delta*=3724.66 m, C=1.0 & PASS \\
+\texttt{GATE-SWARM-460} & WP-12.4 Domain 4 CrossLapseLens & Nominal sigma\_Israel == 0, \textbar{}beta\_k\textbar{}\textasciicircum{}2 \textless{}= 1e-120; blue-sheet latches FAULT\_BCR\_ISRAEL\_STRESS (0x2000) & lambda=1.0e6, beta2=1.0e-120, inj=Err(IsraelStressOrBlueSheet) (0x2000) & PASS \\
+\texttt{GATE-SWARM-461} & WP-12.4 Domain 5 QuineImprint & 1-tick (17.010000 as) M\_5(Z[zeta\_10]) imprint; F\_tilde\textasciicircum{}2 == I\_2 exact, eps\_cyc == 0 & cyc\_exact=true, t=17.010000 as & PASS \\
+\texttt{GATE-SWARM-462} & WP-12.5 Stinespring-Noether \& UIIPM & theta\_core=pi/2 (0x6487ED51); non-zero spacelike comm latches FAULT\_BCR\_SEMICAUSAL\_LOCK (0x1000) & theta=0x6487ED51, sem\_inj=Err(SemicausalCommutatorBreach) (0x1000) & PASS \\
+\texttt{GATE-SWARM-463} & WP-12.5 Tier B Cold-Start \& Handoff & Rejects Tier A at g=0 (906 kW Tier B); locks Tier A at g\textgreater{}=6 \& isolates Tier B to 0 W & rej\_g0=true, P\_B(0)=906000 W, P\_B(16)=0 W, state=TierAPureDarkLocked & PASS \\
+\texttt{GATE-SWARM-464} & WP-12.5 Fault I: CRT Lane Overflow & r\_0 = 16 \textgreater{}= 16 latches FAULT\_BCR\_CRT\_OVERFLOW (0x0100) + FAULT\_BCR\_NILPOTENT\_ABORT (0x4000) in 17.01 as & ov\_err=Err(CrtLaneOverflow), ticks=1, prim\_state=0, 0x4100 & PASS \\
+\texttt{GATE-SWARM-465} & WP-12.5 Fault II: KZ Curvature Breach & \textbar{}F\_KZ\textbar{} \textgreater{} 0 latches FAULT\_BCR\_KZ\_CURVATURE (0x0200) and nilpotent abort in 1 tick (17.01 as) & err=Err(KzCurvatureNonZero), aborts=1, state=NilpotentAbortRecovery, 0x0200 & PASS \\
+\texttt{GATE-SWARM-466} & WP-12.5 Fault III: Pseudo-Anosov Drift & rho\_spec = 1.000001 \textgreater{} 1.0 latches FAULT\_BCR\_PSEUDO\_ANOSOV (0x0400) and nilpotent abort & err=Err(PseudoAnosovDrift), aborts=1, 0x0400 & PASS \\
+\texttt{GATE-SWARM-467} & WP-12.5 Fault IV: Framing Overload & \textbar{}Delta h\_vis\textbar{} \textgreater{} g\_alloc*C\_braid latches FAULT\_BCR\_FRAMING\_DEFECT (0x0800) + FAULT\_BCR\_NILPOTENT\_ABORT (0x4000) in \textless{}= 17.01 as & err=Err(FramingDefectOrGenusExhausted), aborts=1, 0x4800 & PASS \\
+\texttt{GATE-SWARM-468} & WP-12.6 ABI v17.0 CL16 \& 0x7000E000 Audit & Verifies 0x00110312 / 0x00110002 magic, 1088 B (17 CL), 73,472 B guard gap, SEC \& DED & v17\_ok=true, mmio=1088B, ap=256B, magic=0x00110312, N\_prim=2901360 & PASS \\
 \end{longtable}
 }
 \clearpage
