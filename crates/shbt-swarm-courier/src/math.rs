@@ -149,3 +149,19 @@ pub fn ceil_u64(x: f64) -> u64 {
         f
     }
 }
+
+#[inline]
+pub fn powf_pos(base: f64, exp: f64) -> f64 {
+    if base <= 0.0 || !base.is_finite() || !exp.is_finite() {
+        return if base == 0.0 && exp > 0.0 { 0.0 } else { f64::NAN };
+    }
+    exp_f64(exp * ln_f64(base))
+}
+
+#[inline]
+pub fn acosh_f64(x: f64) -> f64 {
+    if x < 1.0 || !x.is_finite() {
+        return f64::NAN;
+    }
+    ln_f64(x + sqrt_f64(x * x - 1.0))
+}

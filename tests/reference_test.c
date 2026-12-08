@@ -13,6 +13,7 @@
 #include "../include/shbt_nested_sim_abi.h"
 #include "../include/shbt_zpe_warp_abi.h"
 #include "../include/shbt_swarm_abi_v17.h"
+#include "../include/shbt_swarm_abi_v18.h"
 #include "../kernel/include/shbt_ecc.h"
 
 /* The standalone `gcc tests/reference_test.c` verification command has no separate
@@ -479,6 +480,98 @@ int main(void) {
         assert((shbt_dark_bcr_validate_aperture(&bcr_ap) & SHBT_SWARM_FAULT_BCR_CRT_OVERFLOW) != 0ULL);
     }
 
-    printf("[PASS] C11 static asserts, struct offsets, Hamming(72,64) SECDED, 8x8 HBT/PIC bias, ABI v16.0 (960 B) + v17.0 (1088 B, 0x7000D000, 0x7000E000), and 50.518 kHz kernel tick verified.\n");
+    /* 11. ABI v18.0 (Release v10.100): CL17 (0x70000440), 0x7000F000 (256 B), Guard Gap (69,376 B) & CRC-32C SECDED */
+    {
+        static shbt_swarm_mmio_v18_t v18_mmio;
+        memset(&v18_mmio, 0, sizeof(v18_mmio));
+        assert(sizeof(shbt_closure_summary_cl17_t) == 64U);
+        assert(sizeof(shbt_swarm_mmio_v18_t) == 1152U);
+        assert(offsetof(shbt_swarm_mmio_v18_t, cl17) == 0x0440U);
+        assert(sizeof(shbt_physics_closure_aperture_v18_t) == 256U);
+        assert((SHBT_HYPERFRAME_SRAM_ADDR - (SHBT_CLOSURE_APERTURE_ADDR + sizeof(shbt_physics_closure_aperture_v18_t))) == 69376UL);
+
+        v18_mmio.cl17.magic = SHBT_SWARM_ABI_V18_MAGIC;
+        v18_mmio.cl17.closure_flags = SHBT_V18_FLAG_CINF_KERNEL | SHBT_V18_FLAG_BALLAST_HOLD | SHBT_V18_FLAG_HYBRID_BL | SHBT_V18_FLAG_MSF_LOCK | SHBT_V18_FLAG_BCH_CT;
+        v18_mmio.cl17.total_allocated_genus = 738771612ULL;
+        v18_mmio.cl17.active_nhom_multiplicity = 1000U;
+        v18_mmio.cl17.stoich_mode_and_eta_q16 = (1U << 24) | 0x00010000U;
+        v18_mmio.cl17.kappa_ghy_w_per_mc = 2.87154435e11;
+        v18_mmio.cl17.cech_tilt_margin_mps = 4.1308e-3;
+        v18_mmio.cl17.max_abort_gw_strain_log10 = -128.257;
+        shbt_v18_cl_crc32c_secded_encode((uint8_t *)&v18_mmio.cl17);
+        assert(shbt_v18_validate_cl17(&v18_mmio.cl17) == 0U);
+
+        /* Sweep all 512 single-bit flips in CL17 and verify exact restoration */
+        for (unsigned bit = 0U; bit < 512U; ++bit) {
+            uint8_t corrupt[64];
+            memcpy(corrupt, &v18_mmio.cl17, 64U);
+            corrupt[bit / 8U] ^= (uint8_t)(1U << (bit % 8U));
+            int cbit = -1;
+            int st = shbt_v18_cl_crc32c_secded_scrub(corrupt, &cbit);
+            assert(st == SHBT_ECC_SINGLE_CORRECTED);
+            assert(cbit == (int)bit);
+            assert(memcmp(corrupt, &v18_mmio.cl17, 64U) == 0);
+        }
+
+        /* Double-bit error detection across payload+payload and payload+CRC */
+        {
+            uint8_t ded1[64];
+            memcpy(ded1, &v18_mmio.cl17, 64U);
+            ded1[0] ^= 0x05U;
+            assert(shbt_v18_cl_crc32c_secded_scrub(ded1, NULL) == SHBT_ECC_DOUBLE_DETECTED);
+
+            uint8_t ded2[64];
+            memcpy(ded2, &v18_mmio.cl17, 64U);
+            ded2[3] ^= 0x10U;
+            ded2[62] ^= 0x02U;
+            assert(shbt_v18_cl_crc32c_secded_scrub(ded2, NULL) == SHBT_ECC_DOUBLE_DETECTED);
+        }
+
+        static shbt_physics_closure_aperture_v18_t v18_ap;
+        memset(&v18_ap, 0, sizeof(v18_ap));
+        v18_ap.magic = SHBT_CLOSURE_APERTURE_MAGIC;
+        v18_ap.abi_version = SHBT_SWARM_ABI_V18_MAGIC;
+        v18_ap.crt_radix_limbs = 10U;
+        v18_ap.grad_aware_genus_min = 6U;
+        v18_ap.bch_residual_after_ct = 0.0;
+        v18_ap.virasoro_grad_weight_dh = 12.5;
+        v18_ap.reactive_kms_power_w = 26666.20;
+        v18_ap.recoil_momentum_power_w = 482.35e12;
+        v18_ap.abort_ballast_gw_strain = 5.5242e-129;
+        v18_ap.g_hom_allocated = SHBT_SWARM_G_HOM_MIN;
+        v18_ap.rho_dm_canonical_kg_m3 = 2.21854234e-27;
+        v18_ap.brown_york_1au_flux_w_m2 = 2.8374e8;
+        v18_ap.mdot_d2_stoich_kg_s = 3.32270686e8;
+        v18_ap.compact_kernel_alpha = 0.010;
+        v18_ap.zoelly_buckling_ratio = 0.863;
+        v18_ap.cv_thermal_shock_dt_k = 2.802e-14;
+        v18_ap.kappa_ghy_coupling = 2.87154435e11;
+        v18_ap.kappa_wh_true_s_inv = 1.609772e5;
+        v18_ap.kp_zk_bcr_damping_s_inv = 2.939447e15;
+        v18_ap.origin_tidal_rcap_max_m = 4.4144;
+        v18_ap.active_nhom_fibers = 1000ULL;
+        v18_ap.v_pec_host_kms = 3000.0;
+        v18_ap.dai_freed_eta_residual = 0.0;
+        v18_ap.g_domain1_matterfold = 16ULL;
+        v18_ap.g_domain2_ghostgrav = 16ULL;
+        v18_ap.g_domain3_warpsoliton = 783653674ULL;
+        v18_ap.g_domain4_crosslapse_void = 38688ULL;
+        v18_ap.g_domain5_quine_comm = 87ULL;
+        v18_ap.crt_bank_high_watermark = 271ULL;
+        v18_ap.additive_framing_defect = 0.0;
+        for (unsigned cl = 0U; cl < 4U; ++cl) {
+            shbt_v18_cl_crc32c_secded_encode(((uint8_t *)&v18_ap) + cl * 64U);
+        }
+        assert(shbt_v18_validate_closure_aperture(&v18_ap) == 0U);
+
+        v18_ap.crt_radix_limbs = 1U;
+        v18_ap.zoelly_buckling_ratio = 4.1454;
+        for (unsigned cl = 0U; cl < 4U; ++cl) {
+            shbt_v18_cl_crc32c_secded_encode(((uint8_t *)&v18_ap) + cl * 64U);
+        }
+        assert((shbt_v18_validate_closure_aperture(&v18_ap) & SHBT_V18_FAULT_ZOELLY_UNSUPPORTED) != 0U);
+    }
+
+    printf("[PASS] C11 static asserts, struct offsets, Hamming(72,64) SECDED, 8x8 HBT/PIC bias, ABI v16.0 (960 B) + v17.0 (1088 B) + v18.0 (1152 B, 0x7000F000), and 50.518 kHz kernel tick verified.\n");
     return 0;
 }

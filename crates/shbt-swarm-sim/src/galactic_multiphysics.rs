@@ -1635,7 +1635,205 @@ mod v10_digital_twin_tests {
         assert_eq!(rep.q_internal_dark_zj, 0);
         assert_eq!(rep.abi_v17_fault_mask, 0);
         assert!(rep.abi_v17_layout_ok);
-        assert!((rep.time_10e23_crust_yr - 3.569).abs() < 0.01);
-        assert!((rep.diamond_l20_visible_w - 96.28).abs() < 0.5);
+        assert!((rep.time_10e23_crust_yr - 4.150).abs() < 0.01);
+        assert!((rep.diamond_l20_visible_w - 82.62).abs() < 0.5);
+    }
+
+    #[test]
+    fn test_step_physics_closure_v10_100_both_tracks() {
+        let dark_rep = step_physics_closure_v10_100(N_CONES_SHELL_MAX, LifecycleTrack::PureDarkExponentialLogos);
+        assert!(dark_rep.passed);
+        assert_eq!(dark_rep.abi_v18_fault_mask, 0);
+        assert_eq!(dark_rep.arbiter_total_genus, 1_697_627_719_844_472);
+        assert_eq!(dark_rep.arbiter_crt_banks, 585_114_472);
+        assert!((dark_rep.void_loiter_w - 187_793_131.0).abs() < 1.0);
+
+        let vis_rep = step_physics_closure_v10_100(N_CONES_SHELL_MAX, LifecycleTrack::VisibleBaryonicLinearVoid);
+        assert!(vis_rep.passed);
+        assert_eq!(vis_rep.abi_v18_fault_mask, 0);
+        assert_ne!(dark_rep.lifecycle_track, vis_rep.lifecycle_track);
+    }
+}
+
+/// Separation between pure-dark exponential Logos computation and visible baryonic linear foundry synthesis (`THM-CROSS-ARB-02`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum LifecycleTrack {
+    PureDarkExponentialLogos = 0,
+    VisibleBaryonicLinearVoid = 1,
+}
+
+#[repr(C)]
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct PhysicsClosureTwinV10_100Report {
+    pub lifecycle_track: LifecycleTrack,
+    pub cl17: shbt_swarm_mmio::ShbtClosureSummaryCl17,
+    pub aperture_v18: shbt_swarm_mmio::ShbtPhysicsClosureApertureV18,
+    pub arbiter_total_genus: u64,
+    pub arbiter_crt_banks: u64,
+    pub rho_dm_canonical_kg_m3: f64,
+    pub void_loiter_w: f64,
+    pub mode_d2_hybrid_mdot_kg_s: f64,
+    pub kappa_ghy_b2: f64,
+    pub abi_v18_fault_mask: u32,
+    pub passed: bool,
+}
+
+/// Executes the closed-loop Release v10.100 digital twin step wiring Phase 6.2/6.3/6.4 first-principles
+/// closures, the Co-Inductive Multi-Domain Arbiter, and ABI v18.0 (`0x70000440` CL17 + `0x7000F000`).
+pub fn step_physics_closure_v10_100(
+    constellation_cones: u32,
+    track: LifecycleTrack,
+) -> PhysicsClosureTwinV10_100Report {
+    use shbt_swarm_bcr::{
+        connes_frobenius_bch_residual, domain2_recoil_power_w, gradient_aware_genus,
+        pendry_reactive_power_floor_w, MetricHoldAbortBallast, MultiLimbCrtPhase,
+        DYNKIN_SLOTS_TOTAL, G_MODE_D2, MODE_D2_VS_C, R_BCR_346_COPIES_BPS,
+    };
+    use shbt_swarm_cloner::void_baryon_unfolder::{
+        brown_york_1au_dark_flux_w_m2, cheeger_percolation_rho_eff, P_VOID_LOITER_CANONICAL_W,
+        RHO_DM_CANONICAL_KG_M3,
+    };
+    use shbt_swarm_courier::{
+        kappa_ghy_first_principles, kp_zk_required_bcr_gain,
+        super_kdv_safe_capsule_radius_m, true_white_horizon_kappa_wh, GhyBranch,
+    };
+    use shbt_swarm_foundry::supervoid_foundry::{
+        audit_shell_buckling, cattaneo_vernotte_shock_k, compact_cinf_waveguide,
+        mode_d2_yield_kg_s, StoichMode, COMPACT_KERNEL_ALPHA_DEFAULT, R_EARTH_MEAN_M,
+    };
+    use shbt_swarm_logos::dark_os_kernel::CoInductiveMultiDomainArbiter;
+    use shbt_swarm_mmio::{
+        verify_abi_v18_layout_and_ecc, ShbtClosureSummaryCl17, ShbtPhysicsClosureApertureV18,
+        SHBT_CLOSURE_APERTURE_MAGIC, SHBT_SWARM_ABI_V18_MAGIC, SHBT_V18_FLAG_BALLAST_HOLD,
+        SHBT_V18_FLAG_BCH_CT, SHBT_V18_FLAG_CINF_KERNEL, SHBT_V18_FLAG_HYBRID_BL,
+        SHBT_V18_FLAG_MSF_LOCK, SHBT_V18_FLAG_NHOM_1K,
+    };
+    use shbt_swarm_shield::compute_msf_tilt_margin_mps;
+
+    let n = (constellation_cones.max(1)) as u64;
+    let arbiter = CoInductiveMultiDomainArbiter::allocate(
+        [16 * n, 16 * n, G_MODE_D2 * n, 38_688 * n, 87 * n],
+        [204.167, 100.0, 2.8217e10, 10.0, 100.0],
+    )
+    .expect("valid constellation multi-domain genus pool");
+
+    let continuous_phase = MultiLimbCrtPhase::<10>::from_continuous_phase_rad(core::f64::consts::PI);
+    let bch_res = connes_frobenius_bch_residual(195.0, 1.0, true);
+    let dh_grad = match track {
+        LifecycleTrack::PureDarkExponentialLogos => 12.5,
+        LifecycleTrack::VisibleBaryonicLinearVoid => 10.0,
+    };
+    let g_grad = gradient_aware_genus(dh_grad) as u32;
+    let p_reactive = pendry_reactive_power_floor_w(R_BCR_346_COPIES_BPS, DYNKIN_SLOTS_TOTAL as u32);
+    let p_recoil = domain2_recoil_power_w(16_406.59, 100.0, 30_000.0);
+    let abort_ballast =
+        MetricHoldAbortBallast::execute_two_stage_metric_hold_abort(1.4693e15, 10.0, true)
+            .expect("compensated abort ballast");
+
+    let rho_eff = cheeger_percolation_rho_eff(38_688, -0.995, 100.0);
+    let by_flux = brown_york_1au_dark_flux_w_m2((constellation_cones as f64) * 34.726e24);
+    let mdot_hyb = mode_d2_yield_kg_s(StoichMode::HybridCatalyticPair);
+    let overlap_zero = compact_cinf_waveguide(2.0, COMPACT_KERNEL_ALPHA_DEFAULT);
+    let (dia_buckling, _) =
+        audit_shell_buckling(3_515.0, 1_050.0e9, 0.10, R_EARTH_MEAN_M, 0.20);
+    let dt_fe = cattaneo_vernotte_shock_k(3.416e-6, 7_874.0, 5.238, 5_120.0);
+
+    let kappa_ghy = kappa_ghy_first_principles(GhyBranch::B2CanonicalScreenNsat);
+    let kappa_wh = true_white_horizon_kappa_wh(MODE_D2_VS_C, 3_724.657);
+    let kp_zk_gain = kp_zk_required_bcr_gain(MODE_D2_VS_C, 3_724.657);
+    let r_cap_skdv = super_kdv_safe_capsule_radius_m(MODE_D2_VS_C, 3_724.657, 4);
+    let msf_margin = compute_msf_tilt_margin_mps(MODE_D2_VS_C);
+
+    let flags = SHBT_V18_FLAG_CINF_KERNEL
+        | SHBT_V18_FLAG_BALLAST_HOLD
+        | SHBT_V18_FLAG_HYBRID_BL
+        | SHBT_V18_FLAG_NHOM_1K
+        | SHBT_V18_FLAG_MSF_LOCK
+        | SHBT_V18_FLAG_BCH_CT;
+
+    let mut cl17 = ShbtClosureSummaryCl17 {
+        magic: SHBT_SWARM_ABI_V18_MAGIC,
+        closure_flags: flags,
+        total_allocated_genus: arbiter.total_genus,
+        metric_hold_ballast_j: (8.629e20f64).to_bits(),
+        active_nhom_multiplicity: 1_000,
+        stoich_mode_and_eta_q16: (1u32 << 24) | 0x0001_0000,
+        kappa_ghy_w_per_mc: kappa_ghy,
+        cech_tilt_margin_mps: msf_margin,
+        max_abort_gw_strain_log10: -128.257,
+        fault_bits_v18: 0,
+        secded_ecc_crc32: 0,
+    };
+    cl17.encode_secded();
+
+    let mut ap = ShbtPhysicsClosureApertureV18 {
+        magic: SHBT_CLOSURE_APERTURE_MAGIC,
+        abi_version: SHBT_SWARM_ABI_V18_MAGIC,
+        crt_radix_limbs: 10,
+        grad_aware_genus_min: g_grad,
+        bch_residual_after_ct: bch_res,
+        virasoro_grad_weight_dh: dh_grad,
+        reactive_kms_power_w: p_reactive,
+        recoil_momentum_power_w: p_recoil,
+        abort_ballast_gw_strain: abort_ballast.max_gw_strain,
+        bcr_closure_faults: if continuous_phase.validate_for_continuous_field().is_ok() {
+            0
+        } else {
+            1
+        },
+        cl0_secded_ecc: 0,
+        g_hom_allocated: 38_688,
+        rho_dm_canonical_kg_m3: rho_eff,
+        brown_york_1au_flux_w_m2: by_flux,
+        mdot_d2_stoich_kg_s: mdot_hyb,
+        compact_kernel_alpha: COMPACT_KERNEL_ALPHA_DEFAULT,
+        zoelly_buckling_ratio: dia_buckling,
+        cv_thermal_shock_dt_k: dt_fe,
+        void_closure_flags: flags,
+        cl1_secded_ecc: 0,
+        kappa_ghy_coupling: kappa_ghy,
+        kappa_wh_true_s_inv: kappa_wh,
+        kp_zk_bcr_damping_s_inv: kp_zk_gain,
+        origin_tidal_rcap_max_m: r_cap_skdv,
+        active_nhom_fibers: 1_000,
+        v_pec_host_kms: 3_000.0,
+        dai_freed_eta_residual: 0.0,
+        warp_closure_flags: flags,
+        cl2_secded_ecc: 0,
+        g_domain1_matterfold: arbiter.domain_genus[0],
+        g_domain2_ghostgrav: arbiter.domain_genus[1],
+        g_domain3_warpsoliton: arbiter.domain_genus[2],
+        g_domain4_crosslapse_void: arbiter.domain_genus[3],
+        g_domain5_quine_comm: arbiter.domain_genus[4],
+        crt_bank_high_watermark: arbiter.crt_bank_high_watermark,
+        additive_framing_defect: arbiter.additive_framing_defect,
+        arbiter_status_flags: match track {
+            LifecycleTrack::PureDarkExponentialLogos => 0,
+            LifecycleTrack::VisibleBaryonicLinearVoid => 0,
+        },
+        cl3_secded_ecc: 0,
+    };
+    ap.encode_all_secded();
+
+    let abi_v18_fault_mask = cl17.validate() | ap.validate();
+    let passed = verify_abi_v18_layout_and_ecc()
+        && abi_v18_fault_mask == 0
+        && overlap_zero == 0.0
+        && (rho_eff - RHO_DM_CANONICAL_KG_M3).abs() < 1.0e-38
+        && arbiter.additive_framing_defect == 0.0;
+
+    PhysicsClosureTwinV10_100Report {
+        lifecycle_track: track,
+        cl17,
+        aperture_v18: ap,
+        arbiter_total_genus: arbiter.total_genus,
+        arbiter_crt_banks: arbiter.crt_bank_high_watermark,
+        rho_dm_canonical_kg_m3: rho_eff,
+        void_loiter_w: P_VOID_LOITER_CANONICAL_W,
+        mode_d2_hybrid_mdot_kg_s: mdot_hyb,
+        kappa_ghy_b2: kappa_ghy,
+        abi_v18_fault_mask,
+        passed,
     }
 }

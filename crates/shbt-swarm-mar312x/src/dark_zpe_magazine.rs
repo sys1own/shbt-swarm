@@ -1,8 +1,8 @@
 //! Dark-ZPE void-loiter/warp magazine recharge and void-quine bus for `SHBT-MAR-312X`.
 #![forbid(unsafe_code)]
 
-/// Channel-1 ship void-loiter power (`187.75 MW = 187,750,000 W`).
-pub const DARK_ZPE_VOID_LOITER_W: u64 = 187_750_000;
+/// Channel-1 ship void-loiter power (`187.79 MW = 187,793,131 W`, canonical `rho_DM,0`).
+pub const DARK_ZPE_VOID_LOITER_W: u64 = 187_793_131;
 /// Channel-1 ship void-warp corridor power in petawatts (`15.510 PW = 15.510 EW`).
 pub const DARK_ZPE_VOID_WARP_PW: u64 = 15_510;
 /// Ship Landauer debt (`906.00 kW = 906,000 W`).

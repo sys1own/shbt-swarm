@@ -66,7 +66,7 @@ def verify_thm_dark_zpe_03() -> bool:
     israel_bluesheet_pa = Real("israel_bluesheet_pa")
 
     # Channel 1-3 physical parameters
-    s.add(p_ch1_void_mw == 187.75)
+    s.add(p_ch1_void_mw == 187.79)
     s.add(p_ship_landauer_mw == 0.906)
     s.add(p_ch1_halo_yw == 25.000)
     s.add(p_ch2_omega_yw == 1.306)

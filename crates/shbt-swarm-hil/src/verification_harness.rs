@@ -548,7 +548,7 @@ pub fn run_dark_os_zpe_hil_gates_377_to_392() -> [HilGateResult; NEW_DARK_OS_ZPE
     let mut ch1_guard = KmsPassivityGuard::new();
     let gate379 = ch1.covers_landauer_debt()
         && ch1.relax_dm_coset(&mut ch1_guard)
-        && ch1.ship_void_loiter_w == 187_750_000
+        && ch1.ship_void_loiter_w == 187_793_131
         && ch1.ship_void_warp_power_w() == 15_510_000_000_000_000_000
         && ch1.halo_megastructure_milli_yw() == 25_000
         && ch1_guard.verify_no_go_guards();

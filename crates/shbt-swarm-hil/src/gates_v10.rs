@@ -18,9 +18,9 @@ use shbt_swarm_bcr::{
 };
 use shbt_swarm_cloner::void_baryon_unfolder::audit_supervoid_unfold_with_starvation;
 use shbt_swarm_foundry::supervoid_foundry::{
-    evaluate_adm_anti_collapse, evaluate_planetary_constellation,
-    evaluate_reeb_wolf_thermodynamics, SupervoidMaterial, P_FR_MAX_W, R_EARTH_MEAN_M,
-    SUPERVOID_AMU_KG,
+    constellation_cone_count, evaluate_adm_anti_collapse, evaluate_planetary_constellation,
+    evaluate_reeb_wolf_thermodynamics, mode_d2_wall_delta_m, mode_d2_yield_kg_s, StoichMode,
+    SupervoidMaterial, P_FR_MAX_W, R_EARTH_MEAN_M, SUPERVOID_AMU_KG,
 };
 use shbt_swarm_foundry::KohnShamSpaceGroupProjector;
 use shbt_swarm_logos::dark_bcr::LogosDarkBcrBridge;
@@ -114,19 +114,19 @@ pub fn evaluate_v10_supervoid_and_dark_bcr_gates() -> Vec<GateAuditResult> {
             && d1_delta_fr.abs() < 1e-12,
     });
 
-    // GATE-SWARM-440: Mode D2 (255 CRT banks, g = 738,732,805) 202.55 Mt city stack
-    let mdot_d2 = P_MODE_D2_W / (shbt_swarm_bcr::C_LIGHT_M_S * shbt_swarm_bcr::C_LIGHT_M_S);
+    // GATE-SWARM-440: Mode D2 (255 CRT banks, g = 738,732,805) 202.55 Mt city stack (Hybrid B-L)
+    let mdot_d2 = mode_d2_yield_kg_s(StoichMode::HybridCatalyticPair);
     let t_city_s = 2.0255e11 / mdot_d2;
     gates.push(GateAuditResult {
         gate_id: "GATE-SWARM-440",
         phase: 11,
         subsystem: "WP-11.2 Mode D2 City Stack",
-        invariant_criterion: "202.55 Mt city stack completes in 524.226 +/- 0.050 s at Mdot_dir ~ 3.8638e8 kg/s",
-        target_bound: "524.226 +/- 0.050 s; 3.8638e8 kg/s +/- 1e-4%",
+        invariant_criterion: "202.55 Mt city stack completes in 609.593 +/- 0.050 s at Hybrid (B-L) Mdot ~ 3.3227e8 kg/s",
+        target_bound: "609.593 +/- 0.050 s; 3.3227e8 kg/s +/- 1e-4%",
         measured_value: format!("t={:.3} s, mdot={:.6e} kg/s", t_city_s, mdot_d2),
-        verification_method: "Z3 THM-VOID-SYNTH-04 + Mode D2 unfolder",
-        passed: (t_city_s - 524.226).abs() <= 0.050
-            && (mdot_d2 - 386_378_858.5).abs() / 386_378_858.5 < 1.0e-6,
+        verification_method: "Z3 THM-VOID-SYNTH-04/10 + Mode D2 unfolder",
+        passed: (t_city_s - 609.593).abs() <= 0.050
+            && (mdot_d2 - 332_270_686.0).abs() / 332_270_686.0 < 1.0e-6,
     });
 
     // GATE-SWARM-441: Three-channel conservation audit (Delta M_ADM, Delta(B-L), Delta Q_EM, Phi_nu)
@@ -179,27 +179,30 @@ pub fn evaluate_v10_supervoid_and_dark_bcr_gates() -> Vec<GateAuditResult> {
             && comm_breach == Err(DarkBcrFault::SemicausalCommutatorBreach),
     });
 
-    // GATE-SWARM-443: Planetary crust constellation tiling (N_F_max = 2,297,906 verified, 10^23 kg in 3.569 yr)
+    // GATE-SWARM-443: Planetary crust constellation tiling (2,297,906 sq / 2,653,394 hex, 10^23 kg in 4.150 yr)
     let twin_shell = step_supervoid_and_dark_bcr_v10(N_CONES_SHELL_MAX, -0.995);
     let overlap_rejected = evaluate_planetary_constellation(N_CONES_SHELL_MAX + 1).is_err();
+    let n_hex = constellation_cone_count(R_EARTH_MEAN_M, 2.0 * mode_d2_wall_delta_m(), true);
     let adm_1e24 = evaluate_adm_anti_collapse(1.0e24, R_EARTH_MEAN_M);
     gates.push(GateAuditResult {
         gate_id: "GATE-SWARM-443",
         phase: 11,
         subsystem: "WP-11.3 Constellation Shell Tiling",
-        invariant_criterion: "Disjoint Mode D2 N_F_max=2,297,906, rejects N_F>N_max, 10^23 kg in 3.569 +/- 0.005 yr, L_MERA=169",
-        target_bound: "N_F_max=2,297,906, t_crust=3.569 yr, L_MERA=169",
+        invariant_criterion: "Disjoint Mode D2 N_sq=2,297,906 / N_hex=2,653,394, rejects N_F>N_max, Hybrid 10^23 kg in 4.150 +/- 0.005 yr, L_MERA=169",
+        target_bound: "N_sq=2,297,906, N_hex=2,653,394, t_crust=4.150 yr, L_MERA=169",
         measured_value: format!(
-            "N_max={}, t_1e23={:.3} yr, L_1e24={}, ovlp_rej={}",
+            "N_sq={}, N_hex={}, t_1e23={:.3} yr, L_1e24={}, ovlp_rej={}",
             compute_n_cones_shell_max(),
+            n_hex,
             twin_shell.time_10e23_crust_yr,
             adm_1e24.adaptive_mera_depth,
             overlap_rejected
         ),
-        verification_method: "Z3 THM-VOID-SYNTH-04 + step_supervoid_and_dark_bcr_v10",
+        verification_method: "Z3 THM-VOID-SYNTH-04/11 + step_supervoid_and_dark_bcr_v10",
         passed: compute_n_cones_shell_max() == 2_297_906
+            && n_hex == 2_653_394
             && overlap_rejected
-            && (twin_shell.time_10e23_crust_yr - 3.569).abs() <= 0.005
+            && (twin_shell.time_10e23_crust_yr - 4.150).abs() <= 0.005
             && adm_1e24.adaptive_mera_depth == 169,
     });
 
@@ -210,17 +213,17 @@ pub fn evaluate_v10_supervoid_and_dark_bcr_gates() -> Vec<GateAuditResult> {
         gate_id: "GATE-SWARM-444",
         phase: 11,
         subsystem: "WP-11.4 Reeb-Wolf Diamond & Fe-56",
-        invariant_criterion: "beta*dQ_vis >= dS_vis; L=20 fracton shunt clamps Delta T <= 1e-6 K, P_Brem == 0",
+        invariant_criterion: "Exact 25 K Sackur-Tetrode beta*dQ_vis >= dS_vis; L=20 fracton shunt clamps Delta T <= 1e-6 K, P_Brem == 0",
         target_bound: "Delta T(C) < 1e-12 K, Delta T(Fe free) <= 1e-6 K",
         measured_value: format!(
-            "dS(C)={:.3}, dT(C)={:.3e} K, dT(Fe)={:.3e} K",
-            r_diam.delta_s_rw_kj_kg_k, r_diam.delta_t_cattaneo_k, r_fe.delta_t_cattaneo_k
+            "dS(C)={:.3}, P_C={:.3e} W, dT(C)={:.3e} K, dT(Fe)={:.3e} K",
+            r_diam.delta_s_rw_kj_kg_k, r_diam.visible_power_w, r_diam.delta_t_cattaneo_k, r_fe.delta_t_cattaneo_k
         ),
         verification_method: "Z3 THM-VOID-SYNTH-05 + evaluate_reeb_wolf_thermodynamics",
         passed: r_diam.delta_t_cattaneo_k <= 1e-12
             && r_fe.delta_t_cattaneo_k <= 1e-6
-            && (r_diam.visible_power_w - 41.9e-6).abs() < 0.2e-6
-            && (r_fe.visible_power_w - 595.6).abs() < 2.0,
+            && (r_diam.visible_power_w - 35.956e-6).abs() < 0.2e-6
+            && (r_fe.visible_power_w - 512.16).abs() < 1.5,
     });
 
     // GATE-SWARM-445: Reeb-Wolf Amorphous SO(3) BF SiO2 glass
@@ -229,7 +232,7 @@ pub fn evaluate_v10_supervoid_and_dark_bcr_gates() -> Vec<GateAuditResult> {
         gate_id: "GATE-SWARM-445",
         phase: 11,
         subsystem: "WP-11.4 Reeb-Wolf a-SiO2 Glass",
-        invariant_criterion: "Retains SO(3) BF topological entropy; T_peak <= 25.001 K; sigma_th <= 1e-12 MPa",
+        invariant_criterion: "Exact 25 K Sackur-Tetrode + SO(3) BF entropy; T_peak <= 25.001 K; sigma_th <= 1e-12 MPa",
         target_bound: "T_peak <= 25.001 K, sigma_th <= 1e-12 MPa",
         measured_value: format!(
             "dS={:.3}, T_peak={:.9} K, sigma={:.3e} MPa",
@@ -238,7 +241,7 @@ pub fn evaluate_v10_supervoid_and_dark_bcr_gates() -> Vec<GateAuditResult> {
         verification_method: "Z3 THM-VOID-SYNTH-05 + Debye/Reeb-Wolf evaluator",
         passed: r_sio2.t_peak_k <= 25.001
             && r_sio2.thermo_elastic_stress_mpa <= 1e-12
-            && (r_sio2.delta_s_rw_kj_kg_k - 9.822).abs() < 0.05,
+            && (r_sio2.delta_s_rw_kj_kg_k - 7.078).abs() < 0.05,
     });
 
     // GATE-SWARM-446: Reeb-Wolf Biogenic Redfield Pathway C Class X2
@@ -252,14 +255,14 @@ pub fn evaluate_v10_supervoid_and_dark_bcr_gates() -> Vec<GateAuditResult> {
         gate_id: "GATE-SWARM-446",
         phase: 11,
         subsystem: "WP-11.4 Reeb-Wolf Biogenic X2",
-        invariant_criterion: "Enforces homochiral lock F_bio >= 1-1e-122; dS_RW ~ 27.68-27.76 kJ kg^-1 K^-1",
-        target_bound: "T_peak <= 25.001 K, dS_RW within 0.5% of 27.756",
+        invariant_criterion: "Enforces homochiral lock F_bio >= 1-1e-122; exact 25 K dS_RW ~ 18.201 kJ kg^-1 K^-1",
+        target_bound: "T_peak <= 25.001 K, dS_RW within 0.15 of 18.201",
         measured_value: format!(
             "dS={:.3} kJ/kgK, T_peak={:.9} K, margin={:.2} K",
             r_bio.delta_s_rw_kj_kg_k, r_bio.t_peak_k, r_bio.margin_quench_k
         ),
         verification_method: "Z3 THM-VOID-SYNTH-05 + evaluate_reeb_wolf_thermodynamics",
-        passed: r_bio.t_peak_k <= 25.001 && (r_bio.delta_s_rw_kj_kg_k - 27.756).abs() < 0.15,
+        passed: r_bio.t_peak_k <= 25.001 && (r_bio.delta_s_rw_kj_kg_k - 18.201).abs() < 0.15,
     });
 
     // GATE-SWARM-447: Fracton shield fault injection (L = 8 forced at Mode D2 diamond)
@@ -281,7 +284,7 @@ pub fn evaluate_v10_supervoid_and_dark_bcr_gates() -> Vec<GateAuditResult> {
         gate_id: "GATE-SWARM-447",
         phase: 11,
         subsystem: "WP-11.4 Fracton L=8 Fault Injection",
-        invariant_criterion: "L=8 forced at Mode D2 diamond yields ~116.6 MW > 500 kW cryostat ceiling; latches FAULT_SV_REEB_WOLF_THERMAL (0x0020)",
+        invariant_criterion: "L=8 forced at Mode D2 diamond yields ~100.02 MW > 500 kW cryostat ceiling; latches FAULT_SV_REEB_WOLF_THERMAL (0x0020)",
         target_bound: "P_vis > 500 kW, ReebWolfThermalLimit (0x0020)",
         measured_value: format!(
             "P_vis(L=8)={:.2} MW, fault=0x{:04X}",
@@ -290,7 +293,7 @@ pub fn evaluate_v10_supervoid_and_dark_bcr_gates() -> Vec<GateAuditResult> {
         ),
         verification_method: "Fault-Injection HIL + SupervoidFoundryEngine",
         passed: r_l8.visible_power_w > 500_000.0
-            && (r_l8.visible_power_w * 1e-6 - 116.56).abs() < 0.5
+            && (r_l8.visible_power_w * 1e-6 - 100.02).abs() < 0.5
             && sv_therm_res == Err(SupervoidFault::ReebWolfThermalLimit),
     });
 

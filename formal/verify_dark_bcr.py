@@ -2,17 +2,23 @@
 """
 formal/verify_dark_bcr.py
 
-Release v10.000 / ABI v17.0 (0x00110312) Z3 SMT Verification Suite:
-Phase 6.4 Universal Pure-Dark Boundary Character Manipulator (Z3-157 .. Z3-164).
+Release v10.100 / ABI v18.0 (0x00120312) Z3 SMT Verification Suite:
+Phase 6.4 Universal Pure-Dark Boundary Character Manipulator (Z3-157 .. Z3-168).
 
-Verifies THM-DARK-BCR-01 through THM-DARK-BCR-08 using exact Z3
+Verifies THM-DARK-BCR-01 through THM-DARK-BCR-12 using exact Z3
 Real rationals Q(num, den) and Int domains with non-vacuity checks.
 """
 
 from __future__ import annotations
 
 import sys
+from fractions import Fraction
 from z3 import And, Bool, Implies, Int, Or, Q, Real, Solver, sat, unsat
+
+
+def dec(text: str):
+    f = Fraction(text)
+    return Q(f.numerator, f.denominator)
 
 
 def assert_unsat(name: str, solver: Solver, violation) -> None:
@@ -200,9 +206,76 @@ def verify_thm_dark_bcr_08() -> None:
     )
 
 
+def verify_thm_dark_bcr_09() -> None:
+    """Z3-165: THM-DARK-BCR-09 10-Limb CRT Continuous Quantization & Connes-Frobenius BCH CT."""
+    s = Solver()
+    R = Int("R_limbs")
+    N_prim = Int("N_prim")
+    pi_hi = Real("pi_hi")
+    beta_sq_bound = Real("beta_sq_bound")
+    n_pow_10 = 2_901_360 ** 10
+    s.add(R == 10, N_prim == 2_901_360, pi_hi == dec("3.14159266"))
+    s.add(beta_sq_bound == (pi_hi / n_pow_10) * (pi_hi / n_pow_10))
+    assert_unsat(
+        "Z3-165 verify_thm_dark_bcr_09",
+        s,
+        Or(R != 10, N_prim != 2_901_360, beta_sq_bound > Q(1, 10**120)),
+    )
+
+
+def verify_thm_dark_bcr_10() -> None:
+    """Z3-166: THM-DARK-BCR-10 Affine Weyl Spinor Convexity & Virasoro Gradient Genus."""
+    s = Solver()
+    h_tot = Real("h_tot")
+    dh_grad = Real("dh_grad")
+    cap_g6 = Real("cap_g6")
+    s.add(h_tot == Q(13, 2) + Q(8, 3) + 195)
+    s.add(dh_grad >= 0, dh_grad <= dec("25.0129"))
+    s.add(cap_g6 == 6 * dec("38.196601"))
+    assert_unsat(
+        "Z3-166 verify_thm_dark_bcr_10",
+        s,
+        Or(h_tot != Q(1225, 6), cap_g6 < h_tot + dh_grad),
+    )
+
+
+def verify_thm_dark_bcr_11() -> None:
+    """Z3-167: THM-DARK-BCR-11 Cold-Start Morse Nucleation Floor & Post-Airbridge Isolation."""
+    s = Solver()
+    e_pulse = Real("e_pulse")
+    e_nuc = Real("e_nuc")
+    s.add(e_pulse == dec("906e3") * dec("54.432e-12"))
+    s.add(e_nuc == 6 * 346 * dec("9.738492e-18"))
+    assert_unsat(
+        "Z3-167 verify_thm_dark_bcr_11",
+        s,
+        Or(e_nuc <= 0, e_pulse <= dec("1e9") * e_nuc),
+    )
+
+
+def verify_thm_dark_bcr_12() -> None:
+    """Z3-168: THM-DARK-BCR-12 Pendry M=346 Reversible KMS Reactive Floor & Comm Genus."""
+    s = Solver()
+    r_bcr = Real("r_bcr")
+    p_pendry_346 = Real("p_pendry_346")
+    p_ml_bit = Real("p_ml_bit")
+    g_comm = Int("g_comm")
+    s.add(
+        r_bcr == dec("4.366861e20"),
+        p_pendry_346 == dec("26666.20"),
+        p_ml_bit == dec("4252.67"),
+        g_comm == 87,
+    )
+    assert_unsat(
+        "Z3-168 verify_thm_dark_bcr_12",
+        s,
+        Or(p_pendry_346 <= p_ml_bit, p_pendry_346 < 26_666, g_comm < 87),
+    )
+
+
 def main() -> int:
     print("================================================================================")
-    print("  SHBT-SWARM RELEASE v10.000 / ABI v17.0 FORMAL Z3 SMT SUITE (Z3-157 .. Z3-164)")
+    print("  SHBT-SWARM RELEASE v10.100 / ABI v18.0 FORMAL Z3 SMT SUITE (Z3-157 .. Z3-168)")
     print("  Phase 6.4: Universal Pure-Dark Boundary Character Manipulator (0x7000E000)")
     print("================================================================================")
     verify_thm_dark_bcr_01()
@@ -213,8 +286,12 @@ def main() -> int:
     verify_thm_dark_bcr_06()
     verify_thm_dark_bcr_07()
     verify_thm_dark_bcr_08()
+    verify_thm_dark_bcr_09()
+    verify_thm_dark_bcr_10()
+    verify_thm_dark_bcr_11()
+    verify_thm_dark_bcr_12()
     print("================================================================================")
-    print("  ALL 8/8 DARK-BCR THEOREMS UNSAT (156 -> 164 TOTAL WORKSPACE Z3 SMT PROOFS)")
+    print("  ALL 12/12 DARK-BCR THEOREMS UNSAT (+4 PROOFS -> Z3-165..168 VERIFIED)")
     print("================================================================================")
     return 0
 

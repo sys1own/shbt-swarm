@@ -251,6 +251,89 @@ pub fn audit_supervoid_unfold_with_starvation(
     }
 }
 
+/// Planck 2018 Hubble constant `H_0 = 67.4 km/s/Mpc` in `s^-1`.
+pub const H0_PLANCK_SI_INV_S: f64 = 67_400.0 / 3.085_677_581_491_367e22;
+/// Canonical critical density `rho_crit,0 = 3 H_0^2 / (8 pi G_N)` (`kg/m^3`).
+pub const RHO_CRIT_CANONICAL_KG_M3: f64 = 8.532_855_163_7e-27;
+/// Canonical ambient cosmological dark-matter density `rho_DM,0 = 0.26 * rho_crit,0` (`kg/m^3`).
+pub const RHO_DM_CANONICAL_KG_M3: f64 = 2.218_542_342_6e-27;
+/// Canonical ambient cosmological dark-matter rest-energy density `u_DM,0 = rho_DM,0 * c^2` (`J/m^3`).
+pub const U_DM_CANONICAL_J_M3: f64 = 1.993_926_419_6e-10;
+/// Canonical `0.10 c` void-loiter intake power across `R_catch = 100 km` (`187.79 MW`).
+pub const P_VOID_LOITER_CANONICAL_W: f64 = 187_793_131.0;
+
+#[inline]
+fn sqrt_cloner_f64(x: f64) -> f64 {
+    if x <= 0.0 {
+        return 0.0;
+    }
+    let mut g = f64::from_bits((x.to_bits() >> 1) + (0x3FF0_0000_0000_0000u64 >> 1));
+    let mut i = 0;
+    while i < 8 {
+        g = 0.5 * (g + x / g);
+        i += 1;
+    }
+    g
+}
+
+#[inline]
+fn exp_cloner_f64(x: f64) -> f64 {
+    if x < -700.0 {
+        return 0.0;
+    }
+    if x > 700.0 {
+        return f64::INFINITY;
+    }
+    let k = (x / core::f64::consts::LN_2 + if x >= 0.0 { 0.5 } else { -0.5 }) as i32;
+    let r = x - (k as f64) * core::f64::consts::LN_2;
+    let mut term = 1.0;
+    let mut sum = 1.0;
+    let mut i = 1;
+    while i <= 24 {
+        term *= r / (i as f64);
+        sum += term;
+        i += 1;
+    }
+    sum * f64::from_bits(((k + 1023) as u64) << 52)
+}
+
+/// Smooth Cheeger-Betti homological percolation transfer (`THM-VOID-SYNTH-09`)
+/// lifting `rho_DM^eff -> RHO_DM_CANONICAL_KG_M3` across `g_perc = ceil(38,688 * (r_void_mpc / 100)^2)`.
+pub fn cheeger_percolation_rho_eff(g: u64, delta_dm: f64, r_void_mpc: f64) -> f64 {
+    if r_void_mpc <= 0.0 || !r_void_mpc.is_finite() {
+        return RHO_DM_CANONICAL_KG_M3 * (1.0 + delta_dm).max(0.0);
+    }
+    let ratio_r = r_void_mpc / 100.0;
+    let g_perc_raw = 38_688.0 * ratio_r * ratio_r;
+    let g_perc = {
+        let base = g_perc_raw as u64;
+        if (base as f64) < g_perc_raw { base + 1 } else { base }
+    }.max(1);
+    let u = (g as f64) / (g_perc as f64);
+    let s_perc = if u >= 1.0 {
+        1.0
+    } else if u <= 0.0 {
+        0.0
+    } else {
+        exp_cloner_f64(-2.0 * (1.0 / sqrt_cloner_f64(u) - 1.0))
+    };
+    RHO_DM_CANONICAL_KG_M3 * ((1.0 + delta_dm) - delta_dm * s_perc)
+}
+
+/// Quasi-local Brown-York radial dark-conduit energy flux at `1 AU` (`THM-VOID-SYNTH-09`).
+#[inline]
+pub fn brown_york_1au_dark_flux_w_m2(p_const_w: f64) -> f64 {
+    let au_m = 1.495_978_707e11;
+    p_const_w / (4.0 * core::f64::consts::PI * au_m * au_m)
+}
+
+/// Verifies Eggeling-Schlingemann-Werner retarded-correlation past-lightcone ordering (`THM-VOID-SYNTH-09`):
+/// pre-equilibrated bipartite state in `J^-(x_B)` spans `t_cosmo_myr >> t_light_myr` (`I_spacelike == 0`).
+#[inline]
+pub const fn audit_esw_retarded_no_signaling(t_light_myr: f64, t_cosmo_myr: f64) -> bool {
+    t_light_myr > 0.0 && t_cosmo_myr > t_light_myr && t_light_myr >= 326.0
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -303,4 +386,16 @@ mod tests {
         assert!((two_st.effective_mdot_kg_per_s - 266.0889).abs() < 1e-3);
     }
 
+    #[test]
+    fn test_thm_void_synth_09_percolation_esw_and_brown_york() {
+        assert!((RHO_DM_CANONICAL_KG_M3 - 2.218_542_34e-27).abs() < 1e-35);
+        let rho_starved = cheeger_percolation_rho_eff(1_557, -0.995, 100.0);
+        assert!(rho_starved < 0.02 * RHO_DM_CANONICAL_KG_M3);
+        let rho_lifted = cheeger_percolation_rho_eff(38_688, -0.995, 100.0);
+        assert!((rho_lifted - RHO_DM_CANONICAL_KG_M3).abs() < 1e-40);
+        let flux_1au = brown_york_1au_dark_flux_w_m2(2_297_906.0 * 34.726e24);
+        assert!((flux_1au - 2.8374e8).abs() / 2.8374e8 < 1e-4);
+        assert!(audit_esw_retarded_no_signaling(326.16, 13_800.0));
+        assert!(!audit_esw_retarded_no_signaling(326.16, 300.0));
+    }
 }

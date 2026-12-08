@@ -3,7 +3,7 @@ name = "shbt-swarm-hil"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Hardware-in-the-Loop (HIL) & 468-Gate Formal Verification Harness for SHBT-SWARM"
+description = "Hardware-in-the-Loop (HIL) & 492-Gate Formal Verification Harness for SHBT-SWARM"
 
 [[bin]]
 name = "swarm-audit"

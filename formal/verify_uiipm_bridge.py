@@ -10,8 +10,8 @@ negations* of every conclusion, and Z3 must return UNSAT.
 
 Reconciliation note (exact arithmetic): the gap between the bare ratio c_dark^comp/12 = 1197103/4352040
 and the D_5-renormalized benchmark OMEGA_DM_0 = 26/100 is exactly 327863/21760200 ~ 0.0150670949715536.
-THM-UIIPM-SWARM-03 proves that identity. (The shorthand fraction 163937/10880100 ~ 0.0150676 that
-accompanied the UIIPM dossier does not equal this gap and is not used anywhere in this repository.)
+THM-UIIPM-SWARM-03 proves that identity. (The shorthand fraction 163937/10880100 ~ 0.0150676 from an
+earlier approximation does not equal this gap and is not used anywhere in this repository.)
 """
 import sys
 from fractions import Fraction

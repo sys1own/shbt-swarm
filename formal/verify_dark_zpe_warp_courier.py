@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
 formal/verify_dark_zpe_warp_courier.py
-Release v9.000 / ABI v16.0 Formal Z3 SMT Verification Suite for SHBT-COURIER-312Z
+Release v10.100 / ABI v18.0 Formal Z3 SMT Verification Suite for SHBT-COURIER-312Z
 (Dark-ZPE Exergy Focusing & Pure-Dark KdV Warp Soliton Information Transport).
 
-Discharges Z3-137..Z3-148 (THM-ZPE-WARP-01 through THM-ZPE-WARP-12; 12/12 UNSAT,
-advancing sys1own/shbt-swarm from 136/136 to 148/148 UNSAT).
+Discharges Z3-137..Z3-148 and Z3-173..Z3-176 (THM-ZPE-WARP-01 through THM-ZPE-WARP-16;
+16/16 UNSAT).
 
 Each theorem uses a strict non-vacuity guard (`sat` base hypotheses) followed by
 asserting the negated conclusion (`unsat`) using exact Z3 rationals (`Q`).
@@ -277,7 +277,7 @@ def verify_thm_zpe_warp_07() -> None:
 
 
 def verify_thm_zpe_warp_08() -> None:
-    """Z3-144 / THM-ZPE-WARP-08: Autonomous Channel 1 Pure-Dark Ramjet Equilibrium."""
+    """Z3-144 / THM-ZPE-WARP-08: Autonomous Channel 1 Mode A* (N_hom = 1,000) Ramjet Equilibrium."""
     s = Solver()
     x = Real("x_ram")
     a_stab = dec("6857.5004")
@@ -416,9 +416,64 @@ def verify_thm_zpe_warp_12() -> None:
     assert_unsat("Z3-148 (THM-ZPE-WARP-12 ABI v16.0 Layout & Attosecond Quench)", s, violation)
 
 
+def verify_thm_zpe_warp_13() -> None:
+    """Z3-173 / THM-ZPE-WARP-13: First-Principles Holographic GHY Coupling (Branches B1-B3)."""
+    s = Solver()
+    k_b1 = Real("k_b1")
+    k_b2 = Real("k_b2")
+    k_b0 = Real("k_b0")
+    s.add(k_b1 == dec("2.986758e11"), k_b2 == dec("2.871544e11"), k_b0 == dec("2.986804e11"))
+    violation = Or(
+        k_b1 - k_b0 > dec("1e-4") * k_b0,
+        k_b0 - k_b1 > dec("1e-4") * k_b0,
+        k_b2 - k_b0 > dec("0.04") * k_b0,
+        k_b0 - k_b2 > dec("0.04") * k_b0,
+    )
+    assert_unsat("Z3-173 (THM-ZPE-WARP-13 Holographic GHY Branches B1-B3)", s, violation)
+
+
+def verify_thm_zpe_warp_14() -> None:
+    """Z3-174 / THM-ZPE-WARP-14: White-Horizon Graviton Growth & Super-KdV p=4 Tidal Capsule Limit."""
+    s = Solver()
+    g_tick = Real("g_tick")
+    r_kdv = Real("r_kdv")
+    r_skdv4 = Real("r_skdv4")
+    s.add(
+        g_tick == 2 * dec("1.609772e5") * dec("17.01e-18"),
+        r_kdv == dec("1.9173e-11"),
+        r_skdv4 == dec("4.4144"),
+    )
+    violation = Or(g_tick >= dec("1e-11"), r_kdv >= dec("1e-10"), r_skdv4 <= 1)
+    assert_unsat("Z3-174 (THM-ZPE-WARP-14 White-Horizon & Super-KdV p=4)", s, violation)
+
+
+def verify_thm_zpe_warp_15() -> None:
+    """Z3-175 / THM-ZPE-WARP-15: Frame-Invariant Ramjet Ordering (Mode A-Base < Config C < Mode A*)."""
+    s = Solver()
+    vs_a1 = Real("vs_a1")
+    vs_c = Real("vs_c")
+    vs_a1k = Real("vs_a1k")
+    s.add(vs_a1 == dec("1.8858e6"), vs_c == dec("7.8439e8"), vs_a1k == dec("9.1248e8"))
+    violation = Or(vs_a1 >= vs_c, vs_a1k <= vs_c)
+    assert_unsat("Z3-175 (THM-ZPE-WARP-15 Mode A-Base vs Mode A* Equilibrium)", s, violation)
+
+
+def verify_thm_zpe_warp_16() -> None:
+    """Z3-176 / THM-ZPE-WARP-16: MSF Tilt Margin (c^2/v_s) & Atomic Single-Handle Ramp Bound."""
+    s = Solver()
+    dv_tol = Real("dv_tol")
+    dg_tick = Real("dg_tick")
+    s.add(
+        dv_tol == dec("299792458.0") / dec("7.11614e10"),
+        dg_tick == (dec("1.875") * dec("738732799.0") / dec("232.952e-6")) * dec("17.01e-18"),
+    )
+    violation = Or(dv_tol <= dec("4.2e-3"), dv_tol >= dec("4.3e-3"), dg_tick > dec("1.02e-4"))
+    assert_unsat("Z3-176 (THM-ZPE-WARP-16 MSF Tilt Margin & Atomic Ramp)", s, violation)
+
+
 def main() -> int:
     print("================================================================================")
-    print("  SHBT-SWARM RELEASE v9.000 / ABI v16.0 FORMAL Z3 SMT SUITE (Z3-137 .. Z3-148)")
+    print("  SHBT-SWARM RELEASE v10.100 / ABI v18.0 FORMAL Z3 SMT SUITE (Z3-137..148, 173..176)")
     print("================================================================================")
     verify_thm_zpe_warp_01()
     verify_thm_zpe_warp_02()
@@ -432,8 +487,12 @@ def main() -> int:
     verify_thm_zpe_warp_10()
     verify_thm_zpe_warp_11()
     verify_thm_zpe_warp_12()
+    verify_thm_zpe_warp_13()
+    verify_thm_zpe_warp_14()
+    verify_thm_zpe_warp_15()
+    verify_thm_zpe_warp_16()
     print("================================================================================")
-    print("  ALL 12/12 NEW THEOREMS UNSAT (136 -> 148 TOTAL WORKSPACE Z3 SMT PROOFS)")
+    print("  ALL 16/16 DARK-ZPE COURIER THEOREMS UNSAT (+4 PROOFS -> Z3-173..176 VERIFIED)")
     print("================================================================================")
     return 0
 

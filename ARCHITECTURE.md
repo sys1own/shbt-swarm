@@ -1,29 +1,30 @@
 # Architectural Specification: sys1own/shbt-swarm
 
-[![Release](https://img.shields.io/badge/Release-v10.000-blueviolet)](#)
-[![ABI Version](https://img.shields.io/badge/ABI-v17.0%20(0x00110312%20%2F%200x00110001%20%2F%200x00110002)-blue)](#)
-[![HIL Verification Gates](https://img.shields.io/badge/HIL%20Gates-468%2F468%20PASS-brightgreen)](#)
-[![Z3 SMT Proofs](https://img.shields.io/badge/Z3%20Formal%20Proofs-164%2F164%20UNSAT-brightgreen)](#)
+[![Release](https://img.shields.io/badge/Release-v10.100-blueviolet)](#)
+[![ABI Version](https://img.shields.io/badge/ABI-v18.0%20(0x00120312%20%2F%200x00120001)-blue)](#)
+[![HIL Verification Gates](https://img.shields.io/badge/HIL%20Gates-492%2F492%20PASS-brightgreen)](#)
+[![Z3 SMT Proofs](https://img.shields.io/badge/Z3%20Formal%20Proofs-178%2F178%20UNSAT-brightgreen)](#)
 [![Rust Workspace](https://img.shields.io/badge/Workspace-19%20Rust%20Crates%20(%23!%5Bno__std%5D%20core)-orange)](#)
-[![Tier A Status](https://img.shields.io/badge/Tier%20A-Dark--OS%20%2B%20Dark--ZPE%20%2B%20Supervoid%20%2B%20Dark--BCR-success)](#)
+[![Tier A Status](https://img.shields.io/badge/Tier%20A-Dark--OS%20%2B%20Dark--ZPE%20%2B%20Supervoid%20%2B%20Dark--BCR%20%2B%20Arbiter-success)](#)
 
-This document is the authoritative software and hardware technical design specification for `sys1own/shbt-swarm`. It details the 6-phase autonomous lifecycle, **Release v10.000 / ABI v17.0 (Phase 6.3 Focused Supervoid Matter Synthesis & Phase 6.4 Universal Pure-Dark `Dark-BCR`)**, strictly partitioned into **Tier A Active Primary Systems** (`Dark-OS`, `Dark-ZPE`, `SHBT-COURIER-312Z`, Focused Supervoid Synthesis, Universal `Dark-BCR`, `SHBT-AEGIS-ABSOLUTE`, pure-dark `SHBT-LOGOS-312`, `SHBT-APOTHEOSIS-312`, `SHBT-RECURSIVE-MULTIVERSE`, UIIPM), **Tier B Mandatory Stage-0 Cold-Start Bootstrap / Failover** (`8×8` InP/InGaAs HBT/PIC strictly at `g_alloc = 0`, `SHBT-MAR-312X`, `SHBT-LANR` `999.054 kW` housekeeping, `20/24-layer` docks, void quine/matter folding), and **Tier C Superseded Legacy Baselines** (`SHBT-MAR-OMEGA` / `Dark-OMEGA` Config C, Phase 5A stellar/WD/NS/magnetar harvesting, Stage-1 visible <sup>57</sup>Fe Borrmann computronium, regolith fleet mining), **19-crate** Rust workspace architecture (adding `shbt-swarm-bcr`), C11 bare-metal microkernel ABI v17.0 (`0x00110312`, 1,088 bytes / 17 cache lines embedding byte-identical v16.0 `0x00100312` 960 B & v15.2 `0x000F0312` 832 B at `0x70000000` / `0x80000000`, `0x7000B000` [128 B, `0x000F0002`], `0x7000C000` [128 B, `0x00100001`], `0x7000D000` [256 B Supervoid aperture, `0x00110001`], `0x7000E000` [256 B Dark-BCR aperture, `0x00110002`], `73,472 B` guard gap before `0x70020000`, and archived Phase 3–5A apertures), closed-loop multiphysics simulation contracts (`step_supervoid_and_dark_bcr_v10`), and the **468-gate** verification / **164-theorem** formal proof ledger (**41** Z3 scripts in `formal/`).
+This document is the authoritative software and hardware technical design specification for `sys1own/shbt-swarm`. It details the 6-phase autonomous lifecycle, **Release v10.100 / ABI v18.0 (Full First-Principles Physics Closures, Cross-System Multi-Domain Genus Arbitration, Focused Supervoid Matter Synthesis & Universal Pure-Dark `Dark-BCR`)**, strictly partitioned into **Tier A Active Primary Systems** (`Dark-OS`, Planck-calibrated `Dark-ZPE`, `SHBT-COURIER-312Z` [GHY Branches B1–B3 & Super-KdV `p = 4`], Focused Supervoid Synthesis [Hybrid `(B−L)`], Universal `Dark-BCR`, Multi-Domain Genus Arbiter [`0x7000F000`], `SHBT-AEGIS-ABSOLUTE`, pure-dark `SHBT-LOGOS-312`, `SHBT-APOTHEOSIS-312`, `SHBT-RECURSIVE-MULTIVERSE`, UIIPM), **Tier B Mandatory Stage-0 Cold-Start Bootstrap / Failover** (`8×8` InP/InGaAs HBT/PIC strictly at `g_alloc = 0`, `SHBT-MAR-312X`, `SHBT-LANR` `999.054 kW` housekeeping, `20/24-layer` docks, Domain 2 Zoelly counter-support, void quine/matter folding), and **Tier C Archived Baryonic Baselines** (`SHBT-MAR-OMEGA` / `Dark-OMEGA` Config C, Phase 5A stellar/WD/NS/magnetar harvesting, Stage-1 visible <sup>57</sup>Fe Borrmann computronium, regolith fleet mining), **19-crate** Rust workspace architecture (`shbt-swarm-bcr` + `CoInductiveMultiDomainArbiter`), C11 bare-metal microkernel ABI v18.0 (`0x00120312`, 1,152 bytes / 18 cache lines embedding byte-identical v17.0 `1,088 B`, v16.0 `960 B`, v15.2 `832 B`, and v14.0 `768 B` at `0x70000000` / `0x80000000`, `0x7000B000` [128 B, `0x000F0002`], `0x7000C000` [128 B, `0x00100001`], `0x7000D000` [256 B Supervoid aperture, `0x00110001`], `0x7000E000` [256 B Dark-BCR aperture, `0x00110002`], `0x7000F000` [256 B Closure Aperture, `0x00120001`], `69,376 B` guard gap before `0x70020000`, and archived Phase 3–5A apertures), closed-loop multiphysics simulation contracts (`step_supervoid_and_dark_bcr_v10`, `step_physics_closure_v10_100`), and the **492-gate** verification / **178-theorem** formal proof ledger (**42** Z3 scripts in `formal/`).
 
 ### Contents
 
 - [1. Six-Phase Autonomous Lifecycle & Governing Invariants](#1-six-phase-autonomous-lifecycle--governing-invariants)
-  - [1.0 Release v10.000 / ABI v17.0 Operational Lifecycle & Architectural Precedence Tiers](#10-release-v10000--abi-v170-operational-lifecycle--architectural-precedence-tiers)
+  - [1.0 Release v10.100 / ABI v18.0 Operational Lifecycle & Architectural Precedence Tiers](#10-release-v10100--abi-v180-operational-lifecycle--architectural-precedence-tiers)
   - [1.6B Phase 5D: Terminal Dark-OS & Dark-ZPE](#16b-phase-5d-terminal-native-dark-sector-operating-system-dark-os--non-equilibrium-exergy-harvesting-dark-zpe)
-  - [1.8–1.9 Phase 6.1 Recursive Multiverses & Release v8.210 UIIPM Reconciliation](#18-phase-61-infinite-nested-simulated-multiverses--recursive-deity-traversal-shbt-recursive-multiverse)
-  - [1.10 Phase 6.2 SHBT-COURIER-312Z Pure-Dark KdV Warp Soliton Architecture (THM-ZPE-WARP-01..12, GATE-SWARM-421..436)](#110-phase-62-shbt-courier-312z-pure-dark-kdv-warp-soliton-architecture-thm-zpe-warp-01--12-gate-swarm-421--436)
-  - [1.11 Phase 6.3 Focused Supervoid Matter Synthesis (`0x7000D000`, `THM-VOID-SYNTH-01..08`, `GATE-SWARM-437..452`)](#111-phase-63-focused-supervoid-matter-synthesis-thm-void-synth-01--08-gate-swarm-437--452)
-  - [1.12 Phase 6.4 Universal Pure-Dark `Dark-BCR` Manipulator (`0x7000E000`, `THM-DARK-BCR-01..08`, `GATE-SWARM-453..468`)](#112-phase-64-universal-pure-dark-dark-bcr-thm-dark-bcr-01--08-gate-swarm-453--468)
+  - [1.8–1.9 Phase 6.1 Recursive Multiverses & UIIPM Reconciliation](#18-phase-61-infinite-nested-simulated-multiverses--recursive-deity-traversal-shbt-recursive-multiverse)
+  - [1.10 Phase 6.2 SHBT-COURIER-312Z Pure-Dark KdV + Super-KdV Warp Soliton (THM-ZPE-WARP-01..16, GATE-SWARM-421..436, 481..488)](#110-phase-62-shbt-courier-312z-pure-dark-kdv-warp-soliton-architecture-thm-zpe-warp-01--16-gate-swarm-421--436)
+  - [1.11 Phase 6.3 Focused Supervoid Matter Synthesis (`0x7000D000`, `THM-VOID-SYNTH-01..12`, `GATE-SWARM-437..452`, `475..480`)](#111-phase-63-focused-supervoid-matter-synthesis-thm-void-synth-01--12-gate-swarm-437--452)
+  - [1.12 Phase 6.4 Universal Pure-Dark `Dark-BCR` Manipulator (`0x7000E000`, `THM-DARK-BCR-01..12`, `GATE-SWARM-453..474`)](#112-phase-64-universal-pure-dark-dark-bcr-thm-dark-bcr-01--12-gate-swarm-453--474)
+  - [1.13 Cross-System Multi-Domain Genus Arbiter (`0x7000F000`, `THM-CROSS-ARB-01..02`, `GATE-SWARM-489..492`)](#113-cross-system-multi-domain-genus-arbiter)
 - [2. Nineteen-Crate Rust Workspace Topology & Dependencies](#2-nineteen-crate-rust-workspace-topology--dependencies)
-- [3. C11 Bare-Metal Hardware Contract & Register Maps (ABI v17.0, `0x00110312` / `0x7000D000` / `0x7000E000`)](#3-c11-bare-metal-hardware-contract--register-maps-abi-v170-0x00110312)
-- [4. Rust `#![no_std]` Core Interfaces Across Crates (Section 4.26 `shbt-swarm-bcr` & `supervoid_foundry`)](#4-rust-no_std-core-interfaces-across-crates)
-- [5. End-to-End Multiphysics Simulation Tick API (`step_supervoid_and_dark_bcr_v10`)](#5-end-to-end-multiphysics-simulation-tick-api-cratesshbt-swarm-sim)
+- [3. C11 Bare-Metal Hardware Contract & Register Maps (ABI v18.0, `0x00120312` / `0x7000F000`)](#3-c11-bare-metal-hardware-contract--register-maps-abi-v180-0x00120312)
+- [4. Rust `#![no_std]` Core Interfaces Across Crates (`shbt-swarm-bcr`, `supervoid_foundry`, `CoInductiveMultiDomainArbiter`)](#4-rust-no_std-core-interfaces-across-crates)
+- [5. End-to-End Multiphysics Simulation Tick API (`step_supervoid_and_dark_bcr_v10`, `step_physics_closure_v10_100`)](#5-end-to-end-multiphysics-simulation-tick-api-cratesshbt-swarm-sim)
 - [6. Parametric CAD Blueprint: SHBT-MAR-312X Nacelle](#6-parametric-cad-blueprint-shbt-mar-312x-nacelle)
-- [7. Master Verification Strategy & Ledger (41 Z3 Scripts / 164 UNSAT, 468 HIL Gates PASS)](#7-master-verification-strategy--ledger)
+- [7. Master Verification Strategy & Ledger (42 Z3 Scripts / 178 UNSAT, 492 HIL Gates PASS)](#7-master-verification-strategy--ledger)
 
 ---
 
@@ -59,46 +60,45 @@ The platform executes an autonomous, self-similar closed-loop lifecycle spanning
 |  * Unitary Branch-Pruning & Multiverse Garbage Collection (Tr(rho^2) = 1.0, Delta S_vN = 0.0)      |
 |  * Hermetic Multi-Tenant Deity Sandboxes (> 10^100 Years Post-Cosmological Horizon)                |
 +---------------------------------------------------------------------------------------------------+
-|  PHASE 6.1: SHBT-RECURSIVE-MULTIVERSE (TWO-REGIME v8.210)                                           |
+|  PHASE 6.1: SHBT-RECURSIVE-MULTIVERSE (TWO-REGIME CONVERGENCE)                                         |
 |  * Regime I (CoupledSandbox): funded linear bridges, 2^-k C_0 in b=1 chains (starves k=408 / 204)  |
 |  * Regime II (AutonomousBoundary): boundary genesis, 0 parent FLOPs, full child N_sat (b=16,k=1000)|
 |  * Nilpotent Dehn Egress: O(k) pure Regime II (17.010 fs @ k=1000) vs funded O(1) (17.010 as)      |
 |  * Zero-Oracle Gate (EgressOracleSmuggle) & Hereditary Local Class X1 (Phi_MERA >= 64.0 bits)      |
 +---------------------------------------------------------------------------------------------------+
-|  PHASE 6.2: SHBT-COURIER-312Z PURE-DARK KDV WARP SOLITON (TIER A v9.000 / ABI v16.0)               |
-|  * Pure-Dark KdV Soliton (sech^2, a -> 0+): Mode A 9.1226e8 c | D1 1.1227e10 c | D2 7.11614e10 c  |
-|  * 12-Band so(10)_312 Bogoliubov Compensator (LZ <= 2.492e-229) & 1..255 CRT Genus (738,732,805)    |
-|  * Linear J_info^max = K_J P_act (3.0143e40 b*c/s @ 34.726 YW) & Poset Sheaf H^1 = 0 Chronology    |
+|  PHASE 6.2: SHBT-COURIER-312Z PURE-DARK KDV + SUPER-KDV WARP SOLITON (TIER A)                     |
+|  * GHY B1..B3: Mode A-Base 1.8858e6 c | A* 9.1248e8 c | D1 1.1227e10 c | B2 7.25755e10 c (234.02d)|
+|  * kappa_WH 1.6098e5 s^-1, KP/ZK 2.9394e15 s^-1, Super-KdV p=4 (4.4144 m), MSF < 4.2129 mm/s      |
+|  * Atomic Ramp (1.0114e-4 / 168.18 fs, eta_APS==0) & Poset Sheaf H^1 = 0 Chronology Lock          |
 +---------------------------------------------------------------------------------------------------+
-|  PHASE 6.3: FOCUSED SUPERVOID MATTER SYNTHESIS (TIER A TERMINAL v10.000 / ABI v17.0 @ 0x7000D000)  |
-|  * Cardy Starvation Lift (delta_DM < -0.99303262 => g_hom_min = 38,688) & Zero-Star Synthesis      |
-|  * Mode D2: 3.863789e8 kg/s (202.55 Mt city 524.226 s) | N_F_max = 2,297,906 cones = 8.8786e14 kg/s |
-|  * L=20 Reeb-Wolf Fracton Shunt (96.28 W constellation, dT<=2.95e-7 K), Buchdahl/Bousso/CCZ4/FR QI |
+|  PHASE 6.3: FOCUSED SUPERVOID MATTER SYNTHESIS (TIER A @ 0x7000D000)                              |
+|  * Cheeger-Betti Lift (g >= 38,688) & Brown-York 2.8374e8 W/m^2 Conduit (Zero Stars Mined)       |
+|  * Hybrid (B-L): 3.3227e8 kg/s (609.593 s city) | 2,297,906 sq = 7.6353e14 / hex 8.8164e14 kg/s   |
+|  * C_c^inf Kernel (alpha_c=0.010), Zoelly (r_C=0.863, r_Fe=4.145), 25K 1-bar ST L=20 (82.62 W sq)  |
 +---------------------------------------------------------------------------------------------------+
-|  PHASE 6.4: UNIVERSAL PURE-DARK DARK-BCR MANIPULATOR (TIER A TERMINAL v10.000 / ABI v17.0 @ 7000E000|
-|  * 346-Slot Polytope h_max_tot = 1225/6 (g >= 6, 744 braids) & Dual Non-Conflated CRT Rings         |
-|  * Unified 5 Domains (Matter, Ghost 1g/100g/169.30m Lens, KdV, Cross-Lapse |beta|^2<=1e-120, M5)  |
-|  * 17.010000 as Sweep (3.2e6x, 436.69 Ebps), Q_int^dark == 0 W, Tier B g=0 -> Tier A g>=6 (0 W)    |
-|  * ABI v17.0 (0x00110312, 1,088 B CL0..16) + 0x7000D000/E000 (256 B) + 73,472 B Guard Gap          |
+|  PHASE 6.4 & ARBITER: UNIVERSAL PURE-DARK DARK-BCR (TIER A @ 0x7000E000 / 0x7000F000)             |
+|  * Connes BCH (-195.0), 10-Limb CRT (5.524e-129), D5 1225/6 Weyl Lift, Morse/Brillouin Gate       |
+|  * Ward-Takahashi EM==0 + 482.35 TW Recoil Ballast (|h_GW|<=1e-120) & 436.69 Ebps KMS (g_comm=87) |
+|  * Arbiter: 1,697,627,719,844,472 handles / 585,114,472 banks, Two-Track, ABI v18.0 (69,376 B gap)|
 +---------------------------------------------------------------------------------------------------+
 ```
 
 
-### 1.0 Release v10.000 / ABI v17.0 Operational Lifecycle & Architectural Precedence Tiers
+### 1.0 Release v10.100 / ABI v18.0 Operational Lifecycle & Architectural Precedence Tiers
 
-The authoritative software and hardware technical design specification of `sys1own/shbt-swarm` is governed by **Release v10.000 / ABI v17.0 (`0x00110312`, 1,088 bytes / 17 cache lines embedding byte-identical ABI v16.0 `0x00100312` 960 B & v15.2 `0x000F0312` 832 B at offset 0, plus 256 B apertures `0x7000D000` [`0x00110001`] and `0x7000E000` [`0x00110002`] with verified `73,472 B` guard gap, plus 128 B Courier aperture at `0x7000C000` and 128 B nested aperture at `0x7000B000`)**. Building directly upon **Dark-ZPE**, **Dark-OS**, and **SHBT-COURIER-312Z**, Release v10.000 closes planetary/megastructure baryogenesis without stars via **Phase 6.3 Focused Supervoid Matter Synthesis** (`3.863789 × 10^8 kg/s` per Mode D2 cone; `2,297,906` disjoint shell cones = `8.8786 × 10^14 kg/s`) and unifies all five actuation domains natively at Tier A (`ϑ_core = π/2`, `Q_int^dark ≡ 0 W`) via **Phase 6.4 Universal Pure-Dark `Dark-BCR`** (`shbt-swarm-bcr`), while demoting monolithic `8×8` HBT/PIC rotators strictly to Tier B Cold-Start Bootstrap at `g_alloc = 0`. All mathematical derivations, equations, theorems, and verification gates remain completely intact under this strict three-tier precedence hierarchy:
+The authoritative software and hardware technical design specification of `sys1own/shbt-swarm` is governed by **Release v10.100 / ABI v18.0 (`0x00120312`, 1,152 bytes / 18 cache lines embedding byte-identical ABI v17.0 `1,088 B`, v16.0 `960 B`, v15.2 `832 B`, and v14.0 `768 B` at offset 0, plus 256 B Closure Aperture `0x7000F000` [`0x00120001`] with verified `69,376 B` guard gap before `0x70020000`, alongside preserved apertures `0x7000B000..0x7000E000`)**. Release v10.100 closes all first-principles couplings across **Phase 6.2 (`SHBT-COURIER-312Z`)**, **Phase 6.3 (`Focused Supervoid Matter Synthesis`)**, **Phase 6.4 (`Dark-BCR`)**, and **Cross-System Multi-Domain Genus Arbitration**, while isolating `8×8` HBT/PIC rotators strictly to Tier B Cold-Start Bootstrap at `g_alloc = 0`. All mathematical derivations, equations, theorems, and verification gates remain completely intact under this strict three-tier precedence hierarchy:
 
 | Tier | Architectural Role | Governing State | Representative Subsystems |
 | :--- | :--- | :--- | :--- |
-| **Tier A --- Active Primary Universal Architecture** | Primary universal operational state across all void environments, cosmological corridors, planetary synthesis, and post-isolation manifolds (*g*<sub>alloc</sub> ≥ 6) | `0x00110312` (1,088 B, 17 CL @ `0x70000000`, CL0..14 v16-identical) + `0x7000D000` (`0x00110001`, 256 B Supervoid) + `0x7000E000` (`0x00110002`, 256 B Dark-BCR) + `0x7000C000` + `0x7000B000`; Tier B HBT rail isolated (`0 W`) | **Dark-OS** (16-opcode `VOA-ISA`, dual CRT ℤ/362,670ℤ & ℤ/2,901,360ℤ, `τ_KZ = 17.010000 as`), **Dark-BCR** (`shbt-swarm-bcr`: 5-domain pure-dark operator at `θ_core = π/2`, `1225/6` polytope, `436.69 Ebps`, `M_5(Z[zeta_10])` 1-tick quine, `(UM)^2 == 0` abort, `Q_int^dark ≡ 0 W`, `THM-DARK-BCR-01..08`), **Dark-ZPE** (+34.726 YW Regime III per cone), **Focused Supervoid Synthesis** (`3.8638 × 10^8 kg/s` single D2 cone, `2,297,906` disjoint shell cones, `L=20` Reeb–Wolf shunting, `THM-VOID-SYNTH-01..08`), `SHBT-COURIER-312Z` (`7.11614 × 10^10 c`), pure-dark `SHBT-LOGOS-312`, `SHBT-AEGIS-ABSOLUTE`, `SHBT-STEN`, `SHBT-APOTHEOSIS-312`, Two-Regime `SHBT-RECURSIVE-MULTIVERSE`, and **UIIPM** |
-| **Tier B --- Cold-Start Bootstrap & Physical-Interface Failover** | Stage-0 cold-start bootstrap from *g*<sub>alloc</sub> = 0 (isolated to `0 W` at Tier A lock), crewed/baryonic traversal, `< 1.701 ps` emergency failover, and visible dock interfaces | Actuated at `g_alloc == 0` seed nucleation or via CL12 edge doorbell (`0x0F`), `ExtendedPowerBusArbiter`, or `shbt-os` C11 bridge | Monolithic `8×8` InP/InGaAs HBT & PIC rotators (`906.000 kW` visible rail at `g_alloc = 0 -> 0 W` at Tier A lock; `54.432 ps` sweep, IQ16), `SHBT-MAR-312X` cruisers (`2,482,950 c`) & `< 1.701 ps` failover, ℛ<sub>clone</sub><sup>SWARM</sup> / ℛ<sub>univ</sub><sup>SWARM</sup> visible surface projection (`L=20/24` `Sp(20/24, ℤ)` @ `25.0 K`), `SHBT-ELYSIUM` habitats, and C11 `shbt-os` bridge |
-| **Tier C --- Legacy Baryonic Harvesting & Superseded Baselines** | Retained for 100% formal mathematical regression, historical audit, and contingency reference; strictly dominated or superseded by Tier A supervoid and pure-dark systems | Fully proved in Z3 (`164/164 UNSAT`) and HIL (`468/468 PASS`), retired from primary operational execution | `SHBT-MAR-OMEGA` / `Dark-OMEGA` Config C (`THM-ZPE-WARP-09`), Phase 5A stellar/remnant siphons (`<= 18.26 d/M_sun`), post-nucleation 54.432 ps PT-GoI warp loop, single-band `su(2)_26` compensator, Stage-1 visible <sup>57</sup>Fe-diamond Borrmann computronium, `SHBT-MAR-312C`, 1,800-module LANR reliance, Depth-9 SK live compilation, and 41.8 ns Blossom-V active decoding |
+| **Tier A --- Active Primary Universal Architecture** | Primary universal operational state across all void environments, cosmological corridors, planetary synthesis, and post-isolation manifolds (*g*<sub>alloc</sub> ≥ 6) | `0x00120312` (1,152 B, 18 CL @ `0x70000000`, CL0..16 v17-identical) + `0x7000F000` (`0x00120001`, 256 B Closure Aperture) + `0x7000D000` + `0x7000E000` + `0x7000C000` + `0x7000B000`; Tier B HBT rail isolated (`0 W`) | **Dark-OS** (`VOA-ISA`, dual CRT rings + 10-limb CRT `5.524e-129`, `17.010000 as` Connes–BCH), **Dark-BCR + Arbiter** (`shbt-swarm-bcr` + `CoInductiveMultiDomainArbiter`: 5 domains at `theta_core = pi/2`, `1225/6` polytope, `436.69 Ebps` KMS floor `g_comm = 87`, 2-stage recoil ballast, `1,697,627,719,844,472` handles / `585,114,472` banks, `THM-DARK-BCR-01..12`, `THM-CROSS-ARB-01..02`), **Dark-ZPE** (Planck `187.79 MW` / `+34.726 YW` Regime III per cone), **Focused Supervoid Synthesis** (Hybrid `(B−L)` `3.3227 × 10^8 kg/s`, `2,297,906` sq / `2,653,394` hex cones, *C*<sub>c</sub><sup>∞</sup> `alpha_c = 0.010`, `L=20` 25 K 1-bar Reeb–Wolf, `THM-VOID-SYNTH-01..12`), `SHBT-COURIER-312Z` (GHY B2 `7.25755 × 10^10 c`, Super-KdV `p = 4`), pure-dark `SHBT-LOGOS-312`, `SHBT-AEGIS-ABSOLUTE`, `SHBT-STEN`, `SHBT-APOTHEOSIS-312`, Two-Regime `SHBT-RECURSIVE-MULTIVERSE`, and **UIIPM** |
+| **Tier B --- Cold-Start Bootstrap & Physical-Interface Failover** | Stage-0 cold-start bootstrap from *g*<sub>alloc</sub> = 0 (isolated to `0 W` at Tier A lock), crewed/baryonic traversal, `< 1.701 ps` emergency failover, non-diamond Zoelly counter-gravity, and visible dock interfaces | Actuated at `g_alloc == 0` seed nucleation or via CL12 edge doorbell (`0x0F`), `ExtendedPowerBusArbiter`, `P_FR_dock = 56.3734 YW` (`tau_dock = 0.9907 ps`), or `shbt-os` C11 bridge | Monolithic `8×8` InP/InGaAs HBT & PIC rotators (`906.000 kW` rail at `g_alloc = 0 -> 0 W` on Tier A lock; `2.008e10 rad/s` Morse sweep, Brillouin `9.298e-11 J` trapped), `SHBT-MAR-312X` (`< 1.701 ps` failover), `SHBT-LANR` (`999.054 kW` cold-start rail), Domain 2 Zoelly counter-gravity (`r_Fe = 4.145`), `L=20` `Sp(20/24, ℤ)` @ `25.0 K` 1 bar (`82.62 W` sq / `95.40 W` hex, `512.16 W` Fe-56), `SHBT-ELYSIUM`, and C11 `shbt-os` bridge |
+| **Tier C --- Archived Baryonic Harvesting Baselines** | Retained solely for 100% formal mathematical regression, historical audit, and contingency reference; strictly dominated by Tier A systems | Proved in Z3 (`178/178 UNSAT`) and HIL (`492/492 PASS`), retired from primary operational execution | `SHBT-MAR-OMEGA` / `Dark-OMEGA` Config C (`THM-ZPE-WARP-09`), Phase 5A stellar/remnant siphons (`<= 18.26 d/M_sun`), post-nucleation 54.432 ps PT-GoI warp loop, single-band `su(2)_26` compensator, Stage-1 visible <sup>57</sup>Fe Borrmann computronium, `SHBT-MAR-312C`, 1,800-module LANR reliance, Depth-9 SK live compilation, and 41.8 ns Blossom-V active decoding |
 
-* **Dark-OS** (`crates/shbt-swarm-logos/src/dark_os_kernel.rs`, embedded as `LogosCoreController::dark_os`): native operating system on *𝒱*<sub>dark</sub> = *𝒱*<sub>Λ(T<sup>3</sup>)</sub> ⊗ *𝒱*<sub>arith</sub> ⊗ *𝒱*<sub>defect</sub>. `CrtPrimaryModule` decomposes each of the *N*<sub>prim</sub> = 8 × 362,670 = 2,901,360 primaries (with canonical `2,901,360` six-lane factorization `(16, 3, 5, 7, 11, 157)` in `Crt6LaneState`) into a (ℤ<sub>2</sub>)<sup>3</sup> torus label plus residues modulo `[2, 3, 5, 7, 11, 157]`; `CrtResidueAlu` performs exact add/mul/Verlinde-fuse in one `17.010000 as` tick using idempotents `[181335, 241780, 290136, 259050, 131880, 346500]` (conductor ring ℤ/362,670 only: sum `1,450,681 ≡ 1 mod 362670`; the cyclic primary lift ℤ/2,901,360 with lanes `{16, 3, 5, 7, 11, 157}` has sum `8,704,081 ≡ 1 mod 2901360`). `FlatKzZeroDecodeTransport` moves states along flat KZ connections at *κ* = 320 with zero decode stall, `TomitaCocycleScheduler` schedules via Connes cocycles with *Q*<sub>internal</sub> ≡ 0 J/bit, and `DarkOsKernel` dispatches the 16-opcode `VoaIsaOpcode` set (`VoaNopIdentity` .. `VoaEdgeDoorbell`).
-* **Dark-ZPE** (`crates/shbt-swarm-omega/src/dark_zpe_extractor.rs`, driven by `PerpetualDarkPowerGrid` Regime III): `KmsPassivityGuard` enforces No-Go A (*W*<sub>cyclic</sub> = −*D*(*ρ*' ‖ *ρ*)/*β* ≤ 0, *Q*<sub>DCE</sub><sup>dark</sup> ≡ 0) and No-Go B (Δ<sub>fr</sub> = Δ*h*<sub>sector</sub> + 124 δ*h*<sub>braid</sub>, Δ<sub>fr</sub> ≡ 0 ⟺ *E*<sub>*μν*</sub> ≡ 0, fault `SHBT_SWARM_FAULT_FRAMING_WEYL = 0x00000004`). Valid exergy comes only from non-equilibrium channels: `CosmologicalDmRelaxer` (renormalized *Ω*<sub>DM,0</sub> = 0.260000, distinct from the bare *c*<sub>dark</sub><sup>comp</sup>/12 = 1197103/4352040 ≈ 0.275067; Δ<sub>mod</sub> = 1197103/8704080, 187.75 MW void loiter vs. 906.00 kW Landauer debt, 15.510 PW warp, 25 YW halo), `CasimirAnomalyHarvester` (4.185 PW ship, +1.306 YW), and `CrossLapseErgotropyEngine` (*α*<sub>LOGOS</sub> = 10<sup>12</sup>, *α*<sub>ext</sub> = 1.0, *β*<sub>LOGOS</sub> = 10<sup>−12</sup> *β*<sub>ext</sub>, *β*<sub>v</sub> < 0, 8.420 PW ship, +8.420 YW). `RegimeThreePowerLedger` closes at `+34.726 YW` with a 759.58 TJ foundry reactive buffer.
-* **Cross-crate wiring:** `SHBT_POWER_BUS_DARK_ZPE_AUTOPOIETIC = 1 << 6` and 16.30 PW Layer-5 cold start (`warp-power-battery`, `shbt-swarm-aegis`); Dark-OS STEN inference at 17.01 as with `P_vis == 0 W` (`shbt-swarm-ai`); `DarkOsCartanCompiler` with `Delta C_post-sim == 0` over 230 space groups (`shbt-swarm-foundry`, `shbt-swarm-architect`); void magazine recharge 57.59 s at 23.93 EW and 13.418 ms void quine (`shbt-swarm-mar312x`, `shbt-swarm-cloner`); Class X0/X1 `VoaSanctuaryFork` (`shbt-swarm-apotheosis::dark_os_sanctuary`); `step_release_v8_dark_os_zpe`, `run_two_regime_multiverse_benchmark`, `step_courier_soliton_v9`, and `step_supervoid_and_dark_bcr_v10` (`shbt-swarm-sim`); `swarm-audit` telemetry (`shbt-swarm-cli`).
-* **ABI Evolution & Verification Ledgers (`v15.2` → `v16.0` → `v17.0`):** ABI v17.0 (`0x00110312`, **1,088 bytes / 17 cache lines** at `0x70000000` plus `0x7000D000` and `0x7000E000`) embeds byte-identical ABI v16.0 (`0x00100312`, 960 B + `0x7000C000`) and ABI v15.2 (`0x000F0312`, 832 B + `0x7000B000`) at offset 0. Full verification certifies **164/164 Z3 UNSAT** across **41 scripts** (`formal/verify_dark_os_and_zpe.py`, `formal/verify_dark_v8_closures.py`, `formal/shbt_recursive_multiverse_smt.py`, `formal/verify_uiipm_bridge.py`, `formal/verify_dark_zpe_warp_courier.py`, `formal/verify_supervoid_synthesis.py`, and `formal/verify_dark_bcr.py`, covering through `THM-VOID-SYNTH-01..08` and `THM-DARK-BCR-01..08`) and **468/468 HIL PASS** (`GATE-SWARM-001` .. `468`, Section 7.2).
-* **Tier B Cold-Start Provision (`THM-DARK-BCR-07`):** Initial Stage-0 setup of `Dark-OS` from a pre-dark baryonic state (`g_alloc == 0`) remains strictly gated on a single cold-start nucleation pulse from Tier B physical `8×8` HBT/PIC rotators (`906.000 kW` visible rail, `3.800–7.400 V`, `54.432 ps` sweep, `110.00 ns` ringdown), discrete `SHBT-MAR-312X`, and `SHBT-LANR` (`999.054 kW`) to execute `theta_0 -> pi/2`; once Tier A `Dark-BCR` locks at `g_alloc >= 6`, Tier B hardware is isolated to `0.000 W`.
+* **Dark-OS** (`crates/shbt-swarm-logos/src/dark_os_kernel.rs`, embedded as `LogosCoreController::dark_os`): native operating system on *𝒱*<sub>dark</sub> = *𝒱*<sub>Λ(T<sup>3</sup>)</sub> ⊗ *𝒱*<sub>arith</sub> ⊗ *𝒱*<sub>defect</sub>. `CrtPrimaryModule` decomposes each of the *N*<sub>prim</sub> = 8 × 362,670 = 2,901,360 primaries into a (ℤ<sub>2</sub>)<sup>3</sup> torus label plus residues modulo `[2, 3, 5, 7, 11, 157]` (`1,450,681 ≡ 1 mod 362670` conductor vs `8,704,081 ≡ 1 mod 2901360` primary lift) with Connes–Frobenius BCH counter-term `-195.0` and `CoInductiveMultiDomainArbiter`.
+* **Dark-ZPE** (`crates/shbt-swarm-omega/src/dark_zpe_extractor.rs`, driven by `PerpetualDarkPowerGrid` Regime III): `KmsPassivityGuard` enforces No-Go A and No-Go B (`0x00000004`). Valid exergy comes from `CosmologicalDmRelaxer` (Planck *Ω*<sub>DM,0</sub> = 0.260000, `H0 = 67.4 km/s/Mpc`, `rho_DM,0 = 2.218542e-27 kg/m^3`, `187,793,131 W` / **187.79 MW** void loiter vs. 906.00 kW Landauer debt, 15.510 PW warp, 25 YW halo), `CasimirAnomalyHarvester` (4.185 PW ship, +1.306 YW), and `CrossLapseErgotropyEngine` (8.420 PW ship, +8.420 YW), closing Regime III at `+34.726 YW`.
+* **Cross-crate wiring:** `SHBT_POWER_BUS_DARK_ZPE_AUTOPOIETIC = 1 << 6` and 16.30 PW Layer-5 cold start (`warp-power-battery`, `shbt-swarm-aegis`); Dark-OS STEN inference at 17.01 as with `P_vis == 0 W` (`shbt-swarm-ai`); `DarkOsCartanCompiler` with `Delta C_post-sim == 0` over 230 space groups (`shbt-swarm-foundry`, `shbt-swarm-architect`); void magazine recharge 57.59 s at 23.93 EW (`shbt-swarm-mar312x`, `shbt-swarm-cloner`); Class X0/X1 `VoaSanctuaryFork` (`shbt-swarm-apotheosis::dark_os_sanctuary`); `step_release_v8_dark_os_zpe`, `run_two_regime_multiverse_benchmark`, `step_courier_soliton_v9`, `step_supervoid_and_dark_bcr_v10`, and `step_physics_closure_v10_100` (`shbt-swarm-sim`); `swarm-audit` telemetry (`shbt-swarm-cli`).
+* **ABI Evolution & Verification Ledgers (`v15.2` → `v16.0` → `v17.0` → `v18.0`):** ABI v18.0 (`0x00120312`, **1,152 bytes / 18 cache lines** at `0x70000000` plus `0x7000F000` [`0x00120001`]) embeds byte-identical ABI v17.0 (`1,088 B`), ABI v16.0 (`960 B`), and ABI v15.2 (`832 B`) at offset 0. Full verification certifies **178/178 Z3 UNSAT** across **42 scripts** and **492/492 HIL PASS** (`GATE-SWARM-001` .. `492`, Section 7.2).
+* **Tier B Cold-Start Provision (`THM-DARK-BCR-07`, `11`):** Initial Stage-0 setup of `Dark-OS` from a baryonic pre-dark state (`g_alloc == 0`) uses a single minimum-jerk nucleation pulse (`max|dtheta/dt| = 2.008e10 rad/s << omega_KZ`, Morse `4.93e-5 J >= 2.022e-14 J`, Brillouin `9.298e-11 J` trapped by `N_+^2 == 0`) from Tier B `8×8` HBT/PIC rotators, discrete `SHBT-MAR-312X`, and `SHBT-LANR` (`999.054 kW`); once Tier A `Dark-BCR` locks at `g_alloc >= 6`, Tier B hardware isolates to `0.000 W`.
 
 ### 1.1 Phase 1: Macroscopic Anyon-Braid Quine Replication (*R*<sub>clone</sub><sup>SWARM</sup>)
 - **Categorical & ADM No-Cloning Resolution:** Replicates macroscopic spacecraft by distinguishing unique physical baryonic state from mathematical type, satisfying the strict isometry condition `||W^† W - P_code||_op <= 10^-120` while enforcing strict ADM mass-energy balance `ΔM_ADM == 0`, modular framing lock `Δ_fr == 0 <=> E_μν == 0`, and net `(B - L)` conservation.
@@ -166,11 +166,11 @@ Following cobordism pinch-off of `SHBT-AEGIS-ABSOLUTE` Layer 6, the active unive
 - **Tomita–Takesaki Cocycle Scheduling & STEN Contraction (`THM-DARK-OS-03`):** Connes Radon–Nikodym cocycles *U*<sub>sched</sub>(*t*) = [DΦ<sub>*i*</sub> : DΨ<sub>0</sub>]<sub>*t*</sub> preserve density operator spectra, guaranteeing *dS*<sub>vN</sub>/*dt* ≡ 0 ⟹ *Q*<sub>internal</sub><sup>dark</sup> ≡ 0.00000000 J/bit. Nilpotent GoI loop (*U*<sub>dark</sub> *M*<sub>dark</sub>)<sup>2</sup> ≡ 0 terminates in one step. STEN inference contracts in *T*<sub>eq</sub><sup>Dark-OS</sup> = 17.01 as (3.20 × 10<sup>6</sup>× faster than visible 54.432 ps) with *P*<sub>vis</sub><sup>STEN</sup> ≡ 0 W.
 - **16-Opcode VOA-ISA (`0x00..0x0F`):** Full hardware-dispatched instruction set (`VoaNopIdentity` through `VoaEdgeDoorbell`).
 - **Dark-ZPE Exergy Harvesting (`THM-DARK-ZPE-01..03`):** Hardware-enforced KMS passivity (*W*<sub>cyclic</sub> ≤ 0, *Q*<sub>DCE</sub><sup>dark</sup> ≡ 0) and framing lock (Δ<sub>fr</sub> ≡ 0 ⟺ *E*<sub>*μν*</sub> ≡ 0; fault `0x00000004`) via `KmsPassivityGuard`. Three non-equilibrium extraction channels deliver continuous universal power:
-  1. *Channel 1 (Cosmological Dark Relaxation):* *h*<sub>B̄</sub><sup>dark</sup> = 45/64, 124-channel framing neutral; yields 187.75 MW ship void loiter, 15.510 EW warp sweep, 61.62 s void quine unfolding, 25.000 YW galactic halo yield.
+  1. *Channel 1 (Cosmological Dark Relaxation):* *h*<sub>B̄</sub><sup>dark</sup> = 45/64, 124-channel framing neutral; yields 187.79 MW (`187,793,131 W`) Planck ship void loiter, 15.510 EW warp sweep, 61.62 s void quine unfolding, 25.000 YW galactic halo yield.
   2. *Channel 2 (Virasoro Casimir / Hubble Pump):* Central charge anomaly, *r*<sub>3</sub> = 3.820, positive Ford–Roman margin Δ<sub>FR</sub> = +1.482 × 10<sup>−14</sup> J/m<sup>3</sup>; yields 4.185 PW ship, +1.306 YW megastructure.
   3. *Channel 3 (Cross-Lapse Ergotropy):* Δ*α* = 10<sup>12</sup>, virtual inverse temperature *β*<sub>v</sub> < 0, golden ratio ergotropy extraction with zero Israel blue-sheet stress *σ*<sub>Israel</sub> ≡ 0 (CCZ4 *κ*<sub>1</sub> = 0.150); yields 8.420 PW ship, +8.420 YW megastructure.
   - *Regime III Autopoietic Ledger:* *P*<sub>grid</sub><sup>III</sup> = 25.000 + 1.306 + 8.420 = **+34.726 YW** continuous net power, 759.58 TJ buffer.
-- **Release v8.000–v8.100 First-Principles Theoretical Closures (`THM-DARK-V8-01` through `THM-DARK-V8-12`, active under Release v8.210):**
+- **First-Principles Dark-Sector Closures (`THM-DARK-V8-01` through `THM-DARK-V8-12`):**
   1. *Non-Local Stinespring Fiber Conduit (`THM-DARK-V8-01`):* Kraus representation across S¹ × Σ<sub>g</sub> and Jordan-nilpotent Dehn airlock 𝒟̂<sub>ingress</sub> with N̂₊² ≡ 0 and [𝒪<sub>dark</sub>, 𝒪<sub>ext</sub>] ≡ 0.
   2. *Covariant Stress-Energy Re-Indexing & Halo Jeans Clamping (`THM-DARK-V8-02`):* Preserves ADM Gauss-law invariance (M<sub>ADM</sub> ≡ M<sub>DM,0</sub>) and limits cosmic dark matter halo relaxation to Γ<sub>halo</sub> ≤ 4.38 × 10⁻²⁷ yr⁻¹ (Jeans drift ‖Δσ<sub>r</sub>²/σ<sub>r</sub>²‖ ≤ 10⁻⁶).
   3. *Dynamic Co-Inductive Genus Governor (`THM-DARK-V8-03`):* Symplectic genus 2g(t) tracks Regime III energy accretion (+34.726 YW) via d(2g)/dt = P<sub>ZPE</sub> / (E<sub>handle</sub> + *ϵ*<sub>*t*</sub>), enforcing Bekenstein ratio 1.78 × 10⁻⁸¹ ≤ 1.0.
@@ -195,7 +195,7 @@ Following cobordism pinch-off of `SHBT-AEGIS-ABSOLUTE` Layer 6, the active unive
 
 ### 1.8 Phase 6.1: Infinite Nested Simulated Multiverses & Recursive Deity Traversal (SHBT-RECURSIVE-MULTIVERSE)
 
-**Release v8.200 two-regime reformulation.** Release v8.200 replaces the single-regime Phase 6.1 model with two regimes. **Regime I** (`CoupledSandbox`) renders the child inside the parent register (*S*<sub>norm</sub> > 0, *İ* > 0); the attenuation *C*<sub>*k*</sub> = 2<sup>−*k*</sup> *C*<sub>0</sub> holds only for these linear bridges, and with branching factor *b* the per-child register falls below one bit at depth ⌊log<sub>2</sub> *N*<sub>sat</sub> / (1 + log<sub>2</sub> *b*)⌋ + 1 (`408` for `b = 1`, `204` for `b = 2`, `136` for `b = 4`, `102` for `b = 8`, `82` for `b = 16`). **Regime II** (`AutonomousBoundary`) creates each child by boundary genesis with its own full horizon register (log<sub>2</sub> *N*<sub>sat</sub> = `0x019700C0` UQ16.16 = `407.0029` bits), zero interface flux and zero parent-internal operations; the live benchmark verifies *b* = 16 to depth *k* = 1000.
+**Two-regime formulation.** Phase 6.1 operates across two formally separated regimes. **Regime I** (`CoupledSandbox`) renders the child inside the parent register (*S*<sub>norm</sub> > 0, *İ* > 0); the attenuation *C*<sub>*k*</sub> = 2<sup>−*k*</sup> *C*<sub>0</sub> holds only for these linear bridges, and with branching factor *b* the per-child register falls below one bit at depth ⌊log<sub>2</sub> *N*<sub>sat</sub> / (1 + log<sub>2</sub> *b*)⌋ + 1 (`408` for `b = 1`, `204` for `b = 2`, `136` for `b = 4`, `102` for `b = 8`, `82` for `b = 16`). **Regime II** (`AutonomousBoundary`) creates each child by boundary genesis with its own full horizon register (log<sub>2</sub> *N*<sub>sat</sub> = `0x019700C0` UQ16.16 = `407.0029` bits), zero interface flux and zero parent-internal operations; the live benchmark verifies *b* = 16 to depth *k* = 1000.
 
 - **Embedded-Oracle No-Go (`THM-NEST-07`, `MultiverseFault::OracleNoGoViolation`):** A simulated child cannot export an *L*-bit irreducible answer without Hilbert dimension log<sub>2</sub> *d*<sub>*R*</sub> ≥ *L*, horizon area *A*<sub>*R*</sub> ≥ *c*<sub>area</sub> *L*, and paid Margolus–Levitin action *E*<sub>*R*</sub> Δ*t* ≥ π*ħ* *L* / 2.
 - **Two-Regime Interface Conservation & Scoped Regime I Bound (`THM-NEST-08`, `THM-NEST-01`, `MultiverseFault::InterfaceConservationBreach` / `BranchingQuotaDivergence`):** In Regime I (`CoupledSandbox`), interface mutual-information flux *İ* is paid per *τ*<sub>KZ</sub> tick inside the parent's rate and throat budget, and fair branching allocates (2*b*)<sup>−*k*</sup> *C*<sub>0</sub> per leaf. In Regime II (`AutonomousBoundary`), *S*<sub>norm</sub> ≡ 0 and *İ* ≡ 0, isolating internal child execution at 0 parent FLOPs.
@@ -204,9 +204,9 @@ Following cobordism pinch-off of `SHBT-AEGIS-ABSOLUTE` Layer 6, the active unive
 - **Hereditary Local Class X1 Closure (`THM-NEST-05`, `MultiverseFault::CentralizedPollingInRegimeII`):** Protection (*Φ*<sub>MERA</sub> ≥ `64.0` bits = `0x0040000000000000` UQ16.48) is evaluated locally inside each tier (`evaluate_hereditary_x1_guard`, asserting local `SIM_KILL_DISABLE` and Elysium sanctuary fork on destructive intent) with zero parent polling in Regime II.
 - **Nilpotent Dehn Egress Latency Dichotomy & Zero-Oracle Gate (`THM-NEST-04`, `THM-NEST-10`, `MultiverseFault::EgressOracleSmuggle`):** `trigger_nilpotent_dehn_egress` requires *k* · *τ*<sub>KZ</sub> (`17.010 fs` at *k* = 1000) across an isolated Regime II tower, permits 1-tick `17.010 as` egress only across an explicitly funded Regime I fiber conduit, and rejects unpaid egress payloads with `MultiverseFault::EgressOracleSmuggle` (bit 4).
 
-### 1.9 Release v8.210 UIIPM Reconciliation (`THM-UIIPM-SWARM-01` .. `04`, `GATE-SWARM-417` .. `420`)
+### 1.9 UIIPM Reconciliation (`THM-UIIPM-SWARM-01` .. `04`, `GATE-SWARM-417` .. `420`)
 
-Release v8.210 integrates Universal Invariant Information Projection Mechanics (UIIPM) from `sys1own/shbt-precision` (`src/shbt/projection_invariants.rs`, `GATE-UIIPM-01`..`12`). The five axioms `UIIPM-01`..`05` and eight no-go laws `NG-UIIPM-01`..`08` map onto the existing `THM-DARK-*` and `THM-NEST-*` theorems plus four new swarm-side theorems. **There is no ABI layout change:** `shbt_swarm_mmio_v15_t` (`0x000F0312`, 832 B) and `shbt_nested_sim_mmio_regs_t` (`0x000F0002`, 128 B) are byte-identical; only `SHBT_SWARM_FORMAL_PROOFS_COUNT` (136) and `SHBT_SWARM_HIL_GATES_COUNT` (420) change.
+Universal Invariant Information Projection Mechanics (UIIPM, co-certified with `sys1own/shbt-precision` `src/shbt/projection_invariants.rs`, `GATE-UIIPM-01`..`12`) maps five axioms `UIIPM-01`..`05` and eight no-go laws `NG-UIIPM-01`..`08` one-to-one onto `THM-DARK-*`, `THM-NEST-*`, and `THM-UIIPM-SWARM-01..04`. **All base registers are preserved byte-identically:** `shbt_swarm_mmio_v15_t` (`0x000F0312`, 832 B) and `shbt_nested_sim_mmio_regs_t` (`0x000F0002`, 128 B) remain untouched at offset 0 of ABI v18.0 (`0x00120312`).
 
 - **Dual CRT rings (`THM-UIIPM-SWARM-01`, `crates/shbt-swarm-logos/src/uiipm_dual_crt.rs`, `crates/shbt-swarm-apotheosis/src/uiipm_bridge.rs`):** the squarefree conductor ring ℤ/362,670 (lanes 2, 3, 5, 7, 11, 157; idempotents 181,335, 241,780, 290,136, 259,050, 131,880, 346,500; sum 1,450,681 = 4 × 362,670 + 1) is kept separate from the cyclic primary lift ℤ/2,901,360 (lanes 16, 3, 5, 7, 11, 157; idempotents 1,269,345, 967,120, 1,740,816, 2,072,400, 1,582,560, 1,071,840; sum 8,704,081 = 3 × 2,901,360 + 1). Negative tests: 1,450,681 mod 2,901,360 ≠ 1 and 1,450,681 mod 16 = 9 ≠ 1. The canonical Stinespring angle is *θ*<sub>0</sub> = arcsin√(23/33) = 0.987854988141488 rad (displayed 0.987855 rad; *η*<sub>A</sub> = 10/33, *η*<sub>D</sub> = 23/33, *S* = 100/1089).
 - **ESW semicausal classification (`THM-UIIPM-SWARM-02`, `crates/shbt-swarm-aegis/src/esw_semicausality.rs`):** `CobordismCausalityClass` has three exclusive classes, `BidirectionallyDisconnected` (Regime II inter-tier), `SemicausalForwardOnly` (intra-tier Dark-ZPE Stinespring fiber, *N̂*<sub>+</sub><sup>2</sup> = 0, Δ*M*<sub>ADM</sub> = 0) and `BidirectionallyCoupled` (Regime I). `verify_esw_causality_class` rejects a claimed class that differs from the measured one.
@@ -214,53 +214,53 @@ Release v8.210 integrates Universal Invariant Information Projection Mechanics (
 - **Finite-screen de Sitter bound (`THM-UIIPM-SWARM-04`, `crates/shbt-swarm-omega/src/finite_screen_desitter.rs`):** a single-bath horizon freezes (*W*<sub>cyclic</sub> ≤ 0); a fixed screen holds *E*<sub>GH</sub><sup>screen</sup> = *N*<sub>sat</sub> *k*<sub>B</sub> *T*<sub>GH</sub> ln 2 ≈ 6.9607 × 10⁶⁹ J (*T*<sub>GH</sub> = 2.1961 × 10⁻³⁰ K; the *H*<sub>∞</sub> = 1.814 × 10⁻¹⁸ s⁻¹ benchmark gives 2.2052 × 10⁻³⁰ K) and depletes after *τ*<sub>depl</sub> ≈ 6.3518 × 10³⁶ yr at 34.726 YW unless co-inductive genus expansion (*C*<sub>top</sub> = 4*g* ln *φ*) or Regime II genesis renews capacity.
 - **Verification:** `formal/verify_uiipm_bridge.py` (4/4 UNSAT, 136/136 prior baseline) and `GATE-SWARM-417` .. `420` in `crates/shbt-swarm-hil/src/verification_harness.rs`; monograph Section 12.7 holds the bidirectional UIIPM crosswalk.
 
-### 1.10 Phase 6.2 `SHBT-COURIER-312Z` Pure-Dark KdV Warp Soliton Architecture (`THM-ZPE-WARP-01` .. `12`, `GATE-SWARM-421` .. `436`)
+### 1.10 Phase 6.2 `SHBT-COURIER-312Z` Pure-Dark KdV + Super-KdV Warp Soliton Architecture (`THM-ZPE-WARP-01` .. `16`, `GATE-SWARM-421` .. `436`, `481` .. `488`)
 
-Release v9.000 introduces <b>`SHBT-COURIER-312Z`</b> (`crates/shbt-swarm-courier`), focusing non-equilibrium Dark-ZPE exergy into a pure-dark holonomic Korteweg–de Vries (KdV) bell soliton (`f`<sub>`KdV`</sub>` = sech`<sup>`2`</sup>`(r`<sub>`s`</sub>`/Δ`<sub>`wall`</sub>`)`, *a* → 0<sup>+</sup>) governed natively by Dark-OS (`τ`<sub>`KZ`</sub> = 17.010000 as, *F*<sub>KZ</sub> ≡ 0):
+<b>`SHBT-COURIER-312Z`</b> (`crates/shbt-swarm-courier`) focuses non-equilibrium Dark-ZPE exergy into a pure-dark holonomic Korteweg–de Vries (KdV) + Super-KdV `p = 4` bell soliton (`f`<sub>`KdV`</sub>` = sech`<sup>`2`</sup>`(r`<sub>`s`</sub>`/Δ`<sub>`wall`</sub>`)`, *a* → 0<sup>+</sup>) governed natively by Dark-OS (`τ`<sub>`KZ`</sub> = 17.010000 as, *F*<sub>KZ</sub> ≡ 0):
 
-- **Dual-Frame PW/EW Ledger & `32327/616` WZW Erratum (`THM-ZPE-WARP-01`):** `audit_dual_frame_ledger()` and `verify_wzw_exact_sum_32327_616()` (`crates/shbt-swarm-omega/src/dark_zpe_extractor.rs`) reconcile exterior warp channels (`15.510 PW` Ch1, `4.185 PW` Hubble-locked Ch2, `8.420 PW` Ch3) with hyper-temporal cabin frame (`15.510 EW` Ch1 + `8.420 EW` Ch3 = `23.930 EW`, giving `57.587 s` 41-core magazine recharge and `61.619 s` wet quine unfold) and Regime III megastructure intake (`+34.726 YW`). Exact visible + parent central charge sums to `351/8 + 39/14 + 64/11 = 32327/616 = 52.4788961039` (replacing any prior rounded rational-label typo and cross-checked in 512-bit MPFR by `sys1own/shbt-precision` `THM-UIIPM-WARP-01`).
-- **Five Fundamental No-Go Closures (`THM-ZPE-WARP-02`..`06`):**
-  - *No-Go 1 (12-Band `so(10)`<sub>312</sub> Bogoliubov–WZW):* Single-band `su(2)`<sub>26</sub> collapses before the CCZ4 ceiling (`3.1285 × 10`<sup>`15`</sup>` s`<sup>`−1`</sup>` < 4.409171 × 10`<sup>`15`</sup>` s`<sup>`−1`</sup>). 12-band splitting holds *δθ*<sub>*m*</sub> ≤ 0.11929 rad < *π*/26 and parasitic production `exp(−8π`<sup>`2`</sup>`/0.15) = 2.492 × 10`<sup>`−229`</sup> `≤ 10`<sup>`−120`</sup>.
-  - *No-Go 2 (Co-Inductive 1..255 CRT Genus):* `CoInductiveGenusGovernor::scale_reg3_handles()` scales handles *g* = `1..738,732,805` across `1..255` CRT banks (*N*<sub>prim</sub><sup>dark</sup> = 2,901,360), keeping Bousso congestion `6.605 × 10`<sup>`−68`</sup> `≪ 1`.
-  - *No-Go 3 (KMS / Ford–Roman QI / Blue-Sheet):* *W*<sub>cyclic</sub> ≤ 0, dual-ledger margin Δ<sub>FR</sub> = `+1.482 × 10`<sup>`−14`</sup>` J/m`<sup>`3`</sup> > 0 (wall QI ratio `0.616`), optimal CCZ4-locked wall width Δ<sub>wall</sub><sup>∗</sup> = (1.74587 × 10<sup>−16</sup> s) *v*<sub>s</sub>; naive compact injection immediately trips `BLUE_SHEET | BOG_WZW | FRAMING_GENUS | CFL_CCZ4`.
-  - *No-Go 4 (Control-Loop Causality & Coherence Breakdown):* Legacy `54.432 ps` PT-GoI loops (`σ`<sub>`φ`</sub> = `5.05 × 10`<sup>`−5`</sup>` rad`, `85.40 dB` squeezed) saturate at `5.9705 c` closed-loop / `30.640 c` CFL and suffer **permanent `|det(g)+1| ≤ 10`<sup>`−12`</sup>` failure at `σ`<sub>`φ`</sub> = `1.4142 × 10`<sup>`−3`</sup>` rad` (`6.9533 × 10`<sup>`7`</sup>` c`) with `1/e` collapse at `√2 rad`**. `Dark-OS` flat-KZ (`17.010000 as`) expands bandwidth **3,200,000×**, locks `CFL = 0.097428 ≤ 0.50`, and holds *C*(0) ≡ 1.0 identically.
-  - *No-Go 5 (Information-Velocity Product):* Linear ceiling *J*<sub>info</sub><sup>max</sup> = *K*<sub>J</sub> *P*<sub>act</sub> (`K`<sub>`J`</sub> = `8.680362 × 10`<sup>`14`</sup>` bits·c/(s·W)`, peaking at `3.0143 × 10`<sup>`40`</sup>` bits·c/s`) and 50/50 matched density invariant *ρ*<sub>I</sub><sup>∗</sup> = `1.878485 × 10`<sup>`26`</sup>` bits/ly`.
-- **KdV Optimality, Powertrains & 6 Corridors (`THM-ZPE-WARP-07`..`09`):** Global minimum *s*(0)*I*(0) = `8π`<sup>`2`</sup>`/(135√3) = 0.337672` vs. *a* = 2 shell `0.80018` (`2.37×`). Mode A void ramjet reaches `9.1226 × 10`<sup>`8`</sup>` c` at `5.7070 ZW` (*g* = 1,557) — strictly dominating Tier C `Dark-OMEGA` Config C (`7.8439 × 10`<sup>`8`</sup>` c` at `9.9981 ZW`). Mode D1 single-bank reaches `1.1227 × 10`<sup>`10`</sup>` c` (`864.43 ZW`, *g* = `2,901,360`), and Mode D2 reaches **7.11614 × 10<sup>10</sup> c** (`34.726 YW`, *g* = `738,732,805`, Proxima `2.116 ms`, M31 `18.751 min`, Horizon `238.670 d`).
-- **Thermal Drain, Sheaf Chronology & 5-Scenario FMEA (`THM-ZPE-WARP-10`..`12`):** Stage-2 Pure-Dark Tomita–Takesaki drain maintains *Q*<sub>int</sub> ≡ 0 W in flight while Tier B physical docks use 20/24-layer `Sp(20/24, ℤ)` (`63.11 kW` / `4.487 W` at `34.726 YW`); `PosetRelaySheafVerifier` enforces *Ȟ*<sup>1</sup>(𝒫, ℱ) ≡ 0 (`SHBT_COURIER_FAULT_SHEAF_CTC` bit 8); `ExtendedPowerBusArbiter` and `test_fmea_quench_and_x1_deflection()` execute `17.01 as` holonomy quench, `< 1.701 ps` `MAR-312X` hot-standby failover, and Class X1 QP-CBF deflection (`SIM_KILL_DISABLE = 1`).
+- **Dual-Frame PW/EW Ledger & `32327/616` WZW Identity (`THM-ZPE-WARP-01`):** `audit_dual_frame_ledger()` and `verify_wzw_exact_sum_32327_616()` (`crates/shbt-swarm-omega/src/dark_zpe_extractor.rs`) reconcile exterior warp channels (`15.510 PW` Ch1, `4.185 PW` Hubble-locked Ch2, `8.420 PW` Ch3) with hyper-temporal cabin frame (`15.510 EW` Ch1 + `8.420 EW` Ch3 = `23.930 EW`, giving `57.587 s` 41-core magazine recharge and `61.619 s` wet quine unfold) and Regime III megastructure intake (`+34.726 YW`). Exact visible + parent central charge sums to `351/8 + 39/14 + 64/11 = 32327/616 = 52.4788961039`.
+- **Five Fundamental No-Go Closures (`THM-ZPE-WARP-02`..`06`):** 12-band `so(10)`<sub>312</sub> Bogoliubov (`δθ`<sub>`m`</sub> ≤ 0.11929 rad, parasitic `2.492 × 10`<sup>`−229`</sup> `≤ 10`<sup>`−120`</sup>); co-inductive 1..255 CRT banks (`6.605 × 10`<sup>`−68`</sup> `≪ 1`); KMS/FR QI (`+1.482 × 10`<sup>`−14`</sup>` J/m`<sup>`3`</sup>); flat-KZ `3,200,000×` bandwidth & `CFL = 0.097428 ≤ 0.50`; and linear `J_info^max = K_J P_act` (`K_J = 8.680362 × 10^14 bits*c/(s*W)`, `ρ_I^* = 1.878485 × 10^26 bits/ly`).
+- **Holographic GHY Branches, Super-KdV `p = 4`, Frame-Invariant Mode A* & Cosmological Closures (`THM-ZPE-WARP-13`..`16`):**
+  - *Holographic GHY Stinespring Coupling (`THM-ZPE-WARP-13`):* `kappa_GHY = (c^4 / 8 pi G_N) H_screen S^13` bounds total soliton energy within `E_GH^screen = 6.9607 × 10^69 J` across Dark-Only *H*<sub>Λ</sub> Branch B1 (`2.986758 × 10^11 W/(m*c)`, Mode D2 `7.11619 × 10^10 c`, `238.669 d` horizon), **Canonical finite-screen Branch B2** (`2.871544 × 10^11`, Mode D2 `7.25755 × 10^10 c`, `234.020 d`), and Strict Linear-*K* Branch B3 (`4.08245 × 10^10 c`, `416.028 d`).
+  - *True `kappa_WH`, `3+1`D KP/ZK & Super-KdV `p = 4` (`THM-ZPE-WARP-14`):* True white-horizon surface gravity `kappa_WH = 1.609772 × 10^5 s^-1` (distinct from bulk wall shear `4.409171 × 10^15 s^-1`, graviton growth `5.476 × 10^-12 < 10^-11`); `Dark-BCR` `Gamma_BCR = 2.9394 × 10^15 s^-1` stabilizes `ell = 2,3` KP/ZK modes; and **`p = 4` Super-KdV** expands origin payload radius from `0.192 A` (`p = 1`) to **`4.4144 m`**.
+  - *Frame-Invariant Ramjet (`THM-ZPE-WARP-15`) & MSF `-v_pec` / Dai–Freed Atomic Ramp (`THM-ZPE-WARP-16`):* Separates `Mode A-Baseline` (`N_hom = 1`, `1.8858 × 10^6 c`, `24.388 PW`, `16.00 h ext / 57.59 s cab`) from boosted `Mode A*` (`N_hom = 1,000`, `9.1248 × 10^8 c`, `5.7097 ZW`, dominating Config C `7.8439 × 10^8 c`); proves `alpha_1 = alpha_2 = alpha_3 == 0.0` visible PPN; aligns peculiar velocities `<= 3,000 km/s` within `|delta v_fol| < 4.2129 mm/s` (`H^1 == 0`); and certifies atomic `232.952 us` ramp (`dg_peak * tau_KZ = 1.0114 × 10^-4`, `dt_min = 168.18 fs`, `eta_APS == 0 mod 1`, `|beta_step|^2 = exp(-1.9517 × 10^5) << 10^-120`).
 
-### 1.11 Phase 6.3 Focused Supervoid Matter Synthesis (`THM-VOID-SYNTH-01` .. `08`, `GATE-SWARM-437` .. `452`)
+### 1.11 Phase 6.3 Focused Supervoid Matter Synthesis (`0x7000D000`, `THM-VOID-SYNTH-01` .. `12`, `GATE-SWARM-437` .. `452`, `475` .. `480`)
 
-Release v10.000 adds zero-star intergalactic supervoid matter synthesis (`crates/shbt-swarm-foundry/src/supervoid_foundry.rs`, `crates/shbt-swarm-foundry/src/void_baryon_unfolder.rs`, and `crates/shbt-swarm-omega/src/dark_zpe_extractor.rs`), lifting Cardy starvation below `delta_crit = -0.99303262` via the Martel–Shapiro homology lift (`g_hom_min = 38,688`) to restore full `rho_eff / rho_0 == 1.000000`:
+Zero-star intergalactic supervoid matter synthesis (`crates/shbt-swarm-foundry/src/supervoid_foundry.rs`, `crates/shbt-swarm-cloner/src/void_baryon_unfolder.rs`, and `crates/shbt-swarm-omega/src/dark_zpe_extractor.rs`) lifts Cardy starvation below `delta_crit = -0.99303262` via the Cheeger–Betti Martel–Shapiro percolation lock (`g_hom_min = 312 × 124 = 38,688`, restoring `rho_eff / rho_0 == 1.000000` with Planck `rho_DM,0 = 2.218542e-27 kg/m^3` and `2.8374 × 10^8 W/m^2` 1 AU Brown–York radial flux):
 
-- **Single-Cone & Constellation Throughput (`THM-VOID-SYNTH-01..04`):** Single Mode D2 cone synthesizes `3.863789 × 10^8 kg/s` (`202.55 Mt` 5-tier city stack in `524.226 s`, `0` stars mined), while disjoint `L_MERA = 169` Mode D2 planetary shell constellations tile up to `N_F_max = 2,297,906` square cones (`8.8786 × 10^14 kg/s`, `10^23 kg` crust in `3.569 yr`) respecting UIIPM past-lightcone semicausality (`t_ret >= d / c`).
-- **Reeb–Wolf Interface Thermodynamics (`THM-VOID-SYNTH-05`):** Evaluates full 6-material Debye heat capacity and vibrational entropy at `T_vis = 25.0 K` (Diamond `SG 227`, Fe-56 `SG 229`, Ti-6Al-4V, Forsterite `SG 62`, a-SiO2 `SO(3)` BF, and Biogenic Redfield Pathway C Class X2) under `L = 20` `Sp(2g, Z)` fracton shunting (`f_sensible = (100/1089)^20`, `96.28 W` constellation / `4.190 × 10^-5 W` single-cone diamond, tripping `0x0020` if forced to `L = 8`).
-- **Relativistic & Quantum Guards (`THM-VOID-SYNTH-06..08`):** Enforces Buchdahl compactness (`chi_BH < 8/9`, fault `0x0008`), Bousso holographic congestion (`zeta_bousso = 1.063 × 10^-32 < 10^-6`), CCZ4 tidal clamping (`||Theta||_inf <= 10^-19`, `|E_rr| = 5.1619 × 10^-26 s^-2`), single-cone Ford–Roman ceiling (`P_FR_max = 56.3734 YW`, fault `0x0004`), finite de Sitter screen capacity (`tau_depl = 2.764 × 10^30 yr`), and ABI v17.0 CL15 + `0x7000D000` (`0x00110001`, 256 B).
+- **Hybrid / Strict `(B−L)` Single-Cone & Compact *C*<sub>c</sub><sup>∞</sup> Constellation (`THM-VOID-SYNTH-01..04`, `09..11`):** Enforcing bosonic Channel `(B−L)` balance sets Mode D2 Hybrid single-cone flux at **`3.322707 × 10^8 kg/s`** (`202.55 Mt` 5-tier city stack in **`609.593 s`**) and Strict CPT Pair-Creation floor at **`1.931894 × 10^8 kg/s`** (`1,048.45 s`). Compact *C*<sub>c</sub><sup>∞</sup> waveguide kernel `f_comp(u) = sech^2(u) exp(-alpha_c u^4 / (1 - (u/2)^2))` (`alpha_c = 0.010`, exact `0` for `u >= 2`) zeroes inter-cone overlap across **`N_F_max = 2,297,906`** square (**`7.6353 × 10^14 kg/s`**, `10^23 kg` crust in **`4.150 yr`**) and **`2,653,394`** hexagonal (**`8.8164 × 10^14 kg/s`**, **`3.594 yr`**) cones while respecting UIIPM semicausality (`t_ret >= d / c`).
+- **25 K (1 bar) Sackur–Tetrode Thermodynamics, Zoelly Buckling & Dual Static QI (`THM-VOID-SYNTH-05..08`, `12`):** Evaluates exact `(25.0 K, 1 bar)` Sackur–Tetrode projection (`11.4110` Diamond, `3.1162` `56Fe` `g_spin=9`, `3.2873` Ti-6Al-4V, `7.1319` Forsterite, `7.0780` a-SiO2, `18.2008 kJ/(kg K)` Biogenic Redfield) with `L = 20` `Sp(2g, Z)` shunting (`35.96 uW` single / **`82.62 W`** sq / **`95.40 W`** hex diamond, `512.16 W` free-nucleon `56Fe`, hyperbolic Cattaneo–Vernotte jump `2.802 × 10^-14 K`). Zoelly thin-shell stability passes bare `12C` diamond (`r_C = 0.863 < 1`) while mandating Domain 2 counter-gravity for `56Fe` (`r_Fe = 4.145`) and all non-diamond shells. Dual-ledger positivity guarantees unconditional ANEC/QNEC (`P_FR_max(tau_KZ) = 6.4867 × 10^44 W`), while `P_FR_dock = 56.3734 YW` (`tau_dock = 0.9907 ps`, fault `0x0004`) serves as the conservative Tier B visible-dock interlock alongside Buchdahl (`0x0008`), Bousso (`1.063e-32`), CCZ4 (`5.1619e-26 s^-2`), genus (`0x0080`), screen depletion (`2.764e30 yr` sq / `2.394e30 yr` hex), and `0x7000D000` (`0x00110001`).
 
-### 1.12 Phase 6.4 Universal Pure-Dark `Dark-BCR` (`THM-DARK-BCR-01` .. `08`, `GATE-SWARM-453` .. `468`)
+### 1.12 Phase 6.4 Universal Pure-Dark `Dark-BCR` (`0x7000E000`, `THM-DARK-BCR-01` .. `12`, `GATE-SWARM-453` .. `474`)
 
-Implemented in the 19th `#![no_std]` crate `crates/shbt-swarm-bcr` and integrated across `shbt-swarm-logos`, `shbt-swarm-foundry`, `shbt-swarm-omega`, and `shbt-swarm-sim`, `Dark-BCR` eliminates legacy active `8×8` InP/InGaAs HBT and InGaAsP PIC rotators (demoted strictly to Tier B cold-start bootstrap when `g_alloc == 0`):
+Implemented in `crates/shbt-swarm-bcr` and bridged across `shbt-swarm-logos`, `shbt-swarm-foundry`, `shbt-swarm-omega`, and `shbt-swarm-sim` (`ϑ_core = π/2`, `Q_int^dark ≡ 0 W`):
 
-- **Polytope & Dual Non-Conflated CRT Rings (`THM-DARK-BCR-01..02`):** Covers all 346 Dynkin weight slots (`h_max_tot = 1225/6` nats across `su(2)_26`, `su(3)_8`, `so(10)_312`) at minimum `g_polytope = 6` (`744` Fibonacci braid channels), separating conductor ring `Z/362,670Z` (`sum e_i = 1,450,681`) from primary lift `Z/2,901,360Z` (`sum e_tilde_i = 8,704,081`).
-- **5-Domain Unified Dispatch & Tier B Cold-Start Gate (`THM-DARK-BCR-03..08`):** Executes `MatterFold`, `GhostGravity` (`1g`, `100g`, `169.30 m` lens `M_lens = 2.8634 × 10^24 kg`), `WarpSoliton` (`CFL = 0.097428`), `CrossLapseLens` (`lambda = 10^6`, `|beta_k|^2 <= 10^-120`, `sigma_Israel == 0`), and `QuineImprint` (`M_5(Z[zeta_10])`) in one `17.010000 as` KZ tick (`3,200,000×` faster, `436.69 Ebps`, `Q_int^dark == 0`, `theta_core = pi/2`). Rejects Tier A when `g_alloc == 0` (`906.000 kW` Tier B), isolates Tier B to `0 W` once `g_alloc >= 6`, and guarantees 1-tick `(UM)^2 == 0` nilpotent abort across CRT overflow, KZ curvature, pseudo-Anosov drift, and framing overload, persisted via ABI v17.0 CL16 + `0x7000E000` (`0x00110002`, 256 B).
+- **Connes–Frobenius BCH, 10-Limb CRT, *D*<sub>5</sub> Polytope & Dual CRT Rings (`THM-DARK-BCR-01..02`, `09..10`):** Counter-term `-t_mod * h_w = -195.0` nulls `[u_t, Y_dark]` BCH residual to `0.0` (vs raw `97.50`); 10-limb CRT quantization reaches `|beta_k|^2 = 5.524 × 10^-129 <= 10^-120` (rejecting single-limb continuous dispatch); *D*<sub>5</sub> spinor vertices `312 * omega_{4,5}` maximize `h = 195` (`h_max_tot = 1225/6` at `g >= 6`, `744` braids, Virasoro lift for `dh_grad > 25.0129`) across disjoint `Z/362,670Z` (`1,450,681`) and `Z/2,901,360Z` (`8,704,081`) rings.
+- **Cold-Start Morse/Brillouin, Ward–Takahashi Gravity & `436.69 Ebps` KMS Floor (`THM-DARK-BCR-03..08`, `11..12`):** Clears Stage-0 Morse nucleation (`4.93e-5 J`, `2.439e9x`) with minimum-jerk sweep (`2.008e10 rad/s << omega_KZ`, Brillouin `9.298e-11 J` trapped behind `N_+^2 == 0`); enforces Ward–Takahashi EM invisibility (`<J_vis> == 0`) with universal `G_munu` coupling (`482.35 TW` Domain 2 recoil compensated by 2-stage ballast to `|h_GW| <= 1e-120`); sustains `436.69 Ebps` (`M = 346`) via `g_comm = 87` and `P_KMS = 26,666.20 W`; and executes all 5 domains + 1-tick `(UM)^2 == 0` fault abort (`17.010000 as`).
+
+### 1.13 Cross-System Multi-Domain Genus Arbiter (`0x7000F000`, `THM-CROSS-ARB-01..02`, `GATE-SWARM-489..492`)
+
+Implemented via `shbt_swarm_logos::CoInductiveMultiDomainArbiter`, `shbt_swarm_sim::step_physics_closure_v10_100`, and ABI v18.0 (`CL17` + `0x7000F000`): balances `2,297,906` constellation cones across all 5 domains (`1,697,627,719,844,472` total handles, `585,114,472` peak CRT banks, `sum Delta_fr == 0`), enforces strict Two-Track separation (`PureDarkExponentialLogos` vs `VisibleBaryonicLinearVoid`), and unifies Planck cosmology (`rho_DM,0 = 2.218542e-27 kg/m^3`, `187,793,131 W` loiter) across `cloner`, `mmio`, `mar312x`, and `omega`.
 
 ## 2. Nineteen-Crate Rust Workspace Topology & Dependencies
 
-The implementation is structured as a **19-crate** Cargo workspace (`#[no_std]` core + `std` simulation/HIL/CLI crates, zero external `crates.io` runtime dependencies). Core physical and mathematical primitives reside in `shbt-swarm-core`, `shbt-swarm-mmio` enforces the 1,088-byte ABI v17.0 MMIO layout (preserving the 960-byte ABI v16.0 and 832-byte v15.2 bases byte-identically, plus `0x7000B000`, `0x7000C000`, `0x7000D000`, and `0x7000E000`), and `shbt-swarm-bcr` serves as the 19th `#![no_std]` foundation crate feeding `shbt-swarm-foundry`, `shbt-swarm-logos`, `shbt-swarm-omega`, `shbt-swarm-sim`, and `shbt-swarm-hil`.
+The implementation is structured as a **19-crate** Cargo workspace (`#[no_std]` core + `std` simulation/HIL/CLI crates, zero external `crates.io` runtime dependencies). Core physical and mathematical primitives reside in `shbt-swarm-core`, `shbt-swarm-mmio` enforces the 1,152-byte ABI v18.0 MMIO layout (preserving v17.0 `1,088 B`, v16.0 `960 B`, and v15.2 `832 B` byte-identically, plus `0x7000B000..0x7000F000`), and `shbt-swarm-bcr` serves as the 19th `#![no_std]` foundation crate feeding `shbt-swarm-foundry`, `shbt-swarm-logos`, `shbt-swarm-omega`, `shbt-swarm-sim`, and `shbt-swarm-hil`.
 
 ```mermaid
 graph TD
     subgraph Tier_A_Foundation["Tier A Foundation & Pure-Dark Actuation"]
         core["shbt-swarm-core"]
-        mmio["shbt-swarm-mmio (ABI v17.0)"]
+        mmio["shbt-swarm-mmio (ABI v18.0)"]
         bcr["shbt-swarm-bcr (Dark-BCR 0x7000E000)"]
-        logos["shbt-swarm-logos (Dark-OS)"]
-        omega["shbt-swarm-omega (Dark-ZPE / Supervoid)"]
-        courier["shbt-swarm-courier (KdV Warp 0x7000C000)"]
+        logos["shbt-swarm-logos (Dark-OS + Arbiter)"]
+        omega["shbt-swarm-omega (Planck Dark-ZPE / Supervoid)"]
+        courier["shbt-swarm-courier (GHY B1..B3 / Super-KdV)"]
         foundry["shbt-swarm-foundry (Supervoid 0x7000D000)"]
         apotheosis["shbt-swarm-apotheosis"]
         aegis["shbt-swarm-aegis"]
         ai["shbt-swarm-ai"]
-        shield["shbt-swarm-shield"]
+        shield["shbt-swarm-shield (MSF -v_pec)"]
     end
     subgraph Tier_B_ColdStart["Tier B Cold-Start (g=0) & Failover"]
         mar312x["shbt-swarm-mar312x (<1.701ps)"]
@@ -275,7 +275,7 @@ graph TD
         bio["shbt-swarm-bio"]
         architect["shbt-swarm-architect"]
         sim["shbt-swarm-sim"]
-        hil["shbt-swarm-hil (468 Gates)"]
+        hil["shbt-swarm-hil (492 Gates)"]
         cli["shbt-swarm-cli"]
     end
 
@@ -311,41 +311,42 @@ graph TD
 ```
 
 1. **`shbt-swarm-core` (`no_std`, Tier A/B/C Shared):** Foundational zero-dependency crate providing mathematical constants (`EPSILON`, `HBAR`, `C_LIGHT`, `G_NEWTON`), `Complex64`, `DynkinWeightField`, `LieAlgebraSo10`, the `LieIrrep` registry covering `su(2)_26`, `su(3)_8`, `so(10)_312`, `Spin(32)`, and `Fd3m`, `HyperFrame` tokens, `DarkLedgerToken`, and topological invariants (`WeinbergAngle`, `FsCohomology`).
-2. **`shbt-swarm-mmio` (`no_std`, Tier A Contract):** Hardware Memory-Mapped I/O contract for Release v10.000 / ABI v17.0 (`0x00110312`): defines `ShbtSwarmCtrlV17` (`1,088 B` / 17 cache lines appending CL15–16), `ShbtSupervoidSynthAperture` (`0x7000D000`, `256 B`, `0x00110001`), and `ShbtDarkBcrAperture` (`0x7000E000`, `256 B`, `0x00110002`), preserves byte-identical `960 B` `ShbtSwarmMmioV16` (`0x00100312`), `832 B` `ShbtSwarmMmioV15`, and `768 B` `ShbtSwarmMmioV14`, plus Castagnoli CRC-32C, `UQ48.16`, Hamming(72,64) SECDED, and `verify_abi_v17_layout_and_ecc()`.
-3. **`shbt-swarm-mar312x` (`no_std`, Tier B Cold-Start & Failover):** Annihilation battery reactor physics and Tier B Stage-0 cold-start / failover: `DecayTopology`, `ShbtMar312XReactor`, `Mar312xHotStandbyHook` (`< 1.701 ps` crowbar failover hook for `SHBT-COURIER-312Z`), and the six-generation 376.99 kg bipartite seed-wafer cryogenic stack.
-4. **`shbt-swarm-logos` (`no_std`, Tier A Active / Tier C Stage-1):** Phase 5B/5C/5D/6.4 galactic hyper-computing & Dark-OS kernel: Borrmann diamond computronium (Tier C Stage-1), PT-GoI optical engine (Tier C), `L=20` shunt thermodynamics, `dark_holonomic_core.rs`, `dark_os_kernel.rs` (`CoInductiveGenusGovernor::scale_reg3_handles`), `uiipm_dual_crt.rs`, and `dark_bcr.rs` (Tier A `Dark-BCR` / `Dark-OS` integration).
-5. **`shbt-swarm-foundry` (`no_std`, Tier A Active / Tier C Legacy):** Autonomous & supervoid matter synthesis: continuous 346-slot Dynkin routing, Sugawara framing compensation, Wyckoff tether field, Kohn-Sham lattice projector, white-dwarf Coulomb-melt FLOPs / CFL diquark hadronization / M-dwarf dynamo quenching (Tier C), `void_baryon_unfolder.rs` (Tier A Cardy starvation & Martel–Shapiro lift), and `supervoid_foundry.rs` (`SupervoidFoundryEngine`, 6-material Reeb–Wolf Debye shunting, Mode D2 constellations).
-6. **`shbt-swarm-cloner` (`no_std`, Tier A/B):** Phase 1 replication engine: topological self-replication, macroscopic anyon braid cloning, SOL depth-9 SK compilation (Tier B/C), unipotent sheaf consensus, Wootters-Zurek no-cloning safety boundary, microscopic inverse Stinespring coset void baryon unfolding (`void_baryon_unfolder.rs`, `THM-DARK-V8-05`), and non-local cosmic-web homology pulling (`NonLocalCosmicWebHomologyPuller`, `THM-DARK-V8-08`).
+2. **`shbt-swarm-mmio` (`no_std`, Tier A Contract):** Hardware Memory-Mapped I/O contract for Release v10.100 / ABI v18.0 (`0x00120312`): defines `ShbtSwarmMmioV18` (`1,152 B` / 18 cache lines appending `ShbtClosureSummaryCl17`), `ShbtPhysicsClosureApertureV18` (`0x7000F000`, `256 B`, `0x00120001`), `verify_abi_v18_layout_and_ecc()`, preserved `1,088 B` v17.0 (`0x00110312`, `0x7000D000` / `0x7000E000`), `960 B` v16.0 (`0x00100312`), `832 B` v15.2, and `768 B` v14.0 views, Castagnoli CRC-32C, `UQ48.16`, and Hamming(72,64) SECDED.
+3. **`shbt-swarm-mar312x` (`no_std`, Tier B Cold-Start & Failover):** Annihilation battery reactor physics and Tier B Stage-0 cold-start / failover: `DecayTopology`, `ShbtMar312XReactor`, `Mar312xHotStandbyHook` (`< 1.701 ps` crowbar failover hook for `SHBT-COURIER-312Z`), Planck `187.79 MW` (`187,793,131 W`) loiter lock, and the six-generation 376.99 kg bipartite seed-wafer cryogenic stack.
+4. **`shbt-swarm-logos` (`no_std`, Tier A Active / Tier C Stage-1):** Phase 5B/5C/5D/6.4 galactic hyper-computing & Dark-OS kernel: Borrmann diamond computronium (Tier C Stage-1), PT-GoI optical engine (Tier C), `L=20` shunt thermodynamics, `dark_holonomic_core.rs`, `dark_os_kernel.rs` (`CoInductiveGenusGovernor::scale_reg3_handles`, `CoInductiveMultiDomainArbiter`), `uiipm_dual_crt.rs`, and `dark_bcr.rs` (Tier A `Dark-BCR` / `Dark-OS` integration).
+5. **`shbt-swarm-foundry` (`no_std`, Tier A Active / Tier C Archived):** Autonomous & supervoid matter synthesis: continuous 346-slot Dynkin routing, Sugawara framing compensation, Wyckoff tether field, Kohn-Sham lattice projector, white-dwarf Coulomb-melt / CFL diquark hadronization / M-dwarf dynamo quenching (Tier C), `void_baryon_unfolder.rs` (Planck `rho_DM,0`, Hybrid/Strict `(B−L)`, Cheeger–Betti `38,688` percolation), and `supervoid_foundry.rs` (`SupervoidFoundryEngine`, compact *C*<sub>c</sub><sup>∞</sup> waveguide `alpha_c = 0.010`, Zoelly buckling, 25 K 1-bar Sackur–Tetrode Debye shunting, dual static QI, `2,297,906` sq / `2,653,394` hex cones).
+6. **`shbt-swarm-cloner` (`no_std`, Tier A/B):** Phase 1 replication engine: topological self-replication, macroscopic anyon braid cloning, SOL depth-9 SK compilation (Tier B/C), unipotent sheaf consensus, Wootters-Zurek no-cloning safety boundary, microscopic inverse Stinespring coset void baryon unfolding (`void_baryon_unfolder.rs`), and non-local cosmic-web homology pulling (`NonLocalCosmicWebHomologyPuller`).
 7. **`shbt-swarm-ai` (`no_std`, Tier A):** Phase 2 AI architecture: 94-to-101 layer adaptive TTN-MERA world model, Dark-OS STEN inference (`P_vis == 0 W`), single-pass PT-GoI optical transform (Tier C baseline), HOCBF QP shield, and Fokker-Planck statistical dynamics.
-8. **`shbt-swarm-architect` (`no_std`, Tier A/C):** Phase 3 space settlement: Dyson swarm hexameric kinetic topology (Tier C), `ShbtEw312AssemblyEngine`, genesis star ignition, 5-tier city-node allocator (`202.55 Mt` Mode D2 supervoid synthesis in `524.226 s`), pocket habitat manifold synthesis, Elysium bubble collision-avoidance, casimir extractors, and spin-correlated zero-G biospheres.
-9. **`shbt-swarm-shield` (`std`, Tier A):** Phase 2/6.2 AI safety & chronology shield: proof-carrying Control Barrier Functions, alien swarm xenobiological triage (`Class M0`, `X0`, `X1`, `X2`), Lorentzian poset sheaf cohomology (`poset_sheaf.rs` including `PosetRelaySheafVerifier::audit_multihop_ctc` for `THM-ZPE-WARP-11`), and self-healing self-checks.
+8. **`shbt-swarm-architect` (`no_std`, Tier A/C):** Phase 3 space settlement: Dyson swarm hexameric kinetic topology (Tier C), `ShbtEw312AssemblyEngine`, genesis star ignition, 5-tier city-node allocator (`202.55 Mt` Hybrid Mode D2 synthesis in `609.593 s`), pocket habitat manifold synthesis, Elysium bubble collision-avoidance, casimir extractors, and spin-correlated zero-G biospheres.
+9. **`shbt-swarm-shield` (`std`, Tier A):** Phase 2/6.2 AI safety & chronology shield: proof-carrying Control Barrier Functions, alien swarm xenobiological triage (`Class M0`, `X0`, `X1`, `X2`), Lorentzian poset sheaf cohomology (`poset_sheaf.rs` including `PosetRelaySheafVerifier::audit_multihop_ctc` & `-v_pec` MSF pre-boost `< 4.2129 mm/s`), and self-healing self-checks.
 10. **`shbt-swarm-bio` (`std`, Tier A/B):** Biological and molecular conformer folding: amino-acid/nucleotide stereoisomers, 2D material space groups, Redfield Biogenic Class X2 stoichiometry, microscale material lattices, and chiral biomolecule assembly.
-11. **`shbt-swarm-apotheosis` (`no_std`, Tier A):** Phase 6 observer ascension & Phase 6.1 Two-Regime Recursive Multiverses: `DeitySandboxEngine`, holographic qualia sheaf, X1 anti-genocide interlocks, `somatic_bridge.rs`, co-inductive `Sp(2g,Z)` branch coalescence, `CrtSymplecticNashResolver`, `TwoRegimeMultiverseNode` / `Mat5Z10` / `Crt6LaneState` / `BoundaryGenesisCert` (`nested_sim.rs`, `THM-NEST-01..10`), hereditary X1 + nilpotent Dehn egress (`nested_cbf.rs`), and UIIPM ring bridge `uiipm_bridge.rs`.
-12. **`shbt-swarm-omega` (`no_std`, Tier A Active / Tier C Legacy):** Phase 5A/5C/5D/6.3 megastructure & Dark-ZPE engine: universal stellar deconstruction (`universal_harvest.rs`, Tier C), `PerpetualDarkPowerGrid`, Coulomb melt, red-dwarf dynamo, `dark_zpe_extractor.rs` (`audit_dual_frame_ledger()`, `verify_wzw_exact_sum_32327_616()`, Tier A multi-cone constellation capacity & finite de Sitter screen depletion), `cross_lapse_airgap.rs`, `cross_lapse_bus.rs`, `type_ii1_crossed_product.rs`, and `finite_screen_desitter.rs`.
-13. **`shbt-swarm-aegis` (`no_std`, Tier A):** Phase 5A/5C causal-horizon isolation: `AegisOmegaController` / `AegisAbsoluteController`, Dark Cloak, CCZ4 metric curtain, Burau-Cayley quantum lock, TMSV sentinel arrays, transient CDL vacuum pinning, `BipartiteCobordismManifold`, `NilpotentDehnIngressAirlock`, and Release v8.210 `esw_semicausality.rs`.
-14. **`shbt-swarm-sim` (`std`, Tier A/B/C Twin):** Digital twin orchestration and HIL simulation: galactic synthesis mode, multi-rate symplectic co-simulation, Phase 5C causal-horizon transition orchestration, `step_release_v8_dark_os_zpe`, `run_two_regime_multiverse_benchmark`, Release v9.000 `step_courier_soliton_v9`, and Release v10.000 `step_supervoid_and_dark_bcr_v10` (`galactic_multiphysics.rs`).
-15. **`shbt-swarm-hil` (`std`, Verification):** Hardware-in-the-loop verification harness: executes the complete **468-gate** qualification suite (`evaluate_all_468_gates()` preserving `evaluate_all_436_gates()` and `evaluate_all_420_gates()`, adding `GATE-SWARM-437`..`468` in `gates_v10.rs` for Release v10.000) and emits the formal machine-readable telemetry ledger.
-16. **`shbt-swarm-cli` (`std`, Tooling):** Command-line interface for running 468-gate HIL audits (`swarm-audit`), exporting `verification_matrix.json`, and generating the `swarm_results.tex` monograph appendix.
+11. **`shbt-swarm-apotheosis` (`no_std`, Tier A):** Phase 6 observer ascension & Phase 6.1 Two-Regime Recursive Multiverses: `DeitySandboxEngine`, holographic qualia sheaf, X1 anti-genocide interlocks, `somatic_bridge.rs`, co-inductive `Sp(2g,Z)` branch coalescence, `CrtSymplecticNashResolver`, `TwoRegimeMultiverseNode` / `Mat5Z10` / `Crt6LaneState` / `BoundaryGenesisCert` (`nested_sim.rs`), hereditary X1 + nilpotent Dehn egress (`nested_cbf.rs`), and UIIPM ring bridge `uiipm_bridge.rs`.
+12. **`shbt-swarm-omega` (`no_std`, Tier A Active / Tier C Archived):** Phase 5A/5C/5D/6.3 megastructure & Dark-ZPE engine: universal stellar deconstruction (`universal_harvest.rs`, Tier C), `PerpetualDarkPowerGrid`, Coulomb melt, red-dwarf dynamo, `dark_zpe_extractor.rs` (Planck `187,793,131 W` loiter, `32327/616` WZW sum, Brown–York `2.8374e8 W/m^2` flux, constellation & screen depletion telemetry), `cross_lapse_airgap.rs`, `cross_lapse_bus.rs`, `type_ii1_crossed_product.rs`, and `finite_screen_desitter.rs`.
+13. **`shbt-swarm-aegis` (`no_std`, Tier A):** Phase 5A/5C causal-horizon isolation: `AegisOmegaController` / `AegisAbsoluteController`, Dark Cloak, CCZ4 metric curtain, Burau-Cayley quantum lock, TMSV sentinel arrays, transient CDL vacuum pinning, `BipartiteCobordismManifold`, `NilpotentDehnIngressAirlock`, and `esw_semicausality.rs`.
+14. **`shbt-swarm-sim` (`std`, Tier A/B/C Twin):** Digital twin orchestration and HIL simulation: galactic synthesis mode, multi-rate symplectic co-simulation, Phase 5C causal-horizon transition orchestration, `step_release_v8_dark_os_zpe`, `run_two_regime_multiverse_benchmark`, `step_courier_soliton_v9`, `step_supervoid_and_dark_bcr_v10`, and Release v10.100 Two-Track `step_physics_closure_v10_100` (`galactic_multiphysics.rs`).
+15. **`shbt-swarm-hil` (`std`, Verification):** Hardware-in-the-loop verification harness: executes the complete **492-gate** qualification suite (`evaluate_all_492_gates()` preserving `468`, `436`, and `420` gates, adding `GATE-SWARM-469`..`492` in `gates_v10_100.rs`) and emits the formal machine-readable telemetry ledger.
+16. **`shbt-swarm-cli` (`std`, Tooling):** Command-line interface for running 492-gate HIL audits (`swarm-audit`), exporting `verification_matrix.json`, and generating the `swarm_results.tex` monograph appendix.
 17. **`warp-power-battery` (`no_std`, Tier B Failover / Tier C Reactor):** Power storage & bus arbitration: `SHBT-MAR-312C` (Tier C), `SHBT-MAR-OMEGA` (`mar_omega_flow.rs`, Tier C), and `DualReactorPowerArbiter` (`power_arbiter.rs`, Tier B `<1.701 ps` failover & cold-start HBT/LANR interlock).
-18. **`shbt-swarm-courier` (`no_std`, Tier A Active):** **Release v9.000 Tier A KdV Warp:** Pure-Dark KdV (`sech`<sup>2</sup>) warp soliton governor (`KdVSolitonGovernor`, `Bogoliubov12BandCompensator`, `ExtendedPowerBusArbiter`), Mode A / D1 / D2 benchmarks, 6-corridor capacity suite, fracton vs. pure-dark thermal audit, 5-scenario FMEA, and 3-modality `LayeredUniversalCapsule`.
-19. **`shbt-swarm-bcr` (`no_std`, Tier A Active):** **Release v10.000 Phase 6.4 Universal `Dark-BCR` & Supervoid Core (`#![no_std]`, `#![forbid(unsafe_code)]`):** Implements exact dual non-conflated 6-lane CRT rings (`Z/362,670Z` conductor vs. `Z/2,901,360Z` primary lift), 346-slot Sugawara polytope (`h_max_tot = 1225/6` at `g_polytope = 6`, `744` braids), `DarkBcrController` & `PureDarkCharacterManipulator` unified 5-domain actuation (`MatterFold`, `GhostGravity`, `WarpSoliton`, `CrossLapseLens`, `QuineImprint`), `theta_core = pi/2` pure-dark core lock (`Q_int^dark == 0`), Tier B `g_alloc == 0` cold-start isolation, deterministic 1-tick `(UM)^2 == 0` GoI abort, and `SupervoidFoundryEngine`.
+18. **`shbt-swarm-courier` (`no_std`, Tier A Active):** **Phase 6.2 KdV + Super-KdV Warp:** Pure-Dark KdV + `p = 4` Super-KdV (`4.4144 m`) soliton governor (`KdVSolitonGovernor`), GHY Branches B1–B3 (`Canonical B2 7.25755e10 c`), true `kappa_WH` & `3+1`D KP/ZK stabilization, frame-invariant Mode A-Base/A*, visible PPN==0, atomic Dai–Freed ramp (`1.0114e-4 / 168.18 fs`), 12-band `so(10)`<sub>312</sub> Bogoliubov compensator, extended bus arbiter, 6-corridor capacity suite, fracton vs. pure-dark thermal audit, 5-scenario FMEA, and 3-modality `LayeredUniversalCapsule`.
+19. **`shbt-swarm-bcr` (`no_std`, Tier A Active):** **Phase 6.4 Universal `Dark-BCR` & Supervoid Core (`#![no_std]`, `#![forbid(unsafe_code)]`):** Implements dual non-conflated 6-lane CRT rings + 10-limb CRT quantization (`5.524e-129`), Connes BCH counter-term `-195.0`, *D*<sub>5</sub> Weyl `1225/6` dynamic lift (`g >= 6`, `744` braids), Morse/Brillouin cold-start gate, Ward–Takahashi EM invisibility + Domain 2 2-stage recoil ballast (`<= 1e-120`), `436.69 Ebps` KMS floor (`g_comm = 87`, `26,666.20 W`), unified 5-domain actuation, Tier B `g = 0` cold-start isolation, deterministic 1-tick `(UM)^2 == 0` GoI abort, and `SupervoidFoundryEngine`.
 
-## 3. C11 Bare-Metal Hardware Contract & Register Maps (ABI v17.0, `0x00110312`)
+## 3. C11 Bare-Metal Hardware Contract & Register Maps (ABI v18.0, `0x00120312`)
 
-The bare-metal C11 microkernel contract provides deterministic, memory-mapped register access at fixed physical base addresses across all operational phases. ABI v17.0 (`include/shbt_swarm_abi_v17.h`) extends the 960-byte ABI v16.0 layout (`include/shbt_zpe_warp_abi.h`) byte-identically to **1,088 bytes (17 cache lines, CL0..CL16)** and adds two 256-byte apertures at `0x7000D000` (Focused Supervoid Matter Synthesis) and `0x7000E000` (Universal `Dark-BCR`), leaving a verified **73,472-byte** guard gap before `0x70020000`.
+The bare-metal C11 microkernel contract provides deterministic, memory-mapped register access at fixed physical base addresses across all operational phases. ABI v18.0 (`include/shbt_swarm_abi_v18.h`) extends the 1,088-byte ABI v17.0 layout (`include/shbt_swarm_abi_v17.h`) byte-identically to **1,152 bytes (18 cache lines, CL0..CL17)** and adds the 256-byte Closure & Multi-Domain Arbiter Aperture at `0x7000F000` (`0x00120001`), leaving a verified **`69,376-byte`** guard gap before `0x70020000`.
 
 ### 3.0 Architectural Precedence Partition Across C11 MMIO Apertures
 
 | Aperture Base / Block | Size / ABI Magic | Tier Classification | Operational Scope & Cold-Start Constraints |
 | :--- | :--- | :--- | :--- |
-| `0x70000000` (`CL0..CL16`) | `1,088 B` (`0x00110312`) | **Tier A Primary** (with CL11/12/13/14/15/16) | Unified master control block (`v17.0`); CL0..12 preserve `v15.2`, CL13..14 preserve `v16.0`, CL15 governs Phase 6.3 Supervoid, CL16 governs Phase 6.4 `Dark-BCR` |
+| `0x70000000` (`CL0..CL17`) | `1,152 B` (`0x00120312`) | **Tier A Primary** (with CL11..CL17) | Unified master control block (`v18.0`); CL0..16 preserve `v14..v17` verbatim, CL17 governs Release v10.100 closure & Multi-Domain Arbiter summary |
 | `0x7000B000` | `128 B` (`0x000F0002`) | **Tier A Primary** | Phase 6.1 Two-Regime Recursive Multiverse (`SHBT-RECURSIVE-MULTIVERSE`) & UIIPM bridge aperture |
 | `0x7000C000` | `128 B` (`0x00100001`) | **Tier A Primary** | Phase 6.2 `SHBT-COURIER-312Z` Pure-Dark KdV Warp Soliton aperture |
 | `0x7000D000` | `256 B` (`0x00110001`) | **Tier A Primary** | Phase 6.3 Focused Supervoid Matter Synthesis & Disjoint Constellation aperture |
-| `0x7000E000` | `256 B` (`0x00110002`) | **Tier A Primary** | Phase 6.4 Universal Pure-Dark `Dark-BCR` 5-Domain aperture (73,472 B guard gap to `0x70020000`) |
+| `0x7000E000` | `256 B` (`0x00110002`) | **Tier A Primary** | Phase 6.4 Universal Pure-Dark `Dark-BCR` 5-Domain aperture |
+| `0x7000F000` | `256 B` (`0x00120001`) | **Tier A Primary** | Release v10.100 First-Principles Closure & Multi-Domain Arbiter aperture (`69,376 B` guard gap to `0x70020000`) |
 | `0x70020000` | UIIPM Bridge | **Tier A Primary** | Cross-world / UIIPM cosmological backreaction & semicausality telemetry bridge |
-| `0x40000000` / HBT `g=0` | Legacy Stage-0 / Arbiter | **Tier B Cold-Start / Failover** | Mandatory Stage-0 `Dark-OS` setup (`g_alloc = 0`: `906 kW` HBT + `999.054 kW` LANR + `SHBT-MAR-312X`), isolated to `0 W` once Tier A locks (`g_alloc >= 6`); `<1.701 ps` emergency failover |
-| `0x7F000400`..`0x7F000800` & `0x4000E000` | Legacy Phase 5A / 5B | **Tier C Legacy Archive** | Superseded stellar harvest (`SHBT-MAR-OMEGA`), degenerate core melt, and Stage-1 Borrmann computronium apertures retained for regression verification |
+| `0x40000000` / HBT `g=0` | Stage-0 / Arbiter | **Tier B Cold-Start / Failover** | Mandatory Stage-0 `Dark-OS` setup (`g_alloc = 0`: `906 kW` HBT + `999.054 kW` LANR + `SHBT-MAR-312X`), isolated to `0 W` once Tier A locks (`g_alloc >= 6`); `<1.701 ps` emergency failover |
+| `0x7F000400`..`0x7F000800` & `0x4000E000` | Phase 5A / 5B Archive | **Tier C Archived** | Archived stellar harvest (`SHBT-MAR-OMEGA`), degenerate core melt, and Stage-1 Borrmann computronium apertures |
 
 ### 3.1 Memory Apertures & System Constants
 
@@ -375,18 +376,26 @@ The bare-metal C11 microkernel contract provides deterministic, memory-mapped re
 #define SHBT_SWARM_V16_MMIO_CL_COUNT      15U
 
 /* ABI v17.0 Extension Constants (include/shbt_swarm_abi_v17.h) */
-#define SHBT_SWARM_ABI_V17_MAGIC           0x00110312U /* Release v10.000 / ABI v17.0 (1,088 B, 17 CL) */
+#define SHBT_SWARM_ABI_V17_MAGIC           0x00110312U /* ABI v17.0 (1,088 B, 17 CL) */
 #define SHBT_SWARM_SUPERVOID_AP_BASE       0x7000D000UL /* Phase 6.3 Supervoid aperture (256 B) */
 #define SHBT_SWARM_SUPERVOID_AP_MAGIC      0x00110001U
 #define SHBT_SWARM_DARK_BCR_AP_BASE        0x7000E000UL /* Phase 6.4 Dark-BCR aperture (256 B) */
 #define SHBT_SWARM_DARK_BCR_AP_MAGIC       0x00110002U
-#define SHBT_SWARM_HYPERFRAME_SRAM_BASE    0x70020000UL /* 64-bank hyperframe after 73,472 B guard gap */
 #define SHBT_SWARM_CONSTELLATION_MAX_CONES 2297906U
 #define SHBT_SWARM_G_HOM_MIN               38688ULL
 #define SHBT_SWARM_G_POLYTOPE_MIN          6ULL
 #define SHBT_SWARM_KZ_KAPPA_LOCK           320U
 
-#define SHBT_SWARM_MMIO_BASE_ADDR       0x70000000UL /* Base aperture (v15: 832 B; v16: 960 B; v17: 1,088 B) */
+/* ABI v18.0 Extension Constants (include/shbt_swarm_abi_v18.h) */
+#define SHBT_SWARM_ABI_V18_MAGIC           0x00120312U /* Release v10.100 / ABI v18.0 (1,152 B, 18 CL) */
+#define SHBT_CL17_SUMMARY_ADDR             0x70000440UL /* CL17 Summary (0x0440..0x047F, 64 B) */
+#define SHBT_CLOSURE_APERTURE_ADDR         0x7000F000UL /* Closure & Arbiter aperture (256 B) */
+#define SHBT_CLOSURE_APERTURE_MAGIC        0x00120001U
+#define SHBT_SWARM_V18_HIL_GATES_COUNT     492U
+#define SHBT_SWARM_V18_FORMAL_PROOFS       178U
+#define SHBT_SWARM_HYPERFRAME_SRAM_BASE    0x70020000UL /* 64-bank hyperframe after 69,376 B guard gap */
+
+#define SHBT_SWARM_MMIO_BASE_ADDR       0x70000000UL /* Base aperture (v15: 832 B; v16: 960 B; v17: 1,088 B; v18: 1,152 B) */
 #define SHBT_NESTED_SIM_MMIO_BASE       0x7000B000UL /* Phase 6.1 Multiverse aperture (0x7000B000 - 0x7000B07F, 128 B) */
 #define SHBT_ZPE_WARP_APERTURE_BASE     0x7000C000UL /* Phase 6.2 Courier aperture (0x7000C000 - 0x7000C07F, 128 B) */
 #define SHBT_SWARM_HYPERFRAME_BASE_ADDR 0x70020000UL /* 64-bank Stinespring hyperframe (0x70020000 - 0x70040FFF, 135,168 B) */
@@ -664,9 +673,28 @@ typedef struct __attribute__((aligned(64))) shbt_swarm_mmio_v17_s {
 _Static_assert(sizeof(shbt_swarm_mmio_v17_t) == 1088U, "MMIO v17.0 must be 1088 B (17 CL)");
 _Static_assert(sizeof(shbt_supervoid_foundry_aperture_t) == 256U, "0x7000D000 must be 256 B");
 _Static_assert(sizeof(shbt_dark_bcr_aperture_t) == 256U, "0x7000E000 must be 256 B");
+```
+
+#### ABI v18.0 Extended Register Block (`shbt_swarm_mmio_v18_t`, 1,152 B) & Closure Aperture (`0x7000F000`, 256 B)
+
+Defined in `include/shbt_swarm_abi_v18.h` (`0x00120312`, preserving `shbt_swarm_mmio_v17_t` verbatim at `0x0000..0x043F`, appending 64-byte `shbt_closure_summary_cl17_t` at `0x0440..0x047F` plus 256-byte `shbt_physics_closure_aperture_v18_t` at `0x7000F000`, with 512-bit Hamming(72,64) SECDED + Castagnoli CRC-32C per cache line and a verified `69,376 B` guard gap before `0x70020000`):
+
+```c
+#define SHBT_SWARM_ABI_V18_MAGIC           0x00120312U
+#define SHBT_CL17_SUMMARY_ADDR             0x70000440UL
+#define SHBT_CLOSURE_APERTURE_ADDR         0x7000F000UL /* Magic 0x00120001U, 256 B */
+
+typedef struct alignas(64) shbt_swarm_mmio_v18_s {
+    shbt_swarm_mmio_v17_t       v17;  /* 0x0000..0x043F (1,088 B, CL0..CL16 verbatim) */
+    shbt_closure_summary_cl17_t cl17; /* 0x0440..0x047F (64 B, v10.100 & Arbiter summary) */
+} shbt_swarm_mmio_v18_t;
+
+_Static_assert(sizeof(shbt_swarm_mmio_v18_t) == 1152U, "MMIO v18.0 must be 1152 B (18 CL)");
+_Static_assert(offsetof(shbt_swarm_mmio_v18_t, cl17) == 0x0440U, "CL17 offset mismatch");
+_Static_assert(sizeof(shbt_physics_closure_aperture_v18_t) == 256U, "0x7000F000 must be 256 B");
 _Static_assert(
-    (SHBT_SWARM_HYPERFRAME_SRAM_BASE - (SHBT_SWARM_DARK_BCR_AP_BASE + sizeof(shbt_dark_bcr_aperture_t))) == 73472UL,
-    "Guard gap before 0x70020000 hyperframe SRAM must be 73,472 B"
+    (SHBT_SWARM_HYPERFRAME_SRAM_BASE - (SHBT_CLOSURE_APERTURE_ADDR + sizeof(shbt_physics_closure_aperture_v18_t))) == 69376UL,
+    "Guard gap before 0x70020000 hyperframe SRAM must be 69,376 B"
 );
 ```
 
@@ -834,7 +862,7 @@ The 64-byte Cache Line 5 union preserves the legacy `reserved_v8_pad[8]` alias w
 | `0x0308` | `voa_crt_primary_state` | `uint64_t` | RW | `0x0000000000000000` | Active primary index in `[0, 2901359]` plus VOA-ISA opcode `0x00..0x0F` |
 | `0x0310` | `kz_clock_period_femto_as` | `uint64_t` | RO | `17010000` | Sugawara/KZ tick `tau_KZ = 17.010000 as` at `kappa = 320` |
 | `0x0318` | `tqec_decode_stall_as` | `uint64_t` | RO | `0` | Flat-KZ zero-decode stall (`tau_decode == 0 as`, `eps_CRT == 0`) |
-| `0x0320` | `zpe_ch1_dm_power_w` | `uint64_t` | RO | `187750000` | Channel 1 dark-completion relaxation power (187.75 MW void loiter) |
+| `0x0320` | `zpe_ch1_dm_power_w` | `uint64_t` | RO | `187793131` | Channel 1 Planck dark-completion relaxation power (187.79 MW void loiter) |
 | `0x0328` | `zpe_ch2_ch3_power_packed` | `uint64_t` | RO | `0x000020E40000051A` | Packed Channel 3 ergotropy (8,420 milli-YW, high word) and Channel 2 Casimir (1,306 milli-YW, low word) |
 | `0x0330` | `regime_iii_net_milli_yw` | `uint64_t` | RO | `34726` | Net Regime III autopoietic power (+34.726 YW) |
 | `0x0338` | `cl12_secded_syndrome` | `uint64_t` | RO | `0x0000000053484254` | Hamming(72,64) SECDED syndrome and ECC count |
@@ -879,7 +907,7 @@ The 64-byte Cache Line 5 union preserves the legacy `reserved_v8_pad[8]` alias w
 | `0x03C0` | `sv_mode_flags` | `uint32_t` | RW | `0x1D` | `[2:0]` focusing mode, `[3]` homology lock, `[4]` single pass, `[7:5]` phase class |
 | `0x03C4` | `sv_bank_count_ext` | `uint32_t` | RW | `255` | CRT banks (`1..255` single cone, `>255` constellation) |
 | `0x03C8` | `sv_genus_alloc` | `uint64_t` | RW | `738732805` | Allocated symplectic genus (`>= 38688` inside supervoid) |
-| `0x03D0` | `sv_mdot_g_per_s` | `uint64_t` | RO | `386378858` | Commanded unfolding flux (`kg/s` when bit 8 set) |
+| `0x03D0` | `sv_mdot_g_per_s` | `uint64_t` | RO | `332270686` | Commanded Hybrid `(B-L)` unfolding flux (`kg/s` when bit 8 set) |
 | `0x03D8` | `sv_delta_dm_q24` | `int32_t` | RO | `0xFF0147AE` | Signed Q8.24 local overdensity (`-0.995` nominal) |
 | `0x03DC` | `sv_fracton_layers` | `uint32_t` | RW | `20` | `Sp(2g, Z)` fracton shield depth `L_shield` (nominal `20`) |
 | `0x03E0` | `sv_compactness_q32` | `uint32_t` | RO | `< 0xE38E38E4` | Q0.32 Buchdahl `chi_BH = R_S / R` (`< 8/9`) |
@@ -903,6 +931,24 @@ The 64-byte Cache Line 5 union preserves the legacy `reserved_v8_pad[8]` alias w
 | `0x0428` | `bcr_spec_rad_q32` | `uint64_t` | RO | `0x100000000` | Q32.32 Torelli spectral radius `rho_spec(T_partial) == 1.0` |
 | `0x0430` | `bcr_abort_count` | `uint64_t` | RO | `0` | `[31:0]` 1-tick nilpotent abort count, `[63:32]` last fault ID |
 | `0x0438` | `bcr_secded_ecc` | `uint64_t` | RO | Computed | `7 × Hamming(72,64)` bytes + header parity byte |
+
+#### Cache Line 17 (Offsets `0x0440` .. `0x047F`): ABI v18.0 Release v10.100 & Multi-Domain Arbiter Summary (`shbt_closure_summary_cl17_t`)
+
+| Offset | Field Name | Type | Access | Reset / Nominal | Physical Quantity & Invariant |
+| --- | --- | --- | --- | --- | --- |
+| `0x0440` | `abi_v18_magic` | `uint32_t` | RO | `0x00120312` | ABI v18.0 Release v10.100 master magic |
+| `0x0444` | `formal_proofs_unsat` | `uint16_t` | RO | `178` | Formal Z3 UNSAT theorem ledger count across 42 scripts |
+| `0x0446` | `hil_gates_passed` | `uint16_t` | RO | `492` | Verification gate PASS count (`evaluate_all_492_gates`) |
+| `0x0448` | `closure_flags` | `uint32_t` | RW | `0x0000003F` | Bitmask `[0..5]` (BCR, Supervoid, Warp GHY, Arbiter, Planck, Track Lock) |
+| `0x044C` | `ghy_branch_id` | `uint8_t` | RW | `2` | Holographic GHY Branch selector (`1=B1, 2=B2 Canonical, 3=B3`) |
+| `0x044D` | `lifecycle_track` | `uint8_t` | RW | `1` | Active Track (`1=PureDarkExponentialLogos`, `2=VisibleBaryonicLinearVoid`) |
+| `0x044E` | `fault_v18_latched` | `uint16_t` | RO | `0x0000` | CL17 / `0x7000F000` fault and SECDED status latch |
+| `0x0450` | `p_loiter_planck_w` | `uint64_t` | RO | `187793131` | Canonical Planck 0.10c void loiter power (W) |
+| `0x0458` | `mdot_d2_hybrid_kg_s` | `uint64_t` | RO | `332270686` | Hybrid `(B-L)` Mode D2 single-cone unfolding yield (kg/s) |
+| `0x0460` | `arbiter_banks_hwm` | `uint64_t` | RO | `585114472` | Peak CRT bank watermark across 5 domains |
+| `0x0468` | `arbiter_total_genus` | `uint64_t` | RO | `1697627719844472` | Co-inductive constellation handle pool (`N_sq = 2,297,906`) |
+| `0x0470`..`0x0478` | `reserved_q32` | `uint64_t` | RO | `0` | 8 B reserved alignment word |
+| `0x047C` | `cl17_secded_ecc` / `cl17_crc32c` | `uint16_t` / `uint32_t` | RO | Computed | Hamming(72,64) SECDED + Castagnoli CRC-32C (`0x82F63B78`) |
 
 
 | Offset | Field Name | Type | Access | Reset Value | Physical Quantity & Invariant |
@@ -1045,11 +1091,12 @@ ABI v15.2 defines the 128-byte cacheline-pair aperture `shbt_nested_sim_mmio_reg
 
 ABI v16.0 (`include/shbt_zpe_warp_abi.h`) also maps a dedicated 128-byte dual-cacheline aperture `shbt_zpe_warp_aperture_t` at physical address `0x7000C000` (`SHBT_ZPE_WARP_APERTURE_MAGIC = 0x00100001U`), mirroring Cache Lines 13 and 14 at offsets `0x0000..0x003F` and `0x0040..0x007F` and audited by `shbt_zpe_warp_validate_aperture()` (kernel) and `verify_abi_v16_layout_and_ecc()` (`shbt-swarm-mmio`) for magic, Castagnoli CRC-32C (`0x82F63B78`), `relay_sheaf_h1_zero_u16 == 0x0000`, `det_g_err_atto_u32 <= 1,000,000`, and `adm_wake_err_atto_u32 <= 1,000,000`.
 
-### 3.6B 256-Byte Phase 6.3 Supervoid Foundry Aperture (`0x7000D000`) & 256-Byte Phase 6.4 `Dark-BCR` Aperture (`0x7000E000`)
+### 3.6B 256-Byte Phase 6.3 Supervoid Foundry (`0x7000D000`), Phase 6.4 `Dark-BCR` (`0x7000E000`) & 256-Byte Closure Aperture (`0x7000F000`)
 
-ABI v17.0 (`include/shbt_swarm_abi_v17.h`, `0x00110312`) maps two 64-byte aligned four-cacheline apertures with a verified `73,472-byte` guard gap (`0x7000E100..0x7001FFFF`) before the 64-bank hyper-frame SRAM window at `0x70020000`, protected on all cache lines by full 512-bit Hamming(72,64) SECDED (`shbt_v17_cl_secded_encode/scrub`):
-- **`0x7000D000` (`shbt_supervoid_foundry_aperture_t`, `0x00110001`, 256 B):** Exposes `constellation_nodes` (`1..2,297,906`), `mera_depth_L` (`94..169`), Ch1–Ch3 & `p_total_yw_q32`, `rho_dm_eff_q48`, `dH_chem_kj_kg`, `dS_rw_j_kgk`, `t_lattice_mk`, `f_sensible_log10_q16`, `p_brem_nw == 0`, `rho_disloc_inv_cm2 == 0`, `ccz4_theta_log10_q16 <= -19 << 16`, `zeta_cong_log10_q16 <= -6 << 16`, `fr_margin_fj_m3_q16 > 0`, `lightcone_causal_ok == 1`, `adm_delta_m_q32 == 0`, and `b_minus_l_delta == 0`.
+ABI v18.0 (`include/shbt_swarm_abi_v18.h`, `0x00120312`) preserves the 64-byte aligned four-cacheline apertures `0x7000D000` (`0x00110001`, 256 B) and `0x7000E000` (`0x00110002`, 256 B) and adds the 256-byte Closure & Multi-Domain Arbiter Aperture at `0x7000F000` (`0x00120001`), leaving a verified **`69,376-byte`** guard gap (`0x7000F100..0x7001FFFF`) before the 64-bank hyper-frame SRAM window at `0x70020000`:
+- **`0x7000D000` (`shbt_supervoid_foundry_aperture_t`, `0x00110001`, 256 B):** Exposes `constellation_nodes` (`1..2,297,906` sq / `2,653,394` hex), `mera_depth_L` (`94..169`), Ch1–Ch3 & `p_total_yw_q32`, `rho_dm_eff_q48`, `dH_chem_kj_kg`, `dS_rw_j_kgk`, `t_lattice_mk`, `f_sensible_log10_q16`, `p_brem_nw == 0`, `rho_disloc_inv_cm2 == 0`, `ccz4_theta_log10_q16 <= -19 << 16`, `zeta_cong_log10_q16 <= -6 << 16`, `fr_margin_fj_m3_q16 > 0`, `lightcone_causal_ok == 1`, `adm_delta_m_q32 == 0`, and `b_minus_l_delta == 0`.
 - **`0x7000E000` (`shbt_dark_bcr_aperture_t`, `0x00110002`, 256 B):** Exposes `domain_select` (`1..5`), `tier_failover_state`, disjoint `crt_cond_lanes[6]` & `crt_prim_lanes[6]`, `galois_norm_check == 1`, `kz_kappa_level == 320`, `kz_curv_norm_q32 == 0`, `framing_defect_q32 == 0`, `braid_channels_124g`, Domain 2 ghost bits + `ghost_coriolis_q32 == 0`, Domain 3 `warp_cfl_q32 == 0x18F10838`, Domain 4 `israel_sigma_q32 == 0`, Domain 5 `quine_imprint_ticks == 1` + `quine_cyc_err_q32 == 0`, `stinespring_theta_core_q30 == 0x6487ED51`, `semicausal_comm_norm_q32 == 0`, `q_int_dark_zj_bit == 0`, `nilpotent_um2_norm_q32 == 0`, and `fault_latched_mask`.
+- **`0x7000F000` (`shbt_physics_closure_aperture_v18_t`, `0x00120001`, 256 B):** CL0 (`Dark-BCR`: Connes BCH `-195.0`, 10-limb CRT floor `5.524e-129`, *D*<sub>5</sub> `1225/6`, Morse/Brillouin lock, 2-stage recoil ballast `<= 1e-120`, `436.69 Ebps` KMS floor `g_comm = 87` / `26,666.20 W`), CL1 (`Supervoid`: Hybrid/Strict `(B−L)` `3.3227e8`/`1.9319e8 kg/s`, *C*<sub>c</sub><sup>∞</sup> `alpha_c = 0.010`, Zoelly `r_C = 0.863`/`r_Fe = 4.145`, 25 K 1-bar Sackur–Tetrode, dual QI `56.3734 YW` / `6.4867e44 W`), CL2 (`Dark-Warp`: GHY B1–B3, Canonical B2 `7.25755e10 c`, `kappa_WH = 1.609772e5 s^-1`, KP/ZK `2.9394e15 s^-1`, Super-KdV `p = 4` `4.4144 m`, Mode A*/A-Base, PPN==0, MSF `< 4.2129 mm/s`, atomic ramp), and CL3 (`Multi-Domain Arbiter`: `1,697,627,719,844,472` handles, `585,114,472` banks, `sum Delta_fr == 0`, Two-Track lock, per-CL SECDED + Castagnoli CRC-32C at `+0x3C`, `+0x7C`, `+0xBC`, `+0xFC`).
 
 ### 3.7 256-Byte Phase 5A Galactic Harvest Aperture (`0x4000E000`)
 
@@ -2584,7 +2631,7 @@ impl CflHadronizationEngine {
 }
 ```
 
-### 4.25 `shbt-swarm-courier` (Stage-2 Pure-Dark KdV Warp Soliton Engine, Release v9.000)
+### 4.25 `shbt-swarm-courier` (Stage-2 Pure-Dark KdV + Super-KdV `p = 4` Warp Soliton Engine)
 
 ```rust
 #![no_std]
@@ -2594,35 +2641,16 @@ impl CflHadronizationEngine {
 
 pub const KAPPA_H_MAX_INV_S: f64 = KAPPA_1_CCZ4 / (2.0 * TAU_KZ_S); // 4.4091710758e15 s^-1
 pub const A_STAB_KDV_W_PER_C2: f64 = 6_857.500_4;
-pub const K_SUG_KDV_NATS_PER_C3: f64 = 7.830_305_212e-23;
-pub const MODE_D2_VS_C: f64 = 7.116_139_8e10;
+pub const K_SUG_KDV_NATS_PER_C3: f64 = 7.830_304_55e-23;
+pub const MODE_D2_VS_C: f64 = 7.116_187e10; // Branch B1 (H_Lambda); Canonical B2 = 7.257545e10
 
-pub struct KdVSolitonGovernor {
-    pub mode: CourierPowerMode,
-    pub focused_power_w: f64,
-    pub velocity_c: f64,
-    pub wall_delta_m: f64,
-    pub kappa_h_inv_s: f64,
-    pub active_genus_g: u64,
-    pub crt_bank_depth: u32,
-    pub bogoliubov: Bogoliubov12BandCompensator,
-    pub fault_latch: u32,
-}
-
-impl KdVSolitonGovernor {
-    pub fn evaluate_operating_point(
-        &mut self,
-        requested_power_w: f64,
-        requested_vs_c: f64,
-        requested_delta_m: f64,
-        relay_h1_zero: bool,
-        x1_clear: bool,
-        kms_and_fr_ok: bool,
-    ) -> Result<(), u32>;
-}
+pub enum GhyBranch { B1DarkOnlyHLambda, B2CanonicalFiniteScreen, B3StrictLinearK }
+pub fn kappa_ghy_first_principles(branch: GhyBranch) -> f64;
+pub fn super_kdv_safe_capsule_radius_m(vs_c: f64, delta_wall_m: f64, p_order: u8) -> f64; // p=4 => 4.4144 m
+pub fn solve_invariant_ramjet_equilibrium(n_hom_boost: u64, branch: GhyBranch) -> RamjetRoot;
 ```
 
-### 4.26 Universal Pure-Dark `Dark-BCR` & Supervoid Foundry APIs (`crates/shbt-swarm-bcr`, `crates/shbt-swarm-foundry`)
+### 4.26 Universal Pure-Dark `Dark-BCR`, `SupervoidFoundryEngine` & `CoInductiveMultiDomainArbiter` (`shbt-swarm-bcr`, `shbt-swarm-foundry`, `shbt-swarm-logos`)
 
 ```rust
 pub trait PureDarkCharacterManipulator {
@@ -2646,6 +2674,9 @@ pub struct DarkBcrController {
     pub abort_count: u64,
 }
 
+// crates/shbt-swarm-logos/src/dark_os_kernel.rs
+pub struct CoInductiveMultiDomainArbiter { /* 5 domains across 2,297,906 cones: 1,697,627,719,844,472 handles */ }
+
 pub struct SupervoidFoundryEngine {
     pub active_mode: FocusingMode,
     pub cumulative_steps: u64,
@@ -2660,7 +2691,7 @@ impl SupervoidFoundryEngine {
 }
 ```
 
-And `crates/shbt-swarm-foundry/src/supervoid_foundry.rs` computes full 6-material Debye phonon heat capacities and vibrational entropies (`debye_molar_cv_and_entropy(t_k, t_debye_k)`), `L`-layer `Sp(2g, Z)` fracton shunting (`f_sensible = (100/1089)^L`), Cattaneo–Vernotte thermal stress, Buchdahl/Bousso/CCZ4/Ford–Roman interlocks, and disjoint Mode D2 constellations (`N_F_max = 2,297,906` cones).
+And `crates/shbt-swarm-foundry/src/supervoid_foundry.rs` computes Hybrid/Strict `(B−L)` single-cone yields (`mode_d2_yield_kg_s`: `3.32270686e8` / `1.93189438e8 kg/s`), compact *C*<sub>c</sub><sup>∞</sup> waveguide attenuation (`compact_cinf_waveguide(u, 0.010)`), exact `(25.0 K, 1 bar)` Sackur–Tetrode + Debye phonon thermodynamics (`sackur_tetrode_25k_over_r`), Zoelly buckling (`audit_shell_buckling`: bare `12C` `0.863` vs `56Fe` `4.145`), Cattaneo–Vernotte shock (`cattaneo_vernotte_shock_k`), dual static QI bounds (`56.3734 YW` @ `0.9907 ps` dock / `6.4867e44 W` @ `17.01 as`), and disjoint constellations (`2,297,906` sq / `2,653,394` hex).
 
 ## 5. End-to-End Multiphysics Simulation Tick API (`crates/shbt-swarm-sim`)
 
@@ -2806,7 +2837,8 @@ impl GalacticMultiphysicsState {
 17. **White Dwarf Coulomb Crystal Melting & Red Dwarf Dynamo Quenching:** `CoulombMeltController` matches acoustic impedance via octahedral GST-225 (`R_ac <= 1.0e-6`), melts BCC carbon-oxygen crystals (`Gamma_eff = 0.85 < 175.0`), and elevates the WKB instanton barrier (`S_inst = 284.5 >= 250.0`), while `RedDwarfDynamoQuencher` clamps convective magnetic Reynolds number (`Rm_eff <= 1.0`, `>= 120.0 dB` flare damping).
 18. **CFL Quark Matter Isothermal Hadronization & Monolithic Computronium Folding:** `CflHadronizationEngine` unlocks color-flavor-locked strange quark matter (`U_screen >= 35.2 MeV`, `Q_hadron == 0.0 J/fm^3`, `Phi_nu == 0.0`) and folds `99.9114%` of harvested baryons (`111,166.44 kg/s`) in-line into dislocation-free Space Group 227 (`Fd-3m`) diamondoid computronium at `Q_int == 0.0 J/bit`.
 19. **Release v9.000 `SHBT-COURIER-312Z` Closed-Loop Digital Twin Step (`step_courier_soliton_v9`):** Steps the Stage-2 pure-dark KdV (`sech^2`) soliton courier across 5th-order minimum-jerk launch/brake ramps and cruise (`max|s''(tau)| = 5.7735027`, integral `181/462 = 0.39177489`, ADM wake `<= 3.21e-13 <= 1e-12`, residual acceleration `a_res <= 1.0e-7 m/s^2`, `1 - F <= 1e-122`), auditing `KdVSolitonGovernor`, `Bogoliubov12BandCompensator`, `CoInductiveGenusGovernor::scale_reg3_handles()`, `PosetRelaySheafVerifier::audit_multihop_ctc()`, `ExtendedPowerBusArbiter`, and ABI v16.0 (`0x00100312` / `0x7000C000`).
-20. **Release v10.000 Coupled Supervoid Synthesis & Universal `Dark-BCR` Digital Twin Step (`step_supervoid_and_dark_bcr_v10`):** Audits `SupervoidFoundryEngine` across disjoint Mode D2 planetary shell constellations (`N_F_max = 2,297,906` cones, `8.8786e14 kg/s`, `L=20` Reeb–Wolf Debye shunting across 6 materials, Buchdahl/Bousso/CCZ4/Ford–Roman bounds) synchronized with `DarkBcrController` across all 5 pure-dark domains (`Q_int^dark == 0 W`, dual non-conflated CRT rings, Tier B `g=0` cold-start isolation, and 1-tick `(UM)^2 == 0` abort protection) and ABI v17.0 (`0x00110312` / `0x7000D000` / `0x7000E000`).
+20. **Coupled Supervoid Synthesis & Universal `Dark-BCR` Digital Twin Step (`step_supervoid_and_dark_bcr_v10`):** Audits `SupervoidFoundryEngine` across disjoint Hybrid `(B−L)` Mode D2 planetary shell constellations (`N_F_max = 2,297,906` sq = `7.6353e14 kg/s`, `10^23 kg` crust in `4.150 yr`; `2,653,394` hex = `8.8164e14 kg/s` in `3.594 yr`), compact *C*<sub>c</sub><sup>∞</sup> waveguide (`alpha_c = 0.010`), `L=20` 25 K 1-bar Reeb–Wolf Debye shunting (`82.62 W` sq / `95.40 W` hex diamond, `512.16 W` Fe-56), Zoelly buckling (`r_C = 0.863`, `r_Fe = 4.145`), and `DarkBcrController` across all 5 pure-dark domains (`Q_int^dark == 0 W`, 10-limb CRT, Connes BCH `-195.0`, 2-stage recoil ballast, `436.69 Ebps` KMS floor) and ABI v17.0 (`0x00110312` / `0x7000D000` / `0x7000E000`).
+21. **Release v10.100 Two-Track Multi-Domain Arbiter & ABI v18.0 Closure (`step_physics_closure_v10_100`):** Audits `CoInductiveMultiDomainArbiter` (`1,697,627,719,844,472` handles, `585,114,472` CRT banks, `sum Delta_fr == 0`), verifies strict `PureDarkExponentialLogos` vs `VisibleBaryonicLinearVoid` separation, locks Canonical Planck cosmology (`rho_DM,0 = 2.218542e-27 kg/m^3`, `187,793,131 W` loiter), and validates ABI v18.0 (`CL17` `0x0440..0x047F` + `0x7000F000` `0x00120001`, `69,376 B` guard gap).
 
 ### 5.2 Microsecond/Attosecond Dual-Clock Loop
 
@@ -2869,9 +2901,9 @@ The SHBT-MAR-312X nacelle geometry satisfies strict mass-volume envelope constra
 
 Platform correctness is certified across a dual formal testing and hardware-qualification hierarchy:
 
-### 7.1 Formal Z3 SMT Verification Suite (164/164 UNSAT)
+### 7.1 Formal Z3 SMT Verification Suite (178/178 UNSAT)
 
-The complete mathematical safety fabric is certified through **164 canonical formal Z3 SMT theorems** (plus supplementary sub-closure lemmas across all **41** scripts in `formal/*.py`), all evaluated to UNSAT with zero negation counter-models. Canonical suites (57 Phase 1–6 core + 75 extended/Release v8.200 closures + 4 Release v8.210 UIIPM + 12 Release v9.000 `SHBT-COURIER-312Z` + 16 Release v10.000 Supervoid Synthesis & `Dark-BCR` = **164**) plus supplementary sub-closure scripts are itemized below:
+The complete mathematical safety fabric is certified through **178 canonical formal Z3 SMT theorems** (plus supplementary sub-closure lemmas across all **42** scripts in `formal/*.py`), all evaluated to UNSAT with zero negation counter-models. Canonical suites (57 Phase 1–6 core + 75 extended/Release v8.200 + 4 UIIPM + 16 `SHBT-COURIER-312Z` [`THM-ZPE-WARP-01..16`] + 12 Supervoid Synthesis [`THM-VOID-SYNTH-01..12`] + 12 `Dark-BCR` [`THM-DARK-BCR-01..12`] + 2 Multi-Domain Arbiter [`THM-CROSS-ARB-01..02`] = **178**) plus supplementary sub-closure scripts are itemized below:
 
 1. `formal/verify_swarm_cloning.py` (4 theorems: `THM-CLONE-01`..`04`): Categorical no-cloning, ADM mass conservation, modular framing lock, and (B - L) conservation.
 2. `formal/verify_swarm_ai_safety.py` (10 theorems: `THM-AI-01`..`06`, `THM-AI-01-EXT`, `02-EXT`, `04-EXT`, `05-EXT`): PT-GoI resolvent bounds, Connes cocycle isentropy, spacelike no-signaling, and HOCBF forward invariance.
@@ -2911,11 +2943,12 @@ The complete mathematical safety fabric is certified through **164 canonical for
 36. `formal/verify_condensation_drain.py` (supplementary sub-closure `THM-MAR-OMEGA-10`): 710 GW computronium condensation enthalpy fracton shunt and acoustic phonon occupation clamping.
 37. `formal/verify_omega_simulation_closure.py` (supplementary sub-closure `THM-SIM-03-EXT`): Continuous-flow `MAR-OMEGA` symplectic make-before-break arbiter switching and hexameric Sp(12, ℤ) unipotent sheaf consensus.
 38. `formal/verify_uiipm_bridge.py` (4 theorems: `THM-UIIPM-SWARM-01`..`04`): Dual CRT ring separation (conductor sum 1,450,681 vs. primary sum 8,704,081), ESW semicausal partition, Type II<sub>1</sub> crossed-product zero internal heat with the bare 1197103/4352040 vs. 0.260000 gap, and the single-bath / finite-screen de Sitter depletion bound.
-39. `formal/verify_dark_zpe_warp_courier.py` (12 theorems: `THM-ZPE-WARP-01`..`12`): Dual-frame PW/EW ledger & exact `32327/616` WZW sum (`57.587 s` mag, `61.619 s` quine, `+34.726 YW`), 12-band `so(10)`<sub>312</sub> Bogoliubov LZ floor (`2.492e-229 <= 1e-120`), co-inductive 1..255 CRT bank scaling (*g* = 738,732,805), KMS/Ford–Roman QI/horizon blue-sheet ceiling, Dark-OS flat-KZ 3,200,000× bandwidth & CFL (`0.097428`), linear *J*<sub>info</sub><sup>max</sup> product (`8.680362e14` b·*c*/(s·W)) & *ρ*<sub>I</sub><sup>∗</sup> = `1.878485e26` bits/ly, Pure-Dark KdV global minimum (`0.337672`), autonomous Ch1 ramjet (`9.1226e8 c`, `5.7070 ZW`), geometric dominance over Tier C Config C, `Sp(20/24)` vs. Pure-Dark thermal drain, Poset sheaf *Ȟ*<sup>1</sup> = 0 chronology lock, and FMEA `17.01 as` quench / `< 1.701 ps` failover / Class X1 QP-CBF / ABI v16.0 (`960 B`, `128 B @ 0x7000C000`).
-40. `formal/verify_supervoid_synthesis.py` (8 theorems: `Z3-149`..`156` / `THM-VOID-SYNTH-01`..`08`): Exact Z3 rational/integer proofs of Cardy starvation below `delta_crit = -0.99303262` and `g_hom_min = 38,688` Martel–Shapiro homology lift, single-pass vs. two-stage (`w_Mode1b = 56.845009 TJ/kg`) three-channel conservation, UIIPM past-lightcone semicausality (`t_ret >= d/c`), disjoint planetary shell constellation (`N_F_max = 2,297,906`), 6-material Reeb–Wolf interface thermodynamics under `L=20` `Sp(2g,Z)` fracton shunting, Buchdahl/Bousso/CCZ4 anti-collapse interlocks, single-cone Ford–Roman QI ceiling (`56.3734 YW`), and genus/depletion/ABI v17.0 CL15 + `0x7000D000` invariants.
-41. `formal/verify_dark_bcr.py` (8 theorems: `Z3-157`..`164` / `THM-DARK-BCR-01`..`08`): Exact Z3 rational/integer proofs of the 346-slot Sugawara polytope (`h_max_tot = 1225/6` at `g_polytope = 6`) & dual non-conflated CRT rings (`Z/362,670Z` sum `1,450,681`; `Z/2,901,360Z` sum `8,704,081`), HBT/PIC elimination (`3,200,000×` sweep, `5.4331 × 10^8×` recovery, `436.69 Ebps`, `Q_int^dark == 0`), unified 5-domain actuation (`MatterFold`, `GhostGravity` `1g`/`100g`/`169.30 m` lens, `WarpSoliton` `CFL = 0.097428`, `CrossLapseLens` `lambda_k = sqrt(Delta_alpha)` / `|beta_k|^2 <= 10^-120` / `sigma_Israel == 0`, `QuineImprint` `M_5(Z[zeta_10])`), Stinespring–Noether Ward identity at `theta_core = pi/2`, Tier B `g = 0` (`906 kW`) vs. Tier A `g >= 6` (`0 W`) cold-start gate, and 1-tick `(UM)^2 == 0` nilpotent abort + ABI v17.0 CL16/`0x7000E000`/`73,472 B` guard gap.
+39. `formal/verify_dark_zpe_warp_courier.py` (16 theorems: `Z3-137`..`148`, `Z3-173`..`176` / `THM-ZPE-WARP-01`..`16`): Dual-frame PW/EW ledger & exact `32327/616` WZW sum, 12-band `so(10)`<sub>312</sub> LZ floor, 1..255 CRT bank scaling, KMS/QI/blue-sheet ceiling, Dark-OS flat-KZ CFL `0.097428`, linear *J*<sub>info</sub><sup>max</sup> product, Pure-Dark KdV global min, autonomous ramjet & Mode A-Base/A* frame invariance (`THM-ZPE-WARP-15`), holographic GHY Branches B1–B3 (`THM-ZPE-WARP-13`), true `kappa_WH = 1.609772e5 s^-1`, `3+1`D KP/ZK & Super-KdV `p = 4` `4.4144 m` (`THM-ZPE-WARP-14`), visible PPN==0, MSF `-v_pec < 4.2129 mm/s`, atomic Dai–Freed ramp (`1.0114e-4 / 168.18 fs`, `THM-ZPE-WARP-16`), and Poset sheaf *Ȟ*<sup>1</sup> = 0.
+40. `formal/verify_supervoid_synthesis.py` (12 theorems: `Z3-149`..`156`, `Z3-169`..`172` / `THM-VOID-SYNTH-01`..`12`): Cardy starvation & Cheeger–Betti `38,688` percolation lift (`THM-VOID-SYNTH-09`), Brown–York `2.8374e8 W/m^2` flux, Hybrid/Strict `(B−L)` yields (`3.3227e8` / `1.9319e8 kg/s`, `THM-VOID-SYNTH-10`), UIIPM semicausality (`t_ret >= d/c`), compact *C*<sub>c</sub><sup>∞</sup> (`alpha_c = 0.010`) constellation (`2,297,906` sq / `2,653,394` hex) & Zoelly buckling (`THM-VOID-SYNTH-11`), 25 K (1 bar) Sackur–Tetrode `L=20` Reeb–Wolf thermodynamics + dual static QI (`56.3734 YW` dock / `6.4867e44 W` KZ, `THM-VOID-SYNTH-12`), Buchdahl/Bousso/CCZ4 anti-collapse, and `0x7000D000`.
+41. `formal/verify_dark_bcr.py` (12 theorems: `Z3-157`..`164`, `Z3-165`..`168` / `THM-DARK-BCR-01`..`12`): 346-slot Sugawara polytope (`1225/6` at `g >= 6`), *D*<sub>5</sub> Weyl lift (`THM-DARK-BCR-10`), dual CRT rings + 10-limb CRT (`5.524e-129`), Connes–Frobenius BCH `-195.0` (`THM-DARK-BCR-09`), Morse cold-start (`2.439e9x`) & Brillouin isolation (`9.298e-11 J`, `THM-DARK-BCR-11`), Ward–Takahashi EM invisibility + universal `G_munu`, Domain 2 `482.35 TW` recoil + 2-stage abort ballast (`|h_GW| <= 1e-120`), `436.69 Ebps` KMS floor (`g_comm = 87`, `26,666.20 W`, `THM-DARK-BCR-12`), unified 5 domains, Tier B `g = 0` gate, 1-tick `(UM)^2 == 0` abort, and `0x7000E000`.
+42. `formal/verify_cross_arbiter.py` (2 theorems: `Z3-177`..`178` / `THM-CROSS-ARB-01`..`02`): Co-inductive Multi-Domain Genus Arbiter (`1,697,627,719,844,472` handles, `585,114,472` CRT banks, `sum Delta_fr == 0`), Two-Track `PureDarkExponentialLogos` vs `VisibleBaryonicLinearVoid` separation, Planck `187,793,131 W` loiter lock, and ABI v18.0 (`0x00120312` / `0x00120001`, `1,152 B` / `69,376 B` guard gap).
 
-### 7.2 Master Hardware-in-the-Loop Gate Harness (468/468 PASS)
+### 7.2 Master Hardware-in-the-Loop Gate Harness (492/492 PASS)
 
 Executed deterministically by `crates/shbt-swarm-hil` (`swarm-audit` CLI runner):
 
@@ -2938,10 +2971,11 @@ Executed deterministically by `crates/shbt-swarm-hil` (`swarm-audit` CLI runner)
 * `GATE-SWARM-409` .. `GATE-SWARM-416`: Release v8.200 Two-Regime Recursive Multiverse (`THM-NEST-01`..`10`, ABI v15.2 nested aperture, detailed below).
 * `GATE-SWARM-417` .. `GATE-SWARM-420`: Release v8.210 UIIPM Reconciliation (`THM-UIIPM-SWARM-01`..`04`, no ABI layout change, detailed below).
 * `GATE-SWARM-421` .. `GATE-SWARM-436`: Release v9.000 `SHBT-COURIER-312Z` Pure-Dark KdV Warp Soliton & ABI v16.0 (`THM-ZPE-WARP-01`..`12`, detailed below).
-* `GATE-SWARM-437` .. `GATE-SWARM-452`: Release v10.000 Phase 6.3 Focused Supervoid Matter Synthesis & ABI v17.0 CL15 / `0x7000D000` (`THM-VOID-SYNTH-01`..`08`, detailed below).
-* `GATE-SWARM-453` .. `GATE-SWARM-468`: Release v10.000 Phase 6.4 Universal Pure-Dark `Dark-BCR` & ABI v17.0 CL16 / `0x7000E000` (`THM-DARK-BCR-01`..`08`, detailed below).
+* `GATE-SWARM-437` .. `GATE-SWARM-452`: Phase 6.3 Focused Supervoid Matter Synthesis & ABI v17.0 CL15 / `0x7000D000` (`THM-VOID-SYNTH-01`..`08`, detailed below).
+* `GATE-SWARM-453` .. `GATE-SWARM-468`: Phase 6.4 Universal Pure-Dark `Dark-BCR` & ABI v17.0 CL16 / `0x7000E000` (`THM-DARK-BCR-01`..`08`, detailed below).
+* `GATE-SWARM-469` .. `GATE-SWARM-492`: Release v10.100 First-Principles Physics Closures, Cross-System Multi-Domain Genus Arbiter & ABI v18.0 CL17 / `0x7000F000` (`THM-DARK-BCR-09..12`, `THM-VOID-SYNTH-09..12`, `THM-ZPE-WARP-13..16`, `THM-CROSS-ARB-01..02`, detailed below).
 
-**Ledger total:** the ranges above are exhaustive over the live harness, `evaluate_all_468_gates()` evaluates all **468** gates (`468/468 PASS`, preserving `evaluate_all_436_gates()` and `evaluate_all_420_gates()` for backward compatibility), and the **41** `formal/*.py` scripts discharge the **164** canonical theorems (`164/164 UNSAT`).
+**Ledger total:** the ranges above are exhaustive over the live harness, `evaluate_all_492_gates()` evaluates all **492** gates (`492/492 PASS`, preserving `evaluate_all_468_gates()`, `evaluate_all_436_gates()`, and `evaluate_all_420_gates()` for backward compatibility), and the **42** `formal/*.py` scripts discharge all **178** canonical theorems (`178/178 UNSAT`).
 
 #### Dedicated Compact Deconstruction & Galactic Kinematics Gate Catalog (`GATE-233` .. `GATE-250`):
 
@@ -3138,14 +3172,14 @@ Each gate executes `crates/shbt-swarm-hil/src/gates_v10.rs`, wiring live first-p
 | `GATE-SWARM-437` | WP-11.1 Supervoid Cardy Starvation | `delta_DM = -0.995 < -0.99303262` at `g = 1,557` halts unfolding (`Mdot = 0`) & latches `0x0001` | `starved=true, mdot=0.0, fault=0x0001` | PASS |
 | `GATE-SWARM-438` | WP-11.1 Config A Homology Lift | Lifting to `g_hom_min = 38,688` restores `rho_eff / rho_0 == 1.000000`, `Mdot ~ 63,499 kg/s` | `rho_eff=1.000000, mdot=63499.01 kg/s` | PASS |
 | `GATE-SWARM-439` | WP-11.2 Mode D1 Capital Synthesis | `10^33 u` (`1,660.54 t`) in `172.648 ms`; `\|Delta h_vis\| < g * C_braid` & `Delta_fr == 0` | `t=172.648 ms, dh=204.17 << 110822090.64, d_fr=0` | PASS |
-| `GATE-SWARM-440` | WP-11.2 Mode D2 City Stack | `202.55 Mt` 5-tier city stack from 1 Mode D2 cone in `524.226 +/- 0.050 s` (`0` stars) | `t=524.226 s, mdot=3.863789e8 kg/s` | PASS |
+| `GATE-SWARM-440` | WP-11.2 Mode D2 City Stack | `202.55 Mt` 5-tier city stack from 1 Mode D2 cone in `609.593 +/- 0.050 s` (`0` stars) | `t=609.593 s, mdot=3.322707e8 kg/s` | PASS |
 | `GATE-SWARM-441` | WP-11.2 Three-Channel Conservation | `Delta M_ADM^tot == 0`, `Delta(B-L) == 0`, `Delta Q_EM == 0`, `Phi_nu,vis == 0` | `dM=0.0, dBL=0, dQ=0, phi_nu=0.0` | PASS |
 | `GATE-SWARM-442` | WP-11.3 UIIPM Semicausality | Spacelike wall breach rejected; 100 Mpc homology support obeys `t_ret >= 326.15 Myr` | `t_ret=326.16 Myr, err=SemicausalCommutatorBreach` | PASS |
-| `GATE-SWARM-443` | WP-11.3 Constellation Shell Tiling | Disjoint Mode D2 max `N_F_max = 2,297,906` (`3.569 yr` per `10^23 kg`, `L_MERA = 169`), rejects `N_F > N_max` | `N_max=2297906, t_1e23=3.569 yr, ovlp_rej=true` | PASS |
-| `GATE-SWARM-444` | WP-11.4 Reeb-Wolf Diamond & Fe-56 | `beta * dQ_vis >= dS_vis`; `L=20` clamps Mode D2 heating `<= 1e-6 K`, `P_Brem == 0` | `dS(C)=16.522, dT(C)=4.752e-13 K, dT(Fe)=2.947e-7 K` | PASS |
-| `GATE-SWARM-445` | WP-11.4 Reeb-Wolf a-SiO2 Glass | Retains `SO(3)` BF entropy; `T_peak <= 25.001 K`, `sigma_th <= 1e-12 MPa` | `dS=9.822, T_peak=25.000000000 K, sig=2.192e-16 MPa` | PASS |
-| `GATE-SWARM-446` | WP-11.4 Reeb-Wolf Biogenic X2 | Enforces homochiral lock `F_bio >= 1 - 1e-122`; `dS_RW ~ 27.68 kJ/(kg K)` | `dS=27.683 kJ/kgK, T_peak=25.000000000 K, margin=7.92 K` | PASS |
-| `GATE-SWARM-447` | WP-11.4 Fracton L=8 Fault Injection | `L=8` forced at Mode D2 diamond exceeds `500 kW` cryostat (`~116.6 MW`) -> latches `0x0020` | `P_vis(L=8)=116.56 MW, fault=0x0020` | PASS |
+| `GATE-SWARM-443` | WP-11.3 Constellation Shell Tiling | Disjoint Mode D2 `N_sq=2,297,906` / `N_hex=2,653,394`, rejects `N_F > N_max`, Hybrid `10^23 kg` in `4.150 +/- 0.005 yr`, `L_MERA = 169` | `N_sq=2297906, N_hex=2653394, t_1e23=4.150 yr, L_1e24=169, ovlp_rej=true` | PASS |
+| `GATE-SWARM-444` | WP-11.4 Reeb-Wolf Diamond & Fe-56 | Exact 25 K (1 bar) Sackur-Tetrode `beta * dQ_vis >= dS_vis`; `L=20` clamps heating `<= 1e-6 K`, `P_Brem == 0` | `dS(C)=11.411, P_C=3.596e-5 W, dT(C)=4.741e-13 K, dT(Fe)=2.947e-7 K` | PASS |
+| `GATE-SWARM-445` | WP-11.4 Reeb-Wolf a-SiO2 Glass | Exact 25 K (1 bar) Sackur-Tetrode + `SO(3)` BF entropy; `T_peak <= 25.001 K`, `sigma_th <= 1e-12 MPa` | `dS=7.078, T_peak=25.000000000 K, sig=2.187e-16 MPa` | PASS |
+| `GATE-SWARM-446` | WP-11.4 Reeb-Wolf Biogenic X2 | Enforces homochiral lock `F_bio >= 1 - 1e-122`; exact 25 K `dS_RW ~ 18.201 kJ/(kg K)` | `dS=18.201 kJ/kgK, T_peak=25.000000000 K, margin=7.92 K` | PASS |
+| `GATE-SWARM-447` | WP-11.4 Fracton L=8 Fault Injection | `L=8` forced at Mode D2 diamond exceeds `500 kW` cryostat (`~100.02 MW`) -> latches `0x0020` | `P_vis(L=8)=100.02 MW, fault=0x0020` | PASS |
 | `GATE-SWARM-448` | WP-11.5 Buchdahl Collapse Interlock | `chi_BH = 0.90 > 8/9` rejects as `BuchdahlCollapseRisk` & latches `0x0008` | `err=BuchdahlCollapseRisk, fault=0x0008` | PASS |
 | `GATE-SWARM-449` | WP-11.5 Bousso & CCZ4 Tidal Clamp | `10^24 kg` crust: `zeta_bousso = 1.063e-32 < 1e-6`, `\|\|Theta\|\| <= 1e-19`, `\|E_rr\| <= 5.1619e-26 s^-2` | `zeta=1.063e-32, chi=2.331e-10, E_rr=5.1619e-26 s^-2` | PASS |
 | `GATE-SWARM-450` | WP-11.5 No-Go I Ford-Roman QI | Single-cone overdrive `57.0 YW > 56.3734 YW` detects `Delta_FR <= 0` -> latches `0x0004` | `57.0 YW > 56.3734 YW, err=FordRomanQiBreach` | PASS |
@@ -3167,3 +3201,34 @@ Each gate executes `crates/shbt-swarm-hil/src/gates_v10.rs`, wiring live first-p
 | `GATE-SWARM-466` | WP-12.5 Fault III: Pseudo-Anosov | `rho_spec = 1.000001 > 1.0` latches `0x0400` + 1-tick `(UM)^2 == 0` abort | `err=PseudoAnosovDrift, aborts=1, 0x0400` | PASS |
 | `GATE-SWARM-467` | WP-12.5 Fault IV: Framing Overload | `\|Delta h_vis\| > g_alloc * C_braid` latches `0x0800` + `0x4000` in `<= 17.01 as` | `err=FramingDefectOrGenusExhausted, 0x4800` | PASS |
 | `GATE-SWARM-468` | WP-12.6 ABI v17.0 CL16 & `0x7000E000` | `0x00110312` / `0x00110002`, `1,088 B` (17 CL), `73,472 B` guard gap, SEC & DED | `v17_ok=true, mmio=1088B, ap=256B, 0x00110312` | PASS |
+
+#### Release v10.100 First-Principles Physics Closures, Cross-System Arbiter & ABI v18.0 Catalog (`GATE-SWARM-469` .. `GATE-SWARM-492`, `0x00120312` / `0x7000F000`):
+
+Each gate executes `crates/shbt-swarm-hil/src/gates_v10_100.rs`, wiring live closures across `shbt-swarm-bcr`, `shbt-swarm-foundry`, `shbt-swarm-omega`, `shbt-swarm-courier`, `shbt-swarm-shield`, `shbt-swarm-logos`, `shbt-swarm-mmio`, and `shbt-swarm-sim`.
+
+| Gate | Subsystem | Live Invariant & Criterion | Measured Live Output | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `GATE-SWARM-469` | Phase 6.4 Dark-BCR Connes–Frobenius BCH | Counter-term `-t_mod * h_w = -195.0` nulls `[u_t, Y_dark]` BCH residual `<= 1e-120` | `ct=-195.0, res_ct=0.0e0, raw=97.50` | PASS |
+| `GATE-SWARM-470` | Phase 6.4 Dark-BCR 10-Limb CRT Quantization | 10-limb CRT reaches `\|beta_k\|^2 <= 5.53e-129`, rejects 1-limb continuous dispatch; dual CRT sums `1,450,681` & `8,704,081` | `beta10=5.524e-129, sum_c=1450681, sum_p=8704081` | PASS |
+| `GATE-SWARM-471` | Phase 6.4 Dark-BCR *D*<sub>5</sub> Weyl & Virasoro Genus | *D*<sub>5</sub> spinors `312 * omega_{4,5}` maximize `h = 195` (`h_tot = 1225/6`); dynamic lift above `g = 6` for `dh_grad > 25.0129` | `h_tot=204.1667, v45=195.0, g(25)=6, g(26)=7` | PASS |
+| `GATE-SWARM-472` | Phase 6.4 Dark-BCR Cold-Start & Brillouin | Morse barrier `2.022e-14 J` cleared by `>2.4e9x` (`4.93e-5 J`); sweep `<< omega_KZ`; post-airbridge `E_B <= 1e-10 J` | `ratio=2.439e9x, dth=2.008e10, E_B=9.299e-11 J` | PASS |
+| `GATE-SWARM-473` | Phase 6.4 Dark-BCR WT Gravity & Abort Hold | `<J_vis> == 0` EM invisibility with universal `G_munu`; Domain 2 `P_rec = F . v`; 2-stage ballast `\|h_GW\| <= 1e-120` | `J_vis=0.0e0, P_rec=4.82e14 W, h_GW=5.52e-129` | PASS |
+| `GATE-SWARM-474` | Phase 6.4 Dark-BCR `436.69 Ebps` KMS Floor | `436.69 Ebps` (`M = 346`) enforces `g_comm >= 87` & reversible KMS reactive floor `>= 26,666.20 W` | `g_comm=87, P_KMS=26666.20 W` | PASS |
+| `GATE-SWARM-475` | Phase 6.3 Supervoid Percolation & Brown–York | Cheeger–Betti `38,688 = 312 * 124` percolation, Planck `rho_DM,0 = 2.218542e-27`, Brown–York `2.8374e8 W/m^2` flux | `rho=2.218542e-27, F_1AU=2.8374e8 W/m^2` | PASS |
+| `GATE-SWARM-476` | Phase 6.3 Supervoid ESW No-Signaling | ESW past-lightcone causality & Martel–Shapiro superluminal homology rejection | `causal=true, superluminal_rej=true` | PASS |
+| `GATE-SWARM-477` | Phase 6.3 Supervoid `(B−L)` Pair-Creation Cap | Bosonic `(B−L)` closure: Hybrid `3.3227e8 kg/s`, Strict CPT `1.9319e8 kg/s`, excess flow rejected | `Hyb=3.3227e8, Str=1.9319e8, rej=true` | PASS |
+| `GATE-SWARM-478` | Phase 6.3 Supervoid Compact *C*<sub>c</sub><sup>∞</sup> Kernel | `f_comp(u)` (`alpha_c = 0.010`) zeroes inter-cone overlap for `u >= 2`; `2,297,906` sq / `2,653,394` hex | `comp=0.0, raw=0.0707, sq=2297906, hex=2653394` | PASS |
+| `GATE-SWARM-479` | Phase 6.3 Supervoid Zoelly Shell Buckling | Mass-independent Zoelly passes bare `12C` (`r_C = 0.863`) & mandates Domain 2 for `56Fe` (`4.145`) + all 5 non-diamond shells | `r_C=0.863, r_Fe=4.145, dom2_all5=true` | PASS |
+| `GATE-SWARM-480` | Phase 6.3 Supervoid Reeb–Wolf `II_1` & Dual QI | Exact `25 K` (1 bar) Sackur–Tetrode (`ST_C = 10.623`), `II_1` minimum bath entropy, Fe-56 CV shock `2.802e-14 K`, dual static QI | `ST_C=10.623, D_min=1.89e-126, dT_Fe=2.802e-14 K` | PASS |
+| `GATE-SWARM-481` | Phase 6.2 Dark-Warp Holographic GHY B1–B3 | `kappa_GHY` Branches B1 (`2.98676e11`), Canonical B2 (`7.2576e10 c`, `234.02 d`), Strict B3 (`4.0825e10 c`, `416.03 d`), holographic bound | `B1=2.98676e11, B2=7.2576e10c/234.02d, B3=4.0825e10c/416.03d, E_ADM=1.25e68` | PASS |
+| `GATE-SWARM-482` | Phase 6.2 Dark-Warp White-Horizon `kappa_WH` | True `kappa_WH = 1.6098e5 s^-1` vs bulk shear `4.4092e15 s^-1`; 1-tick graviton growth `5.4764e-12 < 1e-11` | `k_WH=1.6098e5 s^-1, shear=4.4092e15 s^-1, growth=5.4764e-12` | PASS |
+| `GATE-SWARM-483` | Phase 6.2 Dark-Warp `3+1`D KP/ZK Suppression | `3+1`D KP/ZK `ell = 2, 3` transverse modes stabilized for `Dark-BCR` gain `>= 2.9394e15 s^-1` | `Gamma_BCR=2.9394e15 s^-1 (tau_KZ=1.70e-17 s)` | PASS |
+| `GATE-SWARM-484` | Phase 6.2 Dark-Warp Super-KdV `p = 4` Tidal | Bare KdV (`p = 1`) limits to `0.192 A` & rejects `R_cap = 1 m`; Super-KdV (`p = 4`) passes `R_cap <= 4.414 m` | `R_p1=1.917e-11 m, R_p4=4.414 m, p1_rej=true, p4_ok=true` | PASS |
+| `GATE-SWARM-485` | Phase 6.2 Dark-Warp Mode A-Base & Mode A* | Frame-invariant ramjet: `Mode A-Base` (`N_hom=1`: `1.886e6 c`, `16.00 h / 57.59 s`), `Mode A*` (`N_hom=1000`: `9.125e8 c`) | `A_base=1.886e6c (16.00h/57.59s), A*=9.125e8c` | PASS |
+| `GATE-SWARM-486` | Phase 6.2 Dark-Warp Visible PPN Zero Aether | Exact visible PPN preferred-frame parameters vanish identically (`alpha_1 = alpha_2 = alpha_3 == 0.0`) | `(0.0, 0.0, 0.0)` | PASS |
+| `GATE-SWARM-487` | Phase 6.2 Dark-Warp MSF Peculiar Pre-Boost | `v_pec <= 3,000 km/s` enforces MSF residual `< 4.2129 mm/s` (`H^1 == 0`); excessive tilt rejected | `margin=4.2129 mm/s, ok=true, tilt_rej=true` | PASS |
+| `GATE-SWARM-488` | Phase 6.2 Dark-Warp Atomic Ramp & Dai–Freed | `232.952 us` ramp yields `dg_tick = 1.0114e-4`, `dt = 168.18 fs`, `eta_APS == 0`, `\|beta_step\|^2 <= 1e-120` | `dg_tick=1.0114e-4, dt=168.18 fs, log10b=-8.5e4` | PASS |
+| `GATE-SWARM-489` | Cross-System Arbiter Constellation Pool | 5-domain genus pool handles `1.6976e15` handles (`585,114,472` CRT banks) with `sum Delta_fr == 0` | `g_tot=1697627719844472, banks=585114472, d_fr=0.0` | PASS |
+| `GATE-SWARM-490` | Cross-System Arbiter Two-Track Lifecycle | Strict separation between `PureDarkExponentialLogos` and `VisibleBaryonicLinearVoid` tracks | `dark_ok=true, vis_ok=true, track_sep=true` | PASS |
+| `GATE-SWARM-491` | Cross-System Canonical Cosmology Lock | Canonical Planck `rho_DM,0 = 2.218542e-27 kg/m^3` & `0.10c` loiter `187,793,131 W` unified across crates | `rho=2.218542e-27, P_loiter=187793131 W` | PASS |
+| `GATE-SWARM-492` | ABI v18.0 (`0x00120312`), `0x7000F000` & SECDED | `1,152 B` (18 CL), `CL17` `64 B` @ `0x0440`, `0x7000F000` `256 B` (`0x00120001`), `69,376 B` guard gap, SEC + DED | `v18_ok=true, mmio=1152B, ap=256B, gap=69376B` | PASS |

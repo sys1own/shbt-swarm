@@ -229,7 +229,7 @@ impl KmsPassivityGuard {
 #[repr(C)]
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub struct CosmologicalDmRelaxer {
-    /// Ship void-loiter power in watts (`187.75 MW`, far above the 906 kW Landauer debt).
+    /// Ship void-loiter power in watts (`187.79 MW`, far above the 906 kW Landauer debt).
     pub ship_void_loiter_w: u64,
     /// Ship void-warp corridor sweep power in petawatts (`15.510 PW = 15.510 EW`).
     pub ship_void_warp_pw: u64,
@@ -241,7 +241,7 @@ impl CosmologicalDmRelaxer {
     #[inline]
     pub const fn new() -> Self {
         Self {
-            ship_void_loiter_w: 187_750_000,
+            ship_void_loiter_w: 187_793_131,
             ship_void_warp_pw: 15_510,
             halo_megastructure_yw: 25,
         }
@@ -876,7 +876,8 @@ pub fn allocate_supervoid_constellation(
     let p_fr_max = 34.726e24 / 0.616;
     let fr_ratio = single_cone_power_w / p_fr_max;
     let c = shbt_swarm_bcr::C_LIGHT_M_S;
-    let total_mdot_kg_s = total_power_w / (c * c);
+    const HYBRID_B_MINUS_L_EFFICIENCY: f64 = 29.863 / 34.726;
+    let total_mdot_kg_s = (total_power_w * HYBRID_B_MINUS_L_EFFICIENCY) / (c * c);
     let p_dyson = (c * c * c * c * c) / (2.0 * shbt_swarm_bcr::G_NEWTON_SI);
     let depletion_time_yr = audit.depletion_time_yr(total_power_w);
     let total_genus_allocated = (active_cones as u64).saturating_mul(genus_per_cone);

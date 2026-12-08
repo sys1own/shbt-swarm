@@ -13,8 +13,9 @@ pub mod poset_sheaf;
 pub mod hexamer_consensus;
 pub use hocbf_engine::{BarrierConfig, HocbfEngine, LinearConstraint, PhysicalState, QpFilterResult};
 pub use poset_sheaf::{
-    CausalDiamond, PosetRelayAudit, PosetRelaySheafVerifier, PosetSheafEngine, RelayHopSpec,
-    SymplecticShear4x4, HOMOLOGY_RANK, SHBT_COURIER_FAULT_SHEAF_CTC,
+    audit_peculiar_velocity_preboost, compute_msf_tilt_margin_mps, verify_visible_ppn_zero_aether,
+    CausalDiamond, ChronologyFault, PosetRelayAudit, PosetRelaySheafVerifier, PosetSheafEngine,
+    RelayHopSpec, SymplecticShear4x4, HOMOLOGY_RANK, SHBT_COURIER_FAULT_SHEAF_CTC,
 };
 pub use hexamer_consensus::*;
 

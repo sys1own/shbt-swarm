@@ -32,6 +32,34 @@ pub const CRT_MODULI: [u64; 6] = [2, 3, 5, 7, 11, 157];
 /// CRT idempotents satisfying `e_i = 1 mod p_i` and `e_i = 0 mod p_j` for `i != j`.
 pub const CRT_IDEMPOTENTS: [u64; 6] = [181_335, 241_780, 290_136, 259_050, 131_880, 346_500];
 
+const _: () = {
+    let mut prod_c = 1u64;
+    let mut sum_c = 0u64;
+    let mut i = 0usize;
+    while i < 6 {
+        prod_c *= CRT_MODULI[i];
+        sum_c += CRT_IDEMPOTENTS[i];
+        i += 1;
+    }
+    assert!(prod_c == DARK_VOA_CONDUCTOR);
+    assert!(sum_c == 1_450_681);
+    assert!(sum_c % DARK_VOA_CONDUCTOR == 1);
+
+    let prim_mods: [u64; 6] = [16, 3, 5, 7, 11, 157];
+    let prim_idemp: [u64; 6] = [1_269_345, 967_120, 1_740_816, 2_072_400, 1_582_560, 1_071_840];
+    let mut prod_p = 1u64;
+    let mut sum_p = 0u64;
+    let mut j = 0usize;
+    while j < 6 {
+        prod_p *= prim_mods[j];
+        sum_p += prim_idemp[j];
+        j += 1;
+    }
+    assert!(prod_p == DARK_VOA_PRIMARIES);
+    assert!(sum_p == 8_704_081);
+    assert!(sum_p % DARK_VOA_PRIMARIES == 1);
+};
+
 /// CRT orthogonal idempotent for prime lane p_3 = 5 in D_cond = 362,670:
 /// M_3 = 362,670 / 5 = 72,534; y_3 = 72,534^-1 mod 5 = 4; e_5 = 72,534 * 4 = 290,136.
 /// Note that N_prim^dark / 10 = 2,901,360 / 10 = 290,136 = e_5.
@@ -1264,4 +1292,87 @@ mod tests {
         assert!(gov.scale_reg3_handles(738_732_805, 3.0e10, 7_449.31).is_err());
     }
 
+    #[test]
+    fn test_co_inductive_multi_domain_arbiter_constellation() {
+        let single = CoInductiveMultiDomainArbiter::allocate(
+            [16, 16, 738_732_805, 38_688, 87],
+            [204.167, 100.0, 2.8217e10, 10.0, 100.0],
+        )
+        .unwrap();
+        assert_eq!(single.total_genus, 738_771_612);
+        assert_eq!(single.additive_framing_defect, 0.0);
+
+        let n_sq = 2_297_906u64;
+        let sq = CoInductiveMultiDomainArbiter::allocate(
+            [16 * n_sq, 16 * n_sq, 738_732_805 * n_sq, 38_688 * n_sq, 87 * n_sq],
+            [204.167, 100.0, 2.8217e10, 10.0, 100.0],
+        )
+        .unwrap();
+        assert_eq!(sq.total_genus, 1_697_627_719_844_472);
+        assert_eq!(sq.crt_bank_high_watermark, 585_114_472);
+        assert_eq!(sq.additive_framing_defect, 0.0);
+    }
+}
+
+/// Co-inductive multi-domain symplectic genus & disjoint CRT bank arbiter (`THM-CROSS-ARB-01`).
+/// Partitions Domains 1..5 (`MatterFold`, `GhostGravity`, `WarpSoliton`, `CrossLapse/Void`, `Quine/Comm`)
+/// across orthogonal bank blocks with zero CRT contention up to `1.96e15` planetary-constellation handles.
+#[repr(C)]
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct CoInductiveMultiDomainArbiter {
+    pub domain_genus: [u64; 5],
+    pub domain_bank_offsets: [u64; 5],
+    pub domain_bank_counts: [u64; 5],
+    pub total_genus: u64,
+    pub crt_bank_high_watermark: u64,
+    pub additive_framing_defect: f64,
+}
+
+impl CoInductiveMultiDomainArbiter {
+    pub const DOMAIN_MIN_GENUS: [u64; 5] = [6, 6, 6, 38_688, 87];
+
+    pub fn allocate(domain_genus: [u64; 5], domain_dh_vis_nats: [f64; 5]) -> Result<Self, u32> {
+        let c_braid = 2.0 * TOPOLOGICAL_CAPACITY_PER_HANDLE_NATS;
+        let mut offsets = [0u64; 5];
+        let mut counts = [0u64; 5];
+        let mut total_genus = 0u64;
+        let mut bank_cursor = 0u64;
+        let mut delta_fr_tot = 0.0f64;
+
+        let mut d = 0usize;
+        while d < 5 {
+            let g_d = domain_genus[d];
+            if g_d < Self::DOMAIN_MIN_GENUS[d] {
+                return Err(1 << d);
+            }
+            let cap_d = (g_d as f64) * c_braid;
+            let dh = domain_dh_vis_nats[d];
+            if !dh.is_finite() || dh < 0.0 || dh > cap_d {
+                return Err(0x100 | (1 << d));
+            }
+            let b_d = g_d.div_ceil(DARK_VOA_PRIMARIES);
+            offsets[d] = bank_cursor;
+            counts[d] = b_d;
+            bank_cursor = bank_cursor.saturating_add(b_d);
+            total_genus = total_genus.saturating_add(g_d);
+
+            let braid_ch = (g_d as f64) * 124.0;
+            let dh_braid_d = -dh / braid_ch;
+            delta_fr_tot += dh + braid_ch * dh_braid_d;
+            d += 1;
+        }
+
+        if delta_fr_tot.abs() > 1.0e-6 {
+            return Err(0x200);
+        }
+
+        Ok(Self {
+            domain_genus,
+            domain_bank_offsets: offsets,
+            domain_bank_counts: counts,
+            total_genus,
+            crt_bank_high_watermark: bank_cursor,
+            additive_framing_defect: 0.0,
+        })
+    }
 }

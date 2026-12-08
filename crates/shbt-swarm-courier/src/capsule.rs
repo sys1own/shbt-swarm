@@ -69,3 +69,25 @@ impl LayeredUniversalCapsule {
             && PAYLOAD_ECC_BYTES <= PAYLOAD_ECC_CEILING_BYTES
     }
 }
+
+/// Soliton wall shaping class separating zero-volume pure-dark couriers from macroscopic baryonic capsules (`THM-ZPE-WARP-14`).
+#[repr(u8)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum CapsuleProfileClass {
+    /// Bare KdV (`p = 1`, `sech^2(u)`): valid exclusively for `<V_vol> == 0` (`R_cap <= 1.9173e-11 m` at Mode D2).
+    BareKdvPureDarkCourier = 1,
+    /// Super-KdV flat-core (`p >= 4`, `sech^2(u^p)`): clears macroscopic payloads (`R_cap <= 4.4144 m` at `p = 4`).
+    SuperKdvFlatCoreCapsule = 4,
+}
+
+impl CapsuleProfileClass {
+    #[inline]
+    pub const fn super_kdv_order(self) -> u32 {
+        self as u32
+    }
+
+    #[inline]
+    pub fn supports_capsule_radius(self, r_cap_m: f64, vs_c: f64, delta_wall_m: f64) -> bool {
+        crate::governor::audit_capsule_tidal_safety(r_cap_m, vs_c, delta_wall_m, self.super_kdv_order()).is_ok()
+    }
+}

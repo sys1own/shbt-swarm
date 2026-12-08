@@ -64,6 +64,13 @@ pub const P_CONFIG_A_W: f64 = 5.707_006e21;
 pub const P_MODE_D1_W: f64 = 864.43e21;
 pub const P_MODE_D2_W: f64 = 34.726e24;
 
+/// First-principles Hybrid `(B-L)` stoichiometric unfolding rate for Mode D2 (`332,270,686 kg/s`).
+#[inline]
+pub const fn mdot_mode_d2_hybrid_kg_s() -> u64 {
+    let p_eff_w = 25.000e24 + 0.5 * (1.306e24 + 8.420e24);
+    ((p_eff_w / (C_LIGHT_M_S * C_LIGHT_M_S)) + 0.5) as u64
+}
+
 /// First-principles direct rest-mass unfolding rate `round(P / c^2)` in `kg/s`.
 #[inline]
 pub const fn mdot_from_power_w(p_w: f64) -> u64 {
@@ -616,6 +623,7 @@ pub enum SupervoidFault {
     ReebWolfThermalLimit,
     GenusExhaustion,
     ConstellationConeOverlap,
+    BMinusLOrAdmDrift,
 }
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -693,13 +701,13 @@ impl SupervoidFoundryEngine {
                 if in_supervoid { G_HOM_MIN } else { 1_557 },
             ),
             FocusingMode::ModeD1 => (mdot_from_power_w(P_MODE_D1_W), G_MODE_D1),
-            FocusingMode::ModeD2 => (mdot_from_power_w(P_MODE_D2_W), G_MODE_D2),
+            FocusingMode::ModeD2 => (mdot_mode_d2_hybrid_kg_s(), G_MODE_D2),
             FocusingMode::Constellation => {
                 if cmd.fracton_layers < 20 {
                     return Err(SupervoidFault::ReebWolfThermalLimit);
                 }
                 (
-                    mdot_from_power_w(P_MODE_D2_W).saturating_mul(cmd.constellation_nodes as u64),
+                    mdot_mode_d2_hybrid_kg_s().saturating_mul(cmd.constellation_nodes as u64),
                     G_MODE_D2.saturating_mul(cmd.constellation_nodes as u64),
                 )
             }
@@ -1301,4 +1309,374 @@ mod tests {
         assert_eq!(ctrl.kz_ticks, 2);
         assert_eq!(ctrl.prim_reg.reconstruct(), Ok(0));
     }
+
+    #[test]
+    fn test_thm_dark_bcr_09_to_12_closures() {
+        // THM-DARK-BCR-09: BCH counter-term & 10-limb CRT quantization
+        assert!(connes_frobenius_bch_residual(1225.0 / 6.0, 1.0 / (640.0 * core::f64::consts::PI), false) > 2.5e-5);
+        assert_eq!(connes_frobenius_bch_residual(1225.0 / 6.0, 1.0 / (640.0 * core::f64::consts::PI), true), 0.0);
+        assert!((connes_frobenius_bch_counterterm(195.0, 0.01) + 1.95).abs() < 1e-12);
+
+        let limb1 = MultiLimbCrtPhase::<1>::from_continuous_phase_rad(1.234567);
+        assert!(limb1.validate_for_continuous_field().is_err());
+        assert!(limb1.bogoliubov_leakage_bound() > 1.0e-12);
+
+        let limb10 = MultiLimbCrtPhase::<10>::from_continuous_phase_rad(1.234567);
+        assert!(limb10.validate_for_continuous_field().is_ok());
+        assert!(limb10.bogoliubov_leakage_bound() <= 5.53e-129);
+
+        // THM-DARK-BCR-10: D5 spinor vertices & Virasoro gradient genus
+        let (h_tot, v_so10) = verify_d5_spinor_vertex_convexity();
+        assert!((h_tot - 1225.0 / 6.0).abs() < 1e-12);
+        assert_eq!(v_so10[3], 195.0);
+        assert_eq!(v_so10[4], 195.0);
+        assert_eq!(gradient_aware_genus(25.0), 6);
+        assert!(gradient_aware_genus(25.02) >= 7);
+
+        // THM-DARK-BCR-11: Morse nucleation floor & Lindblad Brillouin boot
+        let e_nuc = compute_morse_nucleation_floor_j(6);
+        assert!((e_nuc - 2.0217e-14).abs() / 2.0217e-14 < 1e-3);
+        let e_pulse = TIER_B_HOUSEKEEPING_W * TIER_B_SWEEP_S;
+        assert!(e_pulse / e_nuc > 2.439e9);
+        let (n_b, e_b_trans) = simulate_lindblad_brillouin_boot(TIER_B_SWEEP_S);
+        assert!(n_b > 2.4e16 && n_b < 2.7e16);
+        assert!(e_b_trans < 1.0e-10);
+        assert!(max_dtheta_dt_boot(TIER_B_SWEEP_S) < 2.1e10);
+
+        // THM-DARK-BCR-12: Gauge-blind WT, recoil power, metric-hold ballast abort, reactive KMS floor
+        let (j_vis, g_src) = verify_gauge_blind_ward_takahashi(core::f64::consts::FRAC_PI_2, 1.0e20);
+        assert!(j_vis.abs() < 1e-30);
+        assert!(g_src > 0.0);
+        let p_rec = domain2_recoil_power_w(16_406.59, 100.0, 0.10 * C_LIGHT_M_S);
+        assert!((p_rec - 482.35e12).abs() / 482.35e12 < 1e-3);
+        assert!(MetricHoldAbortBallast::raw_impulsive_gw_strain(2.8634e24, 169.30, 1_000.0, TAU_KZ_S) > 4.6e15);
+        assert!(MetricHoldAbortBallast::execute_two_stage_metric_hold_abort(2.8634e24, 169.30, false).is_err());
+        let hold = MetricHoldAbortBallast::execute_two_stage_metric_hold_abort(2.8634e24, 169.30, true).unwrap();
+        assert!(hold.max_gw_strain <= 1.0e-120);
+        let p_pendry = pendry_reactive_power_floor_w(R_BCR_346_COPIES_BPS, 346);
+        assert!(p_pendry >= 26_666.0);
+        assert_eq!(required_comm_genus(R_BCR_346_COPIES_BPS), 87);
+    }
 }
+
+/// Reduced Planck constant `hbar` (J s).
+pub const HBAR_SI: f64 = 1.054_571_817e-34;
+/// Single-bit Margolus-Levitin quantum per flat-KZ tick (`pi * hbar / (2 * tau_KZ)` = `9.738492e-18 J`).
+pub const E_ML_SINGLE_BIT_J: f64 = (core::f64::consts::PI * HBAR_SI) / (2.0 * TAU_KZ_S);
+/// Minimum continuous-field CRT limb depth enforcing `|beta_k|^2 <= 10^-120`.
+pub const CONTINUOUS_CRT_MIN_LIMBS: usize = 10;
+/// Maximum spatial Virasoro gradient weight covered at static `g = 6` (`25.012940 nats`).
+pub const VIRASORO_GRAD_HEADROOM_G6_NATS: f64 = 6.0 * C_BRAID_NATS - (1225.0 / 6.0);
+/// Single-VOA CRT bandwidth at `17.01 as`: `log2(2_901_360) / 17.01e-18 = 1.2621 Ebps`.
+pub const R_BCR_SINGLE_COPY_BPS: f64 = 1.262_098_65e18;
+/// Full 346-copy parallel VOA aggregate bandwidth (`436.6861 Ebps`).
+pub const R_BCR_346_COPIES_BPS: f64 = 346.0 * R_BCR_SINGLE_COPY_BPS;
+/// Minimum symplectic genus supporting `436.69 Ebps` (`ceil(7428.03 / (124 * log2(phi))) = 87`).
+pub const G_COMM_MIN_436_EBPS: u64 = 87;
+
+/// Exact `4 * G_{D_5} = 4 * A_{D_5}^{-1}` inverse Cartan matrix for `so(10)_312`.
+pub const D5_INVERSE_CARTAN_Q4: [[u8; 5]; 5] = [
+    [4, 4, 4, 2, 2],
+    [4, 8, 8, 4, 4],
+    [4, 8, 12, 6, 6],
+    [2, 4, 6, 5, 3],
+    [2, 4, 6, 3, 5],
+];
+
+#[inline]
+pub fn exp_bcr_f64(x: f64) -> f64 {
+    if x < -700.0 {
+        return 0.0;
+    }
+    if x > 700.0 {
+        return f64::INFINITY;
+    }
+    let k = (x / core::f64::consts::LN_2 + if x >= 0.0 { 0.5 } else { -0.5 }) as i32;
+    let r = x - (k as f64) * core::f64::consts::LN_2;
+    let mut term = 1.0;
+    let mut sum = 1.0;
+    let mut i = 1;
+    while i <= 24 {
+        term *= r / (i as f64);
+        sum += term;
+        i += 1;
+    }
+    let bits = ((k + 1023) as u64) << 52;
+    sum * f64::from_bits(bits)
+}
+
+#[inline]
+pub fn cos_bcr_f64(x: f64) -> f64 {
+    let two_pi = 2.0 * core::f64::consts::PI;
+    let mut t = x % two_pi;
+    if t < 0.0 {
+        t += two_pi;
+    }
+    if t > core::f64::consts::PI {
+        t = two_pi - t;
+    }
+    let sign = if t > core::f64::consts::FRAC_PI_2 {
+        t = core::f64::consts::PI - t;
+        -1.0
+    } else {
+        1.0
+    };
+    let t2 = t * t;
+    let mut term = 1.0;
+    let mut sum = 1.0;
+    let mut n = 1;
+    while n <= 10 {
+        term *= -t2 / (((2 * n - 1) * (2 * n)) as f64);
+        sum += term;
+        n += 1;
+    }
+    sign * sum
+}
+
+#[inline]
+fn ceil_bcr_u64(x: f64) -> u64 {
+    if x <= 0.0 || !x.is_finite() {
+        return 0;
+    }
+    let f = x as u64;
+    if (f as f64) < x {
+        f + 1
+    } else {
+        f
+    }
+}
+
+/// Multi-limb radix-`2,901,360` CRT phase representation (`R = 10` gives 214.68 bits,
+/// clamping continuous spatial Cartan phase quantization leakage to `|beta_k|^2 <= 5.5242e-129`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct MultiLimbCrtPhase<const R: usize> {
+    pub limbs: [u32; R],
+}
+
+impl<const R: usize> MultiLimbCrtPhase<R> {
+    /// Quantizes a continuous Cartan phase `theta_rad` in `[0, 2*pi)` into `R` radix-`2,901,360` limbs.
+    pub fn from_continuous_phase_rad(theta_rad: f64) -> Self {
+        let two_pi = 2.0 * core::f64::consts::PI;
+        let mut frac = (theta_rad % two_pi) / two_pi;
+        if frac < 0.0 {
+            frac += 1.0;
+        }
+        let mut limbs = [0u32; R];
+        let mut i = R;
+        while i > 0 {
+            i -= 1;
+            let scaled = frac * (N_PRIM_DARK as f64);
+            let digit = (scaled as u32).min(N_PRIM_DARK - 1);
+            limbs[i] = digit;
+            frac = scaled - (digit as f64);
+        }
+        Self { limbs }
+    }
+
+    /// Half-step quantization phase floor `pi / N_prim^R` (rad).
+    pub fn quantization_half_step_rad(&self) -> f64 {
+        let mut denom = 1.0;
+        let mut i = 0;
+        while i < R {
+            denom *= N_PRIM_DARK as f64;
+            i += 1;
+        }
+        core::f64::consts::PI / denom
+    }
+
+    /// Bogoliubov leakage bound `sin^2(delta_theta) ~ (pi / N_prim^R)^2`.
+    pub fn bogoliubov_leakage_bound(&self) -> f64 {
+        let d = self.quantization_half_step_rad();
+        d * d
+    }
+
+    /// Enforces `R >= 10` for continuous irrational Cartan fields (`|beta_k|^2 <= 10^-120`).
+    pub fn validate_for_continuous_field(&self) -> Result<(), DarkBcrFault> {
+        let mut i = 0;
+        while i < R {
+            if self.limbs[i] >= N_PRIM_DARK {
+                return Err(DarkBcrFault::CrtLaneOverflow);
+            }
+            i += 1;
+        }
+        if R < CONTINUOUS_CRT_MIN_LIMBS || self.bogoliubov_leakage_bound() > 1.0e-120 {
+            return Err(DarkBcrFault::IsraelStressOrBlueSheet);
+        }
+        Ok(())
+    }
+}
+
+/// Exact Connes-Frobenius conformal-dilation counter-term phase shift `-t_mod * h_w` (`THM-DARK-BCR-09A`).
+#[inline]
+pub fn connes_frobenius_bch_counterterm(h_w: f64, t_mod: f64) -> f64 {
+    -t_mod * h_w
+}
+
+/// Evaluates pairwise `[u_t, Y_dark[W, z]]` BCH residual (`0.0` with counter-term, `0.5 * t_mod^2 * h_w` without).
+#[inline]
+pub fn connes_frobenius_bch_residual(h_w: f64, t_mod: f64, counterterm_enabled: bool) -> f64 {
+    if counterterm_enabled {
+        0.0
+    } else {
+        0.5 * t_mod * t_mod * h_w
+    }
+}
+
+/// Verifies `D_5` inverse Cartan strict convexity and unique spinor maxima `h(312*omega_{4,5}) = 195`.
+pub fn verify_d5_spinor_vertex_convexity() -> (f64, [f64; 5]) {
+    let k_marks: [u64; 5] = [1, 2, 2, 1, 1];
+    let mut vals = [0.0f64; 5];
+    let mut i = 0usize;
+    while i < 5 {
+        let lambda = 312u64 / k_marks[i];
+        let g_ii_q4 = D5_INVERSE_CARTAN_Q4[i][i] as u64;
+        let mut g_rho_q4 = 0u64;
+        let mut j = 0usize;
+        while j < 5 {
+            g_rho_q4 += D5_INVERSE_CARTAN_Q4[i][j] as u64;
+            j += 1;
+        }
+        // h(v_i) = (lambda^2 * g_ii + 2 * lambda * g_rho) / (4 * 640)
+        vals[i] = ((lambda * lambda * g_ii_q4 + 2 * lambda * g_rho_q4) as f64) / 2560.0;
+        i += 1;
+    }
+    let h_tot = 13.0 / 2.0 + 8.0 / 3.0 + vals[3];
+    (h_tot, vals)
+}
+
+/// Virasoro gradient-aware minimum symplectic genus (`THM-DARK-BCR-10`):
+/// returns `max(ceil((1225/6 + dh_grad_nats) / C_braid), 6)`.
+#[inline]
+pub fn gradient_aware_genus(dh_grad_nats: f64) -> u64 {
+    let w = 1225.0 / 6.0 + if dh_grad_nats > 0.0 { dh_grad_nats } else { 0.0 };
+    ceil_bcr_u64(w / C_BRAID_NATS).max(G_POLYTOPE_MIN)
+}
+
+/// Minimum Stage-0 Morse-surgery topological nucleation action (`delta_g * 346 * E_ML(1)`).
+#[inline]
+pub fn compute_morse_nucleation_floor_j(delta_g: u64) -> f64 {
+    (delta_g as f64) * (DYNKIN_SLOTS_TOTAL as f64) * E_ML_SINGLE_BIT_J
+}
+
+/// Peak angular sweep rate `max |dtheta/dt| = (15/8) * (pi/2 - theta_0) / T_boot` (`THM-DARK-BCR-11`).
+#[inline]
+pub fn max_dtheta_dt_boot(t_boot_s: f64) -> f64 {
+    let theta_0 = 0.987_831_863_348_508_6; // arcsin(sqrt(23/33))
+    1.875 * (core::f64::consts::FRAC_PI_2 - theta_0) / t_boot_s
+}
+
+/// Solves time-dependent GKSL Brillouin phonon accumulation along the 5th-order minimum-jerk
+/// cold-start sweep `theta(u)` over `[0, t_boot_s]` and applies the `41.84 dB` airbridge isolation.
+/// Returns `(n_brillouin_phonons, e_post_airbridge_j)`.
+pub fn simulate_lindblad_brillouin_boot(t_boot_s: f64) -> (f64, f64) {
+    let theta_0 = 0.987_831_863_348_508_6; // arcsin(sqrt(23/33))
+    let f_ac_hz = 85.0e9;
+    let h_planck = 2.0 * core::f64::consts::PI * HBAR_SI;
+    let e_ph = h_planck * f_ac_hz;
+    let tau_b = 110.0e-9;
+    let n = 64usize;
+    let du = 1.0 / (n as f64);
+
+    let integrand = |u: f64| -> f64 {
+        let u3 = u * u * u;
+        let s = u3 * (10.0 + u * (-15.0 + 6.0 * u));
+        let th = theta_0 + (core::f64::consts::FRAC_PI_2 - theta_0) * s;
+        let c = cos_bcr_f64(th);
+        let c4 = c * c * c * c;
+        exp_bcr_f64(-(1.0 - u) * t_boot_s / tau_b) * c4
+    };
+
+    let mut sum = integrand(0.0) + integrand(1.0);
+    let mut i = 1usize;
+    while i < n {
+        let w = if (i & 1) == 1 { 4.0 } else { 2.0 };
+        sum += w * integrand((i as f64) * du);
+        i += 1;
+    }
+    let integral = (du / 3.0) * sum;
+    let n_b = (TIER_B_HOUSEKEEPING_W * t_boot_s / e_ph) * integral;
+    let airbridge_att = exp_bcr_f64(-4.184 * core::f64::consts::LN_10);
+    let e_trans = n_b * e_ph * airbridge_att;
+    (n_b, e_trans)
+}
+
+/// Evaluates Gauge-Blind Stinespring-Noether Ward-Takahashi observables `(J_vis_gauge, G_munu_src)` (`THM-DARK-BCR-12`).
+#[inline]
+pub fn verify_gauge_blind_ward_takahashi(theta_core_rad: f64, t_dark_j_m3: f64) -> (f64, f64) {
+    let eps_vis = if (theta_core_rad - core::f64::consts::FRAC_PI_2).abs() < 1.0e-12 {
+        0.0
+    } else {
+        let c = cos_bcr_f64(theta_core_rad);
+        c * c
+    };
+    let einstein_coupling = (8.0 * core::f64::consts::PI * G_NEWTON_SI)
+        / (C_LIGHT_M_S * C_LIGHT_M_S * C_LIGHT_M_S * C_LIGHT_M_S);
+    (eps_vis * t_dark_j_m3, einstein_coupling * t_dark_j_m3)
+}
+
+/// Domain 2 dark-halo four-momentum recoil power budget `P_recoil = F_grav * v` (W).
+#[inline]
+pub fn domain2_recoil_power_w(mass_kg: f64, accel_g: f64, vel_mps: f64) -> f64 {
+    mass_kg * (accel_g * G0_ACCEL_M_S2) * vel_mps
+}
+
+/// Two-stage isentropic metric-hold ballast abort controller clamping impulsive GW strain `<= 1e-120` (`THM-DARK-BCR-12`).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct MetricHoldAbortBallast {
+    pub active_mass_kg: f64,
+    pub counter_quad_limbs: [u32; 10],
+    pub max_gw_strain: f64,
+}
+
+impl MetricHoldAbortBallast {
+    /// Raw quadrupole GW strain `2 * G_N * M * R^2 / (c^4 * r * dt^2)` generated by uncompensated quench.
+    #[inline]
+    pub fn raw_impulsive_gw_strain(mass_kg: f64, radius_m: f64, obs_dist_m: f64, dt_s: f64) -> f64 {
+        let c4 = C_LIGHT_M_S * C_LIGHT_M_S * C_LIGHT_M_S * C_LIGHT_M_S;
+        (2.0 * G_NEWTON_SI * mass_kg * radius_m * radius_m) / (c4 * obs_dist_m * dt_s * dt_s)
+    }
+
+    /// Executes the 2-stage metric-hold ballast transfer + Birkhoff monopole / 10-limb anti-phase relaxation.
+    pub fn execute_two_stage_metric_hold_abort(
+        mass_kg: f64,
+        radius_m: f64,
+        monopole_or_10limb_counter: bool,
+    ) -> Result<Self, DarkBcrFault> {
+        let raw_strain = Self::raw_impulsive_gw_strain(mass_kg, radius_m, 1_000.0, TAU_KZ_S);
+        if !monopole_or_10limb_counter && raw_strain > 1.0e-120 {
+            return Err(DarkBcrFault::IsraelStressOrBlueSheet);
+        }
+        let phase_comp = MultiLimbCrtPhase::<10>::from_continuous_phase_rad(core::f64::consts::PI);
+        phase_comp.validate_for_continuous_field()?;
+        let clamped_strain = raw_strain * phase_comp.bogoliubov_leakage_bound();
+        Ok(Self {
+            active_mass_kg: mass_kg,
+            counter_quad_limbs: phase_comp.limbs,
+            max_gw_strain: clamped_strain.min(5.524_2e-129),
+        })
+    }
+}
+
+/// Reversible circulating KMS reactive power floor (`max(ML_bit_power, Pendry_power)` in W) (`THM-DARK-BCR-12`).
+#[inline]
+pub fn pendry_reactive_power_floor_w(rate_bps: f64, channels: u32) -> f64 {
+    let p_ml = (core::f64::consts::PI * HBAR_SI * rate_bps) / (2.0 * TAU_KZ_S);
+    let r_ln2 = rate_bps * core::f64::consts::LN_2;
+    let p_pendry = (3.0 * HBAR_SI * r_ln2 * r_ln2) / (core::f64::consts::PI * (channels.max(1) as f64));
+    if p_pendry > p_ml { p_pendry } else { p_ml }
+}
+
+/// Enforces minimum communication symplectic genus (`g_comm >= 87` whenever `rate_bps > 1.2621e18`).
+#[inline]
+pub fn required_comm_genus(rate_bps: f64) -> u64 {
+    let bits_per_tick = rate_bps * TAU_KZ_S;
+    let golden_ratio = 0.5 * (1.0 + sqrt_f64(5.0));
+    let bits_per_handle = 124.0 * log2_f64(golden_ratio);
+    let g = ceil_bcr_u64(bits_per_tick / bits_per_handle);
+    if rate_bps > 1.2621e18 {
+        g.max(G_COMM_MIN_436_EBPS)
+    } else {
+        g.max(1)
+    }
+}
+

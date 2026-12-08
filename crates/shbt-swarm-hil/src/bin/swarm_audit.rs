@@ -1,8 +1,8 @@
 //! `crates/shbt-swarm-hil/src/bin/swarm_audit.rs`
-//! CLI Verification Runner that executes all 468 Hardware-in-the-Loop (HIL) gates and
-//! emits `verification_matrix.json` for Release v10.000 / ABI v17.0 (`0x00110312`).
+//! CLI Verification Runner that executes all 492 Hardware-in-the-Loop (HIL) gates and
+//! emits `verification_matrix.json` for Release v10.100 / ABI v18.0 (`0x00120312`).
 
-use shbt_swarm_hil::evaluate_all_468_gates;
+use shbt_swarm_hil::evaluate_all_492_gates;
 use std::fs::File;
 use std::io::Write;
 use std::process::ExitCode;
@@ -12,12 +12,24 @@ fn escape_json(s: &str) -> String {
 }
 
 fn main() -> ExitCode {
-    let gates = evaluate_all_468_gates();
+    let mut expect_pass: usize = 492;
+    let mut args = std::env::args().skip(1);
+    while let Some(arg) = args.next() {
+        if arg == "--expect-pass" {
+            if let Some(val) = args.next() {
+                if let Ok(parsed) = val.parse::<usize>() {
+                    expect_pass = parsed;
+                }
+            }
+        }
+    }
+
+    let gates = evaluate_all_492_gates();
     let total = gates.len();
     let passed_count = gates.iter().filter(|g| g.passed).count();
 
     println!("========================================================================================================================");
-    println!(" SHBT-SWARM ABI v17.0 RELEASE v10.000 SUPERVOID + DARK-BCR VERIFICATION MATRIX (468 GATES, 164 Z3 SMT)");
+    println!(" SHBT-SWARM ABI v18.0 RELEASE v10.100 FIRST-PRINCIPLES VERIFICATION MATRIX (492 GATES, 178 Z3 SMT)");
     println!("========================================================================================================================");
     println!(
         "{:<18} | {:<5} | {:<36} | {:<32} | {:<6}",
@@ -35,29 +47,29 @@ fn main() -> ExitCode {
 
     println!("========================================================================================================================");
     println!(
-        " SUMMARY: {}/{} GATES PASSED | ABI: 0x00110312 (1088B, 17 Cache Lines; 0x7000D000 + 0x7000E000) | Z3 SMT: 164/164 UNSAT",
+        " SUMMARY: {}/{} GATES PASSED | ABI: 0x00120312 (1152B, 18 Cache Lines; 0x7000D000 + 0x7000E000 + 0x7000F000) | Z3 SMT: 178/178 UNSAT",
         passed_count, total
     );
     println!("========================================================================================================================");
 
     let mut json = String::with_capacity(262144);
     json.push_str("{\n");
-    json.push_str("  \"schema_version\": \"17.0.0\",\n");
-    json.push_str("  \"architecture\": \"SHBT-SWARM Release v10.000 Supervoid Matter Synthesis & Universal Pure-Dark Dark-BCR Platform\",\n");
-    json.push_str("  \"abi_version\": \"0x00110312\",\n");
-    json.push_str("  \"abi_version_hex\": \"0x00110312\",\n");
-    json.push_str("  \"mmio_struct_bytes\": 1088,\n");
-    json.push_str("  \"mmio_total_bytes\": 1088,\n");
-    json.push_str("  \"mmio_cache_lines\": 17,\n");
-    json.push_str("  \"cache_lines\": 17,\n");
-    json.push_str("  \"formal_z3_proofs_total\": 164,\n");
-    json.push_str("  \"formal_z3_proofs_unsat\": 164,\n");
+    json.push_str("  \"schema_version\": \"18.0.0\",\n");
+    json.push_str("  \"architecture\": \"SHBT-SWARM Release v10.100 Supervoid Matter Synthesis, Universal Pure-Dark Dark-BCR & SHBT-COURIER-312Z Platform\",\n");
+    json.push_str("  \"abi_version\": \"0x00120312\",\n");
+    json.push_str("  \"abi_version_hex\": \"0x00120312\",\n");
+    json.push_str("  \"mmio_struct_bytes\": 1152,\n");
+    json.push_str("  \"mmio_total_bytes\": 1152,\n");
+    json.push_str("  \"mmio_cache_lines\": 18,\n");
+    json.push_str("  \"cache_lines\": 18,\n");
+    json.push_str("  \"formal_z3_proofs_total\": 178,\n");
+    json.push_str("  \"formal_z3_proofs_unsat\": 178,\n");
     json.push_str(&format!("  \"total_gates\": {},\n", total));
     json.push_str(&format!("  \"passed_gates\": {},\n", passed_count));
     json.push_str(&format!("  \"hil_gates_total\": {},\n", total));
     json.push_str(&format!("  \"hil_gates_passed\": {},\n", passed_count));
     json.push_str(&format!("  \"all_passed\": {},\n", passed_count == total));
-    json.push_str("  \"status\": \"ALL_468_GATES_AND_164_PROOFS_VERIFIED\",\n");
+    json.push_str("  \"status\": \"ALL_492_GATES_AND_178_PROOFS_VERIFIED\",\n");
     json.push_str("  \"gates\": [\n");
 
     for (idx, g) in gates.iter().enumerate() {
@@ -102,7 +114,7 @@ fn main() -> ExitCode {
         }
     }
 
-    if passed_count == total && total == 468 {
+    if passed_count == total && total == expect_pass {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE

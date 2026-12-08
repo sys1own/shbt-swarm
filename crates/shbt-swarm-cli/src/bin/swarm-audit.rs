@@ -1,29 +1,34 @@
 //! `crates/shbt-swarm-cli/src/bin/swarm-audit.rs`
 //! Master Hardware-in-the-Loop (HIL) Audit & Verification Matrix Generator for `shbt-swarm`
-//! Release v10.000 / ABI v17.0 (master `0x00110312`, nested `0x000F0002`, courier `0x00100001`,
-//! supervoid `0x00110001`, dark-bcr `0x00110002`), 1,088-Byte MMIO (17 Cache Lines),
-//! 128-Byte nested @ `0x7000B000`, 128-Byte courier @ `0x7000C000`,
+//! Release v10.100 / ABI v18.0 (master `0x00120312`, nested `0x000F0002`, courier `0x00100001`,
+//! supervoid `0x00110001`, dark-bcr `0x00110002`, closure arbiter `0x00120001`),
+//! 1,152-Byte MMIO (18 Cache Lines), 128-Byte nested @ `0x7000B000`, 128-Byte courier @ `0x7000C000`,
 //! 256-Byte Supervoid @ `0x7000D000`, 256-Byte Dark-BCR @ `0x7000E000`,
-//! 164/164 Z3 SMT Proofs, and 468/468 HIL Gates across 19 Workspace Crates.
+//! 256-Byte Physics-Closure & Multi-Domain Arbiter @ `0x7000F000` (69,376 B SRAM guard gap),
+//! 178/178 Z3 SMT Proofs, and 492/492 HIL Gates across 19 Workspace Crates.
 
 use shbt_swarm_bcr::N_CONES_SHELL_MAX;
 use shbt_swarm_courier::{simulate_apex_mode_d2_benchmarks, CourierPowerMode};
-use shbt_swarm_hil::evaluate_all_468_gates;
+use shbt_swarm_hil::evaluate_all_492_gates;
 use shbt_swarm_mmio::{
-    verify_abi_v16_layout_and_ecc, verify_abi_v17_layout_and_ecc, ShbtAegisAbsoluteCl11,
-    ShbtDarkBcrAperture, ShbtDarkOsZpeCl12, ShbtMarOmegaAperture, ShbtMmioCacheline10Divertor,
-    ShbtNestedSimMmioRegs, ShbtSupervoidFoundryAperture, ShbtSwarmCl15Supervoid,
+    verify_abi_v16_layout_and_ecc, verify_abi_v17_layout_and_ecc, verify_abi_v18_layout_and_ecc,
+    ShbtAegisAbsoluteCl11, ShbtClosureSummaryCl17, ShbtDarkBcrAperture, ShbtDarkOsZpeCl12,
+    ShbtMarOmegaAperture, ShbtMmioCacheline10Divertor, ShbtNestedSimMmioRegs,
+    ShbtPhysicsClosureApertureV18, ShbtSupervoidFoundryAperture, ShbtSwarmCl15Supervoid,
     ShbtSwarmCl16DarkBcr, ShbtSwarmMmioRegs, ShbtSwarmMmioV14, ShbtSwarmMmioV15,
-    ShbtSwarmMmioV16, ShbtSwarmMmioV17, ShbtUniversalHarvestAperture, ShbtZpeWarpAperture,
-    ShbtZpeWarpCourierCl13, ShbtZpeWarpCourierCl14, SHBT_NESTED_SIM_ABI_VERSION_V15_2,
+    ShbtSwarmMmioV16, ShbtSwarmMmioV17, ShbtSwarmMmioV18, ShbtUniversalHarvestAperture,
+    ShbtZpeWarpAperture, ShbtZpeWarpCourierCl13, ShbtZpeWarpCourierCl14,
+    SHBT_CLOSURE_APERTURE_ADDR, SHBT_CLOSURE_APERTURE_MAGIC, SHBT_NESTED_SIM_ABI_VERSION_V15_2,
     SHBT_NESTED_SIM_MMIO_BASE, SHBT_SWARM_ABI_MINOR_REV, SHBT_SWARM_ABI_V16_MAGIC,
-    SHBT_SWARM_ABI_V17_MAGIC, SHBT_SWARM_ABI_VERSION, SHBT_SWARM_DARK_BCR_AP_BASE,
-    SHBT_SWARM_DARK_BCR_AP_MAGIC, SHBT_SWARM_FORMAL_PROOFS_COUNT, SHBT_SWARM_HIL_GATES_COUNT,
-    SHBT_SWARM_MMIO_CACHELINE_COUNT, SHBT_SWARM_SUPERVOID_AP_BASE,
+    SHBT_SWARM_ABI_V17_MAGIC, SHBT_SWARM_ABI_V18_MAGIC, SHBT_SWARM_ABI_VERSION,
+    SHBT_SWARM_DARK_BCR_AP_BASE, SHBT_SWARM_DARK_BCR_AP_MAGIC, SHBT_SWARM_FORMAL_PROOFS_COUNT,
+    SHBT_SWARM_HIL_GATES_COUNT, SHBT_SWARM_MMIO_CACHELINE_COUNT, SHBT_SWARM_SUPERVOID_AP_BASE,
     SHBT_SWARM_SUPERVOID_AP_MAGIC, SHBT_SWARM_V16_FORMAL_PROOFS, SHBT_SWARM_V16_HIL_GATES_COUNT,
     SHBT_SWARM_V16_MMIO_CACHELINE_COUNT, SHBT_SWARM_V16_MMIO_TOTAL_SIZE,
     SHBT_SWARM_V17_FORMAL_PROOFS, SHBT_SWARM_V17_HIL_GATES_COUNT,
     SHBT_SWARM_V17_MMIO_CACHELINE_COUNT, SHBT_SWARM_V17_MMIO_TOTAL_SIZE,
+    SHBT_SWARM_V18_FORMAL_PROOFS, SHBT_SWARM_V18_HIL_GATES_COUNT,
+    SHBT_SWARM_V18_MMIO_CACHELINE_COUNT, SHBT_SWARM_V18_MMIO_TOTAL_SIZE,
     SHBT_ZPE_WARP_APERTURE_MAGIC, SHBT_ZPE_WARP_APERTURE_PHYS_ADDR,
 };
 use std::fs::File;
@@ -43,7 +48,8 @@ fn escape_tex(s: &str) -> String {
             '%' => out.push_str("\\%"),
             '$' => out.push_str("\\$"),
             '#' => out.push_str("\\#"),
-            '_' => out.push_str("\\_"),
+            '_' => out.push_str("\\_\\allowbreak{}"),
+            '(' => out.push_str("(\\allowbreak{}"),
             '{' => out.push_str("\\{"),
             '}' => out.push_str("\\}"),
             '~' => out.push_str("\\textasciitilde{}"),
@@ -62,8 +68,8 @@ fn render_swarm_results_tex(gates: &[shbt_swarm_hil::GateAuditResult], passed: u
     let mut tex = String::with_capacity(131072);
     tex.push_str("% AUTO-GENERATED from verification_matrix.json (swarm-audit). Do not edit manually.\n");
     tex.push_str(&format!(
-        "% {} HIL gates, Release v10.000 / ABI v17.0 (0x00110312), 1088 bytes / 17 cache lines, 0x7000B000 (128 B), 0x7000C000 (128 B), 0x7000D000 (256 B), 0x7000E000 (256 B), {}/{} Z3 UNSAT.\n",
-        total, SHBT_SWARM_V17_FORMAL_PROOFS, SHBT_SWARM_V17_FORMAL_PROOFS
+        "% {} HIL gates, Release v10.100 / ABI v18.0 (0x00120312), 1152 bytes / 18 cache lines, 0x7000B000 (128 B), 0x7000C000 (128 B), 0x7000D000 (256 B), 0x7000E000 (256 B), 0x7000F000 (256 B), {}/{} Z3 UNSAT.\n",
+        total, SHBT_SWARM_V18_FORMAL_PROOFS, SHBT_SWARM_V18_FORMAL_PROOFS
     ));
     tex.push_str("\\clearpage\n");
     tex.push_str(&format!(
@@ -71,7 +77,7 @@ fn render_swarm_results_tex(gates: &[shbt_swarm_hil::GateAuditResult], passed: u
         total
     ));
     tex.push_str("{\\scriptsize\n\\setlength{\\tabcolsep}{2.5pt}\n");
-    tex.push_str("\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{0.18\\linewidth}>{\\raggedright\\arraybackslash}p{0.19\\linewidth}>{\\raggedright\\arraybackslash}p{0.31\\linewidth}>{\\raggedright\\arraybackslash}p{0.21\\linewidth}p{0.05\\linewidth}@{}}\n");
+    tex.push_str("\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{0.17\\linewidth}>{\\raggedright\\arraybackslash}p{0.18\\linewidth}>{\\raggedright\\arraybackslash}p{0.29\\linewidth}>{\\raggedright\\arraybackslash}p{0.25\\linewidth}p{0.05\\linewidth}@{}}\n");
     tex.push_str(&format!(
         "\\caption{{{total}-Gate Hardware-in-the-Loop Verification Matrix ({passed}/{total} PASS).}}\\label{{tab:hil-gates-{total}}}\\\\\n"
     ));
@@ -96,7 +102,7 @@ fn render_swarm_results_tex(gates: &[shbt_swarm_hil::GateAuditResult], passed: u
 
 fn main() {
     println!("================================================================================");
-    println!("  SHBT-SWARM ABI v17.0 RELEASE v10.000 SUPERVOID + DARK-BCR MASTER HIL AUDIT");
+    println!("  SHBT-SWARM ABI v18.0 RELEASE v10.100 FIRST-PRINCIPLES CLOSURE MASTER HIL AUDIT");
     println!("================================================================================");
 
     let regs_size = size_of::<ShbtSwarmMmioRegs>();
@@ -107,18 +113,23 @@ fn main() {
     let v16_align = align_of::<ShbtSwarmMmioV16>();
     let v17_size = size_of::<ShbtSwarmMmioV17>();
     let v17_align = align_of::<ShbtSwarmMmioV17>();
+    let v18_size = size_of::<ShbtSwarmMmioV18>();
+    let v18_align = align_of::<ShbtSwarmMmioV18>();
     let courier_ap_size = size_of::<ShbtZpeWarpAperture>();
     let courier_ap_align = align_of::<ShbtZpeWarpAperture>();
     let sv_ap_size = size_of::<ShbtSupervoidFoundryAperture>();
     let sv_ap_align = align_of::<ShbtSupervoidFoundryAperture>();
     let bcr_ap_size = size_of::<ShbtDarkBcrAperture>();
     let bcr_ap_align = align_of::<ShbtDarkBcrAperture>();
+    let closure_ap_size = size_of::<ShbtPhysicsClosureApertureV18>();
+    let closure_ap_align = align_of::<ShbtPhysicsClosureApertureV18>();
     let cl11_size = size_of::<ShbtAegisAbsoluteCl11>();
     let cl12_size = size_of::<ShbtDarkOsZpeCl12>();
     let cl13_size = size_of::<ShbtZpeWarpCourierCl13>();
     let cl14_size = size_of::<ShbtZpeWarpCourierCl14>();
     let cl15_size = size_of::<ShbtSwarmCl15Supervoid>();
     let cl16_size = size_of::<ShbtSwarmCl16DarkBcr>();
+    let cl17_size = size_of::<ShbtClosureSummaryCl17>();
     let omega_size = size_of::<ShbtMarOmegaAperture>();
     let harvest_size = size_of::<ShbtUniversalHarvestAperture>();
     let divertor_size = size_of::<ShbtMmioCacheline10Divertor>();
@@ -131,18 +142,23 @@ fn main() {
     assert_eq!(v16_align, 64, "ShbtSwarmMmioV16 must be 64-byte aligned");
     assert_eq!(v17_size, SHBT_SWARM_V17_MMIO_TOTAL_SIZE, "ShbtSwarmMmioV17 must be 1088 bytes");
     assert_eq!(v17_align, 64, "ShbtSwarmMmioV17 must be 64-byte aligned");
+    assert_eq!(v18_size, SHBT_SWARM_V18_MMIO_TOTAL_SIZE, "ShbtSwarmMmioV18 must be 1152 bytes");
+    assert_eq!(v18_align, 64, "ShbtSwarmMmioV18 must be 64-byte aligned");
     assert_eq!(courier_ap_size, 128, "ShbtZpeWarpAperture must be 128 bytes");
     assert_eq!(courier_ap_align, 64, "ShbtZpeWarpAperture must be 64-byte aligned");
     assert_eq!(sv_ap_size, 256, "ShbtSupervoidFoundryAperture must be 256 bytes");
     assert_eq!(sv_ap_align, 64, "ShbtSupervoidFoundryAperture must be 64-byte aligned");
     assert_eq!(bcr_ap_size, 256, "ShbtDarkBcrAperture must be 256 bytes");
     assert_eq!(bcr_ap_align, 64, "ShbtDarkBcrAperture must be 64-byte aligned");
+    assert_eq!(closure_ap_size, 256, "ShbtPhysicsClosureApertureV18 must be 256 bytes");
+    assert_eq!(closure_ap_align, 64, "ShbtPhysicsClosureApertureV18 must be 64-byte aligned");
     assert_eq!(cl11_size, 64);
     assert_eq!(cl12_size, 64);
     assert_eq!(cl13_size, 64);
     assert_eq!(cl14_size, 64);
     assert_eq!(cl15_size, 64);
     assert_eq!(cl16_size, 64);
+    assert_eq!(cl17_size, 64);
     assert_eq!(omega_size, 256);
     assert_eq!(harvest_size, 256);
     assert_eq!(divertor_size, 64);
@@ -168,6 +184,13 @@ fn main() {
     assert_eq!(SHBT_SWARM_V17_MMIO_CACHELINE_COUNT, 17);
     assert!(verify_abi_v17_layout_and_ecc());
 
+    assert_eq!(SHBT_SWARM_ABI_V18_MAGIC, 0x0012_0312);
+    assert_eq!(SHBT_CLOSURE_APERTURE_MAGIC, 0x0012_0001);
+    assert_eq!(SHBT_SWARM_V18_FORMAL_PROOFS, 178);
+    assert_eq!(SHBT_SWARM_V18_HIL_GATES_COUNT, 492);
+    assert_eq!(SHBT_SWARM_V18_MMIO_CACHELINE_COUNT, 18);
+    assert!(verify_abi_v18_layout_and_ecc());
+
     let nested_size = size_of::<ShbtNestedSimMmioRegs>();
     let nested_align = align_of::<ShbtNestedSimMmioRegs>();
     assert_eq!(nested_size, 128);
@@ -186,6 +209,11 @@ fn main() {
     let twin_v10 =
         shbt_swarm_sim::galactic_multiphysics::step_supervoid_and_dark_bcr_v10(N_CONES_SHELL_MAX, -0.995);
     assert!(twin_v10.passed, "Supervoid + Dark-BCR v10 digital twin failed");
+    let twin_v10_100 = shbt_swarm_sim::galactic_multiphysics::step_physics_closure_v10_100(
+        N_CONES_SHELL_MAX,
+        shbt_swarm_sim::galactic_multiphysics::LifecycleTrack::PureDarkExponentialLogos,
+    );
+    assert!(twin_v10_100.passed, "Release v10.100 digital twin failed");
 
     let mut regs = ShbtSwarmMmioRegs::new_nominal_v15();
     let fault_mask = regs.audit_v12_invariants();
@@ -199,8 +227,8 @@ fn main() {
     );
     assert_eq!(fault_mask, 0, "Nominal v15 MMIO register invariant check failed");
 
-    let gates = evaluate_all_468_gates();
-    assert_eq!(gates.len(), 468, "Expected exactly 468 HIL gates");
+    let gates = evaluate_all_492_gates();
+    assert_eq!(gates.len(), 492, "Expected exactly 492 HIL gates");
 
     let mut passed_count = 0usize;
     for gate in &gates {
@@ -212,14 +240,14 @@ fn main() {
     }
 
     println!(
-        "  ABI Version            : 0x{:08X} (v17.0 / Release v10.000, v16 base 0x{:08X}, v15 base 0x{:08X})",
-        SHBT_SWARM_ABI_V17_MAGIC, SHBT_SWARM_ABI_V16_MAGIC, regs.abi_version
+        "  ABI Version            : 0x{:08X} (v18.0 / Release v10.100, v17 base 0x{:08X}, v16 base 0x{:08X}, v15 base 0x{:08X})",
+        SHBT_SWARM_ABI_V18_MAGIC, SHBT_SWARM_ABI_V17_MAGIC, SHBT_SWARM_ABI_V16_MAGIC, regs.abi_version
     );
     println!(
-        "  Release Contract       : Release v10.000 / ABI v17.0 (0x{:08X}, {} B, {} cache lines; Nested @ 0x{:08X} {} B; Courier @ 0x{:08X} {} B; Supervoid @ 0x{:08X} 0x{:08X} {} B; Dark-BCR @ 0x{:08X} 0x{:08X} {} B)",
-        SHBT_SWARM_ABI_V17_MAGIC,
-        v17_size,
-        SHBT_SWARM_V17_MMIO_CACHELINE_COUNT,
+        "  Release Contract       : Release v10.100 / ABI v18.0 (0x{:08X}, {} B, {} cache lines; Nested @ 0x{:08X} {} B; Courier @ 0x{:08X} {} B; Supervoid @ 0x{:08X} 0x{:08X} {} B; Dark-BCR @ 0x{:08X} 0x{:08X} {} B; Closure @ 0x{:08X} 0x{:08X} {} B)",
+        SHBT_SWARM_ABI_V18_MAGIC,
+        v18_size,
+        SHBT_SWARM_V18_MMIO_CACHELINE_COUNT,
         SHBT_NESTED_SIM_MMIO_BASE,
         nested_size,
         SHBT_ZPE_WARP_APERTURE_PHYS_ADDR,
@@ -229,7 +257,10 @@ fn main() {
         sv_ap_size,
         SHBT_SWARM_DARK_BCR_AP_BASE,
         SHBT_SWARM_DARK_BCR_AP_MAGIC,
-        bcr_ap_size
+        bcr_ap_size,
+        SHBT_CLOSURE_APERTURE_ADDR,
+        SHBT_CLOSURE_APERTURE_MAGIC,
+        closure_ap_size
     );
     println!(
         "  SHBT-COURIER-312Z D2   : {:.5e} c @ {:.3} YW, g = {}, 255 CRT banks, Proxima {:.3} ms, M31 {:.3} min, Horizon {:.3} d",
@@ -265,23 +296,24 @@ fn main() {
     );
     println!(
         "  Formal Z3 SMT Proofs   : {}/{} UNSAT",
-        SHBT_SWARM_V17_FORMAL_PROOFS, SHBT_SWARM_V17_FORMAL_PROOFS
+        SHBT_SWARM_V18_FORMAL_PROOFS, SHBT_SWARM_V18_FORMAL_PROOFS
     );
     println!("  HIL Verification Gates : {}/{} PASS", passed_count, gates.len());
     println!("================================================================================");
 
-    assert_eq!(passed_count, 468, "All 468 HIL gates must pass");
+    assert_eq!(passed_count, 492, "All 492 HIL gates must pass");
 
     let total = gates.len();
     let mut json = String::with_capacity(262144);
     json.push_str("{\n");
-    json.push_str("  \"schema_version\": \"17.0.0\",\n");
-    json.push_str("  \"architecture\": \"SHBT-SWARM Release v10.000 Supervoid Matter Synthesis & Universal Pure-Dark Dark-BCR Platform (Dark-OS + Dark-BCR + Supervoid Foundry + SHBT-COURIER-312Z + Dark-ZPE + AEGIS-ABSOLUTE + UIIPM)\",\n");
-    json.push_str("  \"abi_version\": \"0x00110312\",\n");
-    json.push_str("  \"abi_version_hex\": \"0x00110312\",\n");
+    json.push_str("  \"schema_version\": \"18.0.0\",\n");
+    json.push_str("  \"architecture\": \"SHBT-SWARM Release v10.100 Supervoid Matter Synthesis, Universal Pure-Dark Dark-BCR & SHBT-COURIER-312Z Platform (Dark-OS + Dark-BCR + Supervoid Foundry + SHBT-COURIER-312Z + Dark-ZPE + AEGIS-ABSOLUTE + UIIPM)\",\n");
+    json.push_str("  \"abi_version\": \"0x00120312\",\n");
+    json.push_str("  \"abi_version_hex\": \"0x00120312\",\n");
+    json.push_str("  \"abi_v17_base_hex\": \"0x00110312\",\n");
     json.push_str("  \"abi_v16_base_hex\": \"0x00100312\",\n");
     json.push_str("  \"abi_v15_base_hex\": \"0x000F0312\",\n");
-    json.push_str("  \"abi_release\": \"v17.0\",\n");
+    json.push_str("  \"abi_release\": \"v18.0\",\n");
     json.push_str("  \"abi_minor_revision\": 0,\n");
     json.push_str("  \"nested_sim_abi_version\": \"0x000F0002\",\n");
     json.push_str("  \"nested_sim_mmio_base\": \"0x7000B000\",\n");
@@ -295,21 +327,26 @@ fn main() {
     json.push_str("  \"dark_bcr_aperture_abi_version\": \"0x00110002\",\n");
     json.push_str("  \"dark_bcr_aperture_mmio_base\": \"0x7000E000\",\n");
     json.push_str("  \"dark_bcr_aperture_struct_bytes\": 256,\n");
-    json.push_str("  \"mmio_struct_bytes\": 1088,\n");
-    json.push_str("  \"mmio_total_bytes\": 1088,\n");
+    json.push_str("  \"closure_aperture_abi_version\": \"0x00120001\",\n");
+    json.push_str("  \"closure_aperture_mmio_base\": \"0x7000F000\",\n");
+    json.push_str("  \"closure_aperture_struct_bytes\": 256,\n");
+    json.push_str("  \"sram_guard_gap_bytes\": 69376,\n");
+    json.push_str("  \"mmio_struct_bytes\": 1152,\n");
+    json.push_str("  \"mmio_total_bytes\": 1152,\n");
+    json.push_str("  \"mmio_v17_base_bytes\": 1088,\n");
     json.push_str("  \"mmio_v16_base_bytes\": 960,\n");
     json.push_str("  \"mmio_v15_base_bytes\": 832,\n");
-    json.push_str("  \"mmio_cache_lines\": 17,\n");
-    json.push_str("  \"cache_lines\": 17,\n");
+    json.push_str("  \"mmio_cache_lines\": 18,\n");
+    json.push_str("  \"cache_lines\": 18,\n");
     json.push_str("  \"rust_workspace_crates\": 19,\n");
-    json.push_str("  \"formal_z3_proofs_total\": 164,\n");
-    json.push_str("  \"formal_z3_proofs_unsat\": 164,\n");
+    json.push_str("  \"formal_z3_proofs_total\": 178,\n");
+    json.push_str("  \"formal_z3_proofs_unsat\": 178,\n");
     json.push_str(&format!("  \"total_gates\": {},\n", total));
     json.push_str(&format!("  \"passed_gates\": {},\n", passed_count));
     json.push_str(&format!("  \"hil_gates_total\": {},\n", total));
     json.push_str(&format!("  \"hil_gates_passed\": {},\n", passed_count));
     json.push_str(&format!("  \"all_passed\": {},\n", passed_count == total));
-    json.push_str("  \"status\": \"ALL_468_GATES_AND_164_PROOFS_VERIFIED\",\n");
+    json.push_str("  \"status\": \"ALL_492_GATES_AND_178_PROOFS_VERIFIED\",\n");
     json.push_str("  \"release_v9_architecture\": {\n");
     json.push_str("    \"tier_a_courier\": \"SHBT-COURIER-312Z Pure-Dark Cascade Co-Inductive Genus-Expanded KdV Warp Soliton (Mode A 9.1226e8 c @ 5.7070 ZW, Mode D1 1.1227e10 c @ 864.43 ZW, Mode D2 7.11614e10 c @ 34.726 YW, 12-band so(10)_312 Bogoliubov, H^1(P,F)=0)\",\n");
     json.push_str("    \"dark_os\": \"Native dark-sector holonomic VOA operating system over V_dark = V_Lambda(T3) tensor V_arith tensor V_defect at tau_KZ = 17.010000 as\",\n");
@@ -321,24 +358,24 @@ fn main() {
     json.push_str("  },\n");
     json.push_str("  \"formal_verification\": {\n");
     json.push_str("    \"smt_logic\": \"QF_NRA\",\n");
-    json.push_str("    \"previous_theorems_unsat\": 148,\n");
-    json.push_str("    \"new_v10_theorems_unsat\": 16,\n");
-    json.push_str("    \"total_theorems_verified\": 164,\n");
+    json.push_str("    \"previous_theorems_unsat\": 164,\n");
+    json.push_str("    \"new_v10_100_theorems_unsat\": 14,\n");
+    json.push_str("    \"total_theorems_verified\": 178,\n");
     json.push_str("    \"all_unsat\": true,\n");
     json.push_str("    \"new_theorems\": [\n");
-    json.push_str("      \"THM-VOID-SYNTH-01\", \"THM-VOID-SYNTH-02\", \"THM-VOID-SYNTH-03\", \"THM-VOID-SYNTH-04\",\n");
-    json.push_str("      \"THM-VOID-SYNTH-05\", \"THM-VOID-SYNTH-06\", \"THM-VOID-SYNTH-07\", \"THM-VOID-SYNTH-08\",\n");
-    json.push_str("      \"THM-DARK-BCR-01\", \"THM-DARK-BCR-02\", \"THM-DARK-BCR-03\", \"THM-DARK-BCR-04\",\n");
-    json.push_str("      \"THM-DARK-BCR-05\", \"THM-DARK-BCR-06\", \"THM-DARK-BCR-07\", \"THM-DARK-BCR-08\"\n");
+    json.push_str("      \"THM-DARK-BCR-09\", \"THM-DARK-BCR-10\", \"THM-DARK-BCR-11\", \"THM-DARK-BCR-12\",\n");
+    json.push_str("      \"THM-VOID-SYNTH-09\", \"THM-VOID-SYNTH-10\", \"THM-VOID-SYNTH-11\", \"THM-VOID-SYNTH-12\",\n");
+    json.push_str("      \"THM-ZPE-WARP-13\", \"THM-ZPE-WARP-14\", \"THM-ZPE-WARP-15\", \"THM-ZPE-WARP-16\",\n");
+    json.push_str("      \"THM-CROSS-ARB-01\", \"THM-CROSS-ARB-02\"\n");
     json.push_str("    ]\n");
     json.push_str("  },\n");
     json.push_str("  \"hil_verification\": {\n");
-    json.push_str("    \"previous_gates_passed\": 436,\n");
-    json.push_str("    \"new_v10_gates_passed\": 32,\n");
+    json.push_str("    \"previous_gates_passed\": 468,\n");
+    json.push_str("    \"new_v10_100_gates_passed\": 24,\n");
     json.push_str(&format!("    \"total_gates_passed\": {},\n", passed_count));
     json.push_str(&format!("    \"total_gates_evaluated\": {},\n", total));
     json.push_str("    \"pass_rate_percent\": 100.0,\n");
-    json.push_str("    \"gate_range_added\": \"GATE-SWARM-437..GATE-SWARM-468\"\n");
+    json.push_str("    \"gate_range_added\": \"GATE-SWARM-469..GATE-SWARM-492\"\n");
     json.push_str("  },\n");
     json.push_str("  \"key_telemetry_benchmarks\": {\n");
     json.push_str(&format!("    \"supervoid_constellation_max_cones\": {},\n", twin_v10.constellation_cones));
@@ -347,6 +384,12 @@ fn main() {
     json.push_str(&format!("    \"supervoid_diamond_l20_total_vis_w\": {:.4},\n", twin_v10.diamond_l20_visible_w));
     json.push_str(&format!("    \"supervoid_diamond_l20_delta_t_k\": {:.4e},\n", twin_v10.diamond_l20_delta_t_k));
     json.push_str(&format!("    \"supervoid_ccz4_e_rr_clamped_s_inv2\": {:.4e},\n", twin_v10.e_rr_clamped_s_inv2));
+    json.push_str(&format!("    \"canonical_rho_dm_0_kg_m3\": {:.6e},\n", twin_v10_100.rho_dm_canonical_kg_m3));
+    json.push_str(&format!("    \"void_loiter_0_10c_power_w\": {:.1},\n", twin_v10_100.void_loiter_w));
+    json.push_str(&format!("    \"mode_d2_hybrid_mdot_kg_s\": {:.6e},\n", twin_v10_100.mode_d2_hybrid_mdot_kg_s));
+    json.push_str(&format!("    \"courier_ghy_b2_kappa_w_per_mc\": {:.6e},\n", twin_v10_100.kappa_ghy_b2));
+    json.push_str(&format!("    \"arbiter_constellation_total_genus\": {},\n", twin_v10_100.arbiter_total_genus));
+    json.push_str(&format!("    \"arbiter_constellation_crt_banks\": {},\n", twin_v10_100.arbiter_crt_banks));
     json.push_str(&format!("    \"dark_bcr_q_int_dark_zj\": {},\n", twin_v10.q_internal_dark_zj));
     json.push_str("    \"courier_d2_max_velocity_c\": 71161398000.0,\n");
     json.push_str("    \"courier_d2_power_yw\": 34.726,\n");

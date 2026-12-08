@@ -24,9 +24,12 @@ pub const SHBT_SWARM_ABI_VERSION_V13: u32 = 0x000D_0312;
 pub const SHBT_SWARM_ABI_VERSION_V14: u32 = 0x000E_0312;
 pub const SHBT_SWARM_ABI_VERSION_V15: u32 = 0x000F_0312;
 pub const SHBT_SWARM_ABI_VERSION_V17: u32 = 0x0011_0312;
+pub const SHBT_SWARM_ABI_VERSION_V18: u32 = 0x0012_0312;
 
 pub mod abi_v17;
+pub mod abi_v18;
 pub use abi_v17::*;
+pub use abi_v18::*;
 pub const SHBT_SWARM_MMIO_MAGIC: u32 = 0x5348_4254;
 pub const SHBT_SWARM_MMIO_TOTAL_SIZE: usize = 832;
 pub const SHBT_SWARM_MMIO_TOTAL_SIZE_BYTES: usize = 832;
@@ -95,7 +98,7 @@ pub const SHBT_DARK_ZPE_CH2_CASIMIR_EN: u32 = 1 << 5;
 pub const SHBT_DARK_ZPE_CH3_ERGOTROPY_EN: u32 = 1 << 6;
 pub const SHBT_DARK_ZPE_REGIME_III_ACTIVE: u32 = 1 << 7;
 pub const SHBT_DARK_OS_KZ_CLOCK_FEMTO_AS: u64 = 17_010_000;
-pub const SHBT_DARK_ZPE_CH1_DM_POWER_W_NOMINAL: u64 = 187_750_000;
+pub const SHBT_DARK_ZPE_CH1_DM_POWER_W_NOMINAL: u64 = 187_793_131;
 pub const SHBT_DARK_ZPE_CH2_CH3_POWER_PACKED_NOMINAL: u64 = 0x0000_20E4_0000_051A;
 pub const SHBT_DARK_ZPE_REGIME_III_NET_MILLI_YW: u64 = 34_726;
 pub const SHBT_DARK_OS_CL12_SECDED_SYNDROME_NOMINAL: u64 = 0x0000_0000_5348_4254;
@@ -2108,7 +2111,7 @@ mod tests {
         let regs = ShbtSwarmMmioRegs::new_nominal_v15();
         assert_eq!(regs.abi_version, SHBT_SWARM_ABI_VERSION);
         assert_eq!(regs.cl12_dark_os_zpe.dark_os_abi_magic, SHBT_SWARM_MMIO_ABI_V15_MAGIC);
-        assert_eq!(regs.cl12_dark_os_zpe.zpe_ch1_dm_power_w, 187_750_000);
+        assert_eq!(regs.cl12_dark_os_zpe.zpe_ch1_dm_power_w, 187_793_131);
         assert_eq!(regs.cl12_dark_os_zpe.regime_iii_net_milli_yw, 34_726);
 
         let mut regs = ShbtSwarmMmioRegs::new_nominal_v13();

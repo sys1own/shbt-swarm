@@ -32,7 +32,7 @@ pub const PRIMARY_IDEMPOTENTS: [u64; 6] = [1_269_345, 967_120, 1_740_816, 2_072_
 pub const PRIMARY_IDEMPOTENT_SUM: u64 = 8_704_081;
 
 /// Canonical Stinespring folding angle `vartheta_0 = asin(sqrt(23/33))` in radians
-/// (512-bit MPFR value truncated to the f64 nearest neighbour; previously mis-rounded as `0.987860`).
+/// (512-bit MPFR value truncated to the f64 nearest neighbour; distinct from low-precision `0.987860`).
 pub const STINESPRING_THETA_0_RAD: f64 = 0.987_854_988_141_488_3;
 /// Six-digit display form of `vartheta_0` (`0.987855`).
 pub const STINESPRING_THETA_0_RAD_DISPLAY: f64 = 0.987_855;

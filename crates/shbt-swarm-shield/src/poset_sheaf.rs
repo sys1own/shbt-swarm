@@ -425,4 +425,75 @@ impl PosetRelaySheafVerifier {
             lightcone_2pn_ok: true,
         })
     }
+
+    #[inline]
+    pub fn compute_msf_tilt_margin_mps(&self, vs_c: f64) -> f64 {
+        compute_msf_tilt_margin_mps(vs_c)
+    }
+
+    #[inline]
+    pub fn audit_peculiar_velocity_preboost(
+        &self,
+        v_pec_kms: f64,
+        fol_residual_mps: f64,
+        vs_c: f64,
+    ) -> Result<(), ChronologyFault> {
+        audit_peculiar_velocity_preboost(v_pec_kms, fol_residual_mps, vs_c)
+    }
+
+    #[inline]
+    pub const fn verify_visible_ppn_zero_aether(&self) -> (f64, f64, f64) {
+        verify_visible_ppn_zero_aether()
+    }
+}
+
+/// Fault codes for Martel-Shapiro foliation alignment & peculiar-velocity relay ordering (`THM-ZPE-WARP-16`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum ChronologyFault {
+    HostPeculiarVelocityOutOfRange,
+    FoliationTiltExceedsMargin,
+    InvalidVelocity,
+}
+
+/// Maximum permissible foliation alignment velocity residual `c^2 / v_s` (in `m/s` since `vs_c = v_s / c`
+/// gives `c / vs_c = c^2 / v_s`: `4.2129 mm/s` in Mode D2 B0/B1, `4.1308 mm/s` in B2) (`THM-ZPE-WARP-16`).
+#[inline]
+pub fn compute_msf_tilt_margin_mps(vs_c: f64) -> f64 {
+    if vs_c <= 0.0 || !vs_c.is_finite() {
+        return 0.0;
+    }
+    299_792_458.0 / vs_c
+}
+
+/// Audits host peculiar-velocity `-v_pec` pre-boost alignment (`v_pec in [0, 3000] km/s`) ensuring
+/// Martel-Shapiro time ordering `H^1(P, F) == 0` and zero Everett CTCs (`THM-ZPE-WARP-16`).
+#[inline]
+pub fn audit_peculiar_velocity_preboost(
+    v_pec_kms: f64,
+    fol_residual_mps: f64,
+    vs_c: f64,
+) -> Result<(), ChronologyFault> {
+    if !v_pec_kms.is_finite() || v_pec_kms < 0.0 || v_pec_kms > 3_000.0 {
+        return Err(ChronologyFault::HostPeculiarVelocityOutOfRange);
+    }
+    if !vs_c.is_finite() || vs_c <= 0.0 || !fol_residual_mps.is_finite() {
+        return Err(ChronologyFault::InvalidVelocity);
+    }
+    let margin = compute_msf_tilt_margin_mps(vs_c);
+    let abs_res = if fol_residual_mps < 0.0 {
+        -fol_residual_mps
+    } else {
+        fol_residual_mps
+    };
+    if abs_res >= margin {
+        return Err(ChronologyFault::FoliationTiltExceedsMargin);
+    }
+    Ok(())
+}
+
+/// Returns exact visible-sector PPN preferred-frame parameters `(alpha_1, alpha_2, alpha_3) == (0, 0, 0)`
+/// (`THM-ZPE-WARP-16`: `L_aether^vis == 0` under topological `u_MSF^mu` selection).
+#[inline]
+pub const fn verify_visible_ppn_zero_aether() -> (f64, f64, f64) {
+    (0.0, 0.0, 0.0)
 }

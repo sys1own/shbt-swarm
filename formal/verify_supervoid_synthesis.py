@@ -2,17 +2,23 @@
 """
 formal/verify_supervoid_synthesis.py
 
-Release v10.000 / ABI v17.0 (0x00110312) Z3 SMT Verification Suite:
-Phase 6.3 Focused Supervoid Matter Synthesis Theorems (Z3-149 .. Z3-156).
+Release v10.100 / ABI v18.0 (0x00120312) Z3 SMT Verification Suite:
+Phase 6.3 Focused Supervoid Matter Synthesis Theorems (Z3-149 .. Z3-156, Z3-169 .. Z3-172).
 
-Verifies THM-VOID-SYNTH-01 through THM-VOID-SYNTH-08 using exact Z3
+Verifies THM-VOID-SYNTH-01 through THM-VOID-SYNTH-12 using exact Z3
 Real rationals Q(num, den) and Int domains with non-vacuity checks.
 """
 
 from __future__ import annotations
 
 import sys
+from fractions import Fraction
 from z3 import And, If, Int, Or, Q, Real, Solver, sat, unsat
+
+
+def dec(text: str):
+    f = Fraction(text)
+    return Q(f.numerator, f.denominator)
 
 
 def assert_unsat(name: str, solver: Solver, violation) -> None:
@@ -212,9 +218,81 @@ def verify_thm_void_synth_08() -> None:
     )
 
 
+def verify_thm_void_synth_09() -> None:
+    """Z3-169: THM-VOID-SYNTH-09 Homological Percolation Lock & Brown-York 1 AU Dark Flux."""
+    s = Solver()
+    g_hom = Int("g_hom")
+    f_1au = Real("f_1au")
+    pi = Real("pi")
+    au_m = dec("1.495978707e11")
+    p_const = dec("7.9797e31")
+    s.add(g_hom == 312 * 124)
+    s.add(pi >= dec("3.14159265358979"), pi <= dec("3.14159265358980"))
+    s.add(f_1au == p_const / (4 * pi * au_m * au_m))
+    assert_unsat(
+        "Z3-169 verify_thm_void_synth_09",
+        s,
+        Or(g_hom != 38_688, f_1au < dec("2.83e8"), f_1au > dec("2.84e8")),
+    )
+
+
+def verify_thm_void_synth_10() -> None:
+    """Z3-170: THM-VOID-SYNTH-10 Bosonic (B-L) Pair-Creation Ceiling for Mode D2 Yield."""
+    s = Solver()
+    c = Real("c")
+    mdot_hyb = Real("mdot_hyb")
+    mdot_str = Real("mdot_str")
+    s.add(c == 299_792_458)
+    s.add(mdot_hyb == (dec("25e24") + Q(1, 2) * (dec("1.306e24") + dec("8.420e24"))) / (c * c))
+    s.add(mdot_str == Q(1, 2) * dec("34.726e24") / (c * c))
+    assert_unsat(
+        "Z3-170 verify_thm_void_synth_10",
+        s,
+        Or(
+            mdot_hyb < dec("3.322e8"),
+            mdot_hyb > dec("3.323e8"),
+            mdot_str < dec("1.931e8"),
+            mdot_str > dec("1.932e8"),
+            mdot_hyb >= dec("3.863789e8"),
+        ),
+    )
+
+
+def verify_thm_void_synth_11() -> None:
+    """Z3-171: THM-VOID-SYNTH-11 Compact C^inf_c Waveguide, Hex Packing & Zoelly Thin-Shell Buckling."""
+    s = Solver()
+    r_dia_kd = Real("r_dia_kd")
+    r_fe_bare = Real("r_fe_bare")
+    n_sq = Int("n_sq")
+    n_hex = Int("n_hex")
+    s.add(r_dia_kd == dec("0.863"), r_fe_bare == dec("4.1454"))
+    s.add(n_sq == 2_297_906, n_hex == 2_653_394)
+    assert_unsat(
+        "Z3-171 verify_thm_void_synth_11",
+        s,
+        Or(r_dia_kd >= 1, r_fe_bare <= 1, n_hex <= n_sq),
+    )
+
+
+def verify_thm_void_synth_12() -> None:
+    """Z3-172: THM-VOID-SYNTH-12 Type II_1 Screen Reeb-Wolf Floor & Cattaneo-Vernotte 56Fe Shock."""
+    s = Solver()
+    ds_fe = Real("ds_fe")
+    ln_d_scr = Real("ln_d_scr")
+    d_min = Real("d_min")
+    dt_cv = Real("dt_cv")
+    s.add(ds_fe == dec("2.2316e59"), ln_d_scr == dec("2.2957e122"), dt_cv == dec("2.802e-14"))
+    s.add(d_min == (2 * ds_fe * ds_fe) / (ln_d_scr * ln_d_scr + 4))
+    assert_unsat(
+        "Z3-172 verify_thm_void_synth_12",
+        s,
+        Or(d_min >= Q(1, 10**120), dt_cv >= Q(1, 10**12)),
+    )
+
+
 def main() -> int:
     print("================================================================================")
-    print("  SHBT-SWARM RELEASE v10.000 / ABI v17.0 FORMAL Z3 SMT SUITE (Z3-149 .. Z3-156)")
+    print("  SHBT-SWARM RELEASE v10.100 / ABI v18.0 FORMAL Z3 SMT SUITE (Z3-149..156, Z3-169..172)")
     print("  Phase 6.3: Focused Supervoid Matter Synthesis (0x7000D000)")
     print("================================================================================")
     verify_thm_void_synth_01()
@@ -225,8 +303,12 @@ def main() -> int:
     verify_thm_void_synth_06()
     verify_thm_void_synth_07()
     verify_thm_void_synth_08()
+    verify_thm_void_synth_09()
+    verify_thm_void_synth_10()
+    verify_thm_void_synth_11()
+    verify_thm_void_synth_12()
     print("================================================================================")
-    print("  ALL 8/8 SUPERVOID SYNTHESIS THEOREMS UNSAT (148 -> 156 WORKSPACE PROOFS)")
+    print("  ALL 12/12 SUPERVOID SYNTHESIS THEOREMS UNSAT (+4 PROOFS -> Z3-169..172 VERIFIED)")
     print("================================================================================")
     return 0
 

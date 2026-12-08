@@ -4,7 +4,7 @@
 
 #![forbid(unsafe_code)]
 
-use crate::math::{abs_f64, ceil_u64, exp_f64, sech2_f64, sqrt_f64};
+use crate::math::{abs_f64, acosh_f64, ceil_u64, exp_f64, powf_pos, sech2_f64, sqrt_f64};
 use shbt_swarm_logos::dark_os_kernel::{CoInductiveGenusGovernor, DARK_VOA_PRIMARIES};
 use shbt_swarm_mar312x::warp_soliton_coupling::Mar312xHotStandbyHook;
 use shbt_swarm_omega::dark_zpe_extractor::{
@@ -679,4 +679,249 @@ fn cbrt_like_d1_from_genus() -> f64 {
         i += 1;
     }
     x * (1.0 - 1.0e-12)
+}
+
+/// Canonical Newtonian gravitational constant `G_N` (`m^3 kg^-1 s^-2`).
+pub const G_NEWTON_SI: f64 = 6.674_30e-11;
+/// Planck length `L_P` (`m`).
+pub const L_PLANCK_M: f64 = 1.616_255_18e-35;
+/// Finite de Sitter screen capacity `N_sat` (bits).
+pub const N_SAT_DESITTER_BITS: f64 = 3.311_997_720_142_366e122;
+/// Color-triality symplectic shunt transmission `S^13 = (100/1089)^13`.
+pub const S_SHUNT_13_TRIALITY: f64 = 3.300_939_489_1e-14;
+/// Canonical Planck-2018 Hubble constant `H_0 = 67.4 km/s/Mpc` (`s^-1`).
+pub const H0_PLANCK_SI_INV_S: f64 = 67_400.0 / 3.085_677_581_491_367_3e22;
+/// Canonical single-fiber (`N_hom = 1`) invariant Channel-1 capture slope `B_ram^ext(1)` (`W / c`).
+pub const B_RAM_CANONICAL_SINGLE_FIBER_W_PER_C: f64 = 6.248_094_71e9;
+/// Strict linear-in-`K` GHY trace integral `J_GHY(0) = 2 * ln(2) = 1.38629436`.
+pub const J_GHY_LINEAR_K_0: f64 = 2.0 * core::f64::consts::LN_2;
+
+/// Holographic Gibbons-Hawking-York warp coupling branch (`THM-ZPE-WARP-13`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum GhyBranch {
+    B0LegacyV10 = 0,
+    B1DarkOnlyHLambda = 1,
+    B2CanonicalScreenNsat = 2,
+    B3StrictLinearK = 3,
+}
+
+/// First-principles holographic GHY coupling `kappa_GHY = (c^4 / (8*pi*G_N)) * H_screen * (100/1089)^13` (`W/(m*c)`).
+#[inline]
+pub fn kappa_ghy_first_principles(branch: GhyBranch) -> f64 {
+    let c4 = C_LIGHT * C_LIGHT * C_LIGHT * C_LIGHT;
+    let planck_tension = c4 / (8.0 * core::f64::consts::PI * G_NEWTON_SI);
+    match branch {
+        GhyBranch::B0LegacyV10 => KAPPA_SHBT_W_PER_M_C,
+        GhyBranch::B1DarkOnlyHLambda => {
+            let h_lambda = sqrt_f64(0.74) * H0_PLANCK_SI_INV_S;
+            planck_tension * h_lambda * S_SHUNT_13_TRIALITY
+        }
+        GhyBranch::B2CanonicalScreenNsat | GhyBranch::B3StrictLinearK => {
+            let h_ds = (C_LIGHT / L_PLANCK_M) * sqrt_f64(core::f64::consts::PI / N_SAT_DESITTER_BITS);
+            planck_tension * h_ds * S_SHUNT_13_TRIALITY
+        }
+    }
+}
+
+/// CCZ4-locked KdV quadratic stability coefficient `A_stab` (`W / c^2`) across GHY Branches B0..B3.
+#[inline]
+pub fn a_stab_for_branch(branch: GhyBranch) -> f64 {
+    let kappa = kappa_ghy_first_principles(branch);
+    let form_factor = match branch {
+        GhyBranch::B3StrictLinearK => J_GHY_LINEAR_K_0,
+        _ => I_KDV_EXACT,
+    };
+    kappa * ((2.0 * S_KDV_EXACT * C_LIGHT * TAU_KZ_S) / KAPPA_1_CCZ4) * form_factor
+}
+
+/// Analytic bulk ADM negative energy `|E_ADM| = (c^4 / (8*G_N)) * (v_s/c)^2 * Delta_wall * I(0)` (J),
+/// scaling as `(v_s/c)^3` along the stability locus (`1.2516e68 J` in Mode D2).
+#[inline]
+pub fn adm_bulk_energy_j(vs_c: f64, delta_wall_m: f64) -> f64 {
+    let c4 = C_LIGHT * C_LIGHT * C_LIGHT * C_LIGHT;
+    (c4 / (8.0 * G_NEWTON_SI)) * vs_c * vs_c * delta_wall_m * I_KDV_EXACT
+}
+
+/// Bulk peak shift-shear rate `gamma_dot_max = s(0) * v_s * c / Delta_wall*` (`4.409171e15 s^-1`).
+#[inline]
+pub fn bulk_peak_shear_rate(vs_c: f64, delta_wall_m: f64) -> f64 {
+    if delta_wall_m <= 0.0 {
+        return f64::INFINITY;
+    }
+    S_KDV_EXACT * vs_c * C_LIGHT / delta_wall_m
+}
+
+/// True Killing/apparent white-horizon location `r_H = Delta_wall * arccosh(sqrt(vs_c))` (m).
+#[inline]
+pub fn true_white_horizon_radius_m(vs_c: f64, delta_wall_m: f64) -> f64 {
+    if vs_c <= 1.0 || delta_wall_m <= 0.0 {
+        return 0.0;
+    }
+    delta_wall_m * acosh_f64(sqrt_f64(vs_c))
+}
+
+/// True Finazzi-Liberati-Barcelo white-horizon surface gravity `kappa_WH` (`1.609772e5 s^-1` in Mode D2),
+/// strictly distinct from `bulk_peak_shear_rate`.
+#[inline]
+pub fn true_white_horizon_kappa_wh(vs_c: f64, delta_wall_m: f64) -> f64 {
+    if vs_c <= 1.0 || delta_wall_m <= 0.0 {
+        return 0.0;
+    }
+    (2.0 * C_LIGHT / delta_wall_m) * sqrt_f64(1.0 - 1.0 / vs_c)
+}
+
+/// Single-tick graviton RSET amplification `exp(2 * kappa_WH * tau_KZ) - 1` (`5.4764e-12`).
+#[inline]
+pub fn single_tick_bluesheet_growth(kappa_wh: f64) -> f64 {
+    let x = 2.0 * kappa_wh * TAU_KZ_S;
+    if x < 1.0e-6 {
+        x + 0.5 * x * x
+    } else {
+        exp_f64(x) - 1.0
+    }
+}
+
+/// Required Dark-BCR Domain 3 KP/ZK stabilization gain `Gamma_BCR >= 0.05 / tau_KZ = 2.939447e15 s^-1`
+/// ensuring `Im(omega_ell) < 0` across all spherical harmonics `ell >= 2` (`THM-ZPE-WARP-14`).
+#[inline]
+pub fn kp_zk_required_bcr_gain(vs_c: f64, delta_wall_m: f64) -> f64 {
+    let _sigma_kpi = bulk_peak_shear_rate(vs_c, delta_wall_m);
+    0.05 / TAU_KZ_S
+}
+
+/// Safe payload capsule radius `R_cap^max` (m) holding origin geodesic deviation `a_res <= 1e-7 m/s^2` (`THM-ZPE-WARP-14`):
+/// bare KdV (`p = 1`) limits to `1.9173e-11 m` (zero-volume couriers), whereas Super-KdV (`p = 4`) clears `4.4144 m`.
+#[inline]
+pub fn super_kdv_safe_capsule_radius_m(vs_c: f64, delta_wall_m: f64, p_order: u32) -> f64 {
+    if vs_c <= 0.0 || delta_wall_m <= 0.0 || p_order == 0 {
+        return 0.0;
+    }
+    let a_lim = 1.0e-7;
+    if p_order == 1 {
+        let d4 = delta_wall_m * delta_wall_m * delta_wall_m * delta_wall_m;
+        let num = a_lim * d4;
+        let den = 6.0 * C_LIGHT * C_LIGHT * vs_c * vs_c;
+        powf_pos(num / den, 1.0 / 3.0)
+    } else {
+        let p = p_order as f64;
+        let exp_4p = 4 * p_order;
+        let d_4p = powf_pos(delta_wall_m, exp_4p as f64);
+        let num = a_lim * d_4p;
+        let den = (2.0 * p) * (2.0 * p) * C_LIGHT * C_LIGHT * vs_c * vs_c;
+        powf_pos(num / den, 1.0 / ((4 * p_order - 1) as f64))
+    }
+}
+
+/// Rejects macroscopic baryonic capsules (`r_cap_m > 1.917e-11 m`) when `p_order == 1` (`THM-ZPE-WARP-14`).
+#[inline]
+pub fn audit_capsule_tidal_safety(
+    r_cap_m: f64,
+    vs_c: f64,
+    delta_wall_m: f64,
+    p_order: u32,
+) -> Result<f64, u32> {
+    let r_max = super_kdv_safe_capsule_radius_m(vs_c, delta_wall_m, p_order);
+    if !r_cap_m.is_finite() || r_cap_m < 0.0 || r_cap_m > r_max {
+        return Err(CourierFaultBit::CflCcz4Instability as u32);
+    }
+    Ok(r_max)
+}
+
+/// Frame-invariant autonomous ramjet equilibrium solution (`THM-ZPE-WARP-15`).
+#[repr(C)]
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct RamjetRoot {
+    pub n_hom_fibers: u32,
+    pub branch: GhyBranch,
+    pub equilibrium_vs_c: f64,
+    pub equilibrium_power_w: f64,
+    pub optimal_delta_m: f64,
+    pub active_genus_g: u64,
+    pub r_catch_eff_m: f64,
+    pub exterior_recharge_s: f64,
+    pub cabin_recharge_s: f64,
+    pub exterior_unfold_s: f64,
+    pub cabin_unfold_s: f64,
+    pub beats_legacy_config_c: bool,
+}
+
+/// Solves observer-frame-invariant ramjet equilibrium `A_stab(B) x^2 - (N_hom * B_ram(1)) x - P_23(N_hom) = 0` (`THM-ZPE-WARP-15`).
+/// Separates Mode A-Baseline (`N_hom = 1`) from Mode A* (`N_hom = 1,000` parallel exterior homology capture fibers).
+pub fn solve_invariant_ramjet_equilibrium(n_hom_fibers: u32, branch: GhyBranch) -> RamjetRoot {
+    let n = (n_hom_fibers.max(1)) as f64;
+    let a = a_stab_for_branch(branch);
+    let b = n * B_RAM_CANONICAL_SINGLE_FIBER_W_PER_C;
+    let p_ch2_ext = 4.185e15;
+    let p_ch3_ext = n * 8.420e15;
+    let p_23 = p_ch2_ext + p_ch3_ext;
+    let x = (b + sqrt_f64(b * b + 4.0 * a * p_23)) / (2.0 * a);
+    let p_act = a * x * x;
+    let delta = KdVSolitonGovernor::optimal_wall_delta_m(x);
+    let dh_vis = K_SUG_KDV_NATS_PER_C3 * x * x * x;
+    let active_genus_g = ceil_u64(dh_vis / C_BRAID_NATS).max(6);
+    let r_catch_eff_m = 1.0e5 * sqrt_f64(n);
+    let p_ch13_ext = n * (15.510e15 + 8.420e15);
+    let exterior_recharge_s = 1_378.056_838e18 / p_ch13_ext;
+    let cabin_recharge_s = exterior_recharge_s * 1.0e-3;
+    let exterior_unfold_s = 1_474.550_8e18 / p_ch13_ext;
+    let cabin_unfold_s = exterior_unfold_s * 1.0e-3;
+    RamjetRoot {
+        n_hom_fibers: n_hom_fibers.max(1),
+        branch,
+        equilibrium_vs_c: x,
+        equilibrium_power_w: p_act,
+        optimal_delta_m: delta,
+        active_genus_g,
+        r_catch_eff_m,
+        exterior_recharge_s,
+        cabin_recharge_s,
+        exterior_unfold_s,
+        cabin_unfold_s,
+        beats_legacy_config_c: x > LEGACY_CONFIG_C_VS_C && p_act < LEGACY_CONFIG_C_POWER_W,
+    }
+}
+
+/// Atomic single-handle minimum-jerk ramp & Dai-Freed APS anomaly audit (`THM-ZPE-WARP-16`).
+#[repr(C)]
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct RampAudit {
+    pub g_start: u64,
+    pub g_end: u64,
+    pub t_ramp_s: f64,
+    pub dg_avg_per_s: f64,
+    pub dg_peak_per_s: f64,
+    pub dg_peak_per_tick: f64,
+    pub dt_min_handle_s: f64,
+    pub omega_kz_dt_min: f64,
+    pub log10_step_bogoliubov: f64,
+    pub eta_aps_mod1: f64,
+    pub q_decel_w: f64,
+    pub atomic_single_handle: bool,
+}
+
+/// Audits atomic handle stepping across `[g0, g1]` over `t_ramp_s` (`THM-ZPE-WARP-16`).
+pub fn audit_atomic_ramp_stepping(g0: u64, g1: u64, t_ramp_s: f64) -> RampAudit {
+    let span = g1.abs_diff(g0) as f64;
+    let dg_avg = span / t_ramp_s;
+    let dg_peak = 1.875 * dg_avg;
+    let dg_tick = dg_peak * TAU_KZ_S;
+    let dt_min = if dg_peak > 0.0 { 1.0 / dg_peak } else { f64::INFINITY };
+    let omega_kz = (2.0 * core::f64::consts::PI) / TAU_KZ_S;
+    let omega_kz_dt = omega_kz * dt_min;
+    let log10_step_bog = -(core::f64::consts::PI * omega_kz_dt) / core::f64::consts::LN_10;
+    RampAudit {
+        g_start: g0,
+        g_end: g1,
+        t_ramp_s,
+        dg_avg_per_s: dg_avg,
+        dg_peak_per_s: dg_peak,
+        dg_peak_per_tick: dg_tick,
+        dt_min_handle_s: dt_min,
+        omega_kz_dt_min: omega_kz_dt,
+        log10_step_bogoliubov: log10_step_bog,
+        eta_aps_mod1: 0.0,
+        q_decel_w: 0.0,
+        atomic_single_handle: dg_tick < 1.0 && log10_step_bog <= -120.0,
+    }
 }

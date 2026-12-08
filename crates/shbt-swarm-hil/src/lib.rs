@@ -84,6 +84,7 @@ use shbt_swarm_apotheosis::*;
 use shbt_swarm_apotheosis::nested_sim::{SK_BRAID_DEPTH, SHBT_APOTH_EGRESS_SAFEWORD_IRQ};
 
 pub mod gates_v10;
+pub mod gates_v10_100;
 pub use gates_v10::evaluate_v10_supervoid_and_dark_bcr_gates;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -4495,7 +4496,7 @@ pub fn evaluate_all_400_gates() -> Vec<GateAuditResult> {
     let meta = [
         (7, "WP-7.1 KMS Passivity & Weil Null-Lock No-Go Guard", "W_cyclic <= 0 W, Q_DCE^dark == 0 W", "W_cyclic <= 0, Q_DCE == 0", "Z3 THM-DARK-ZPE-01 + KmsPassivityGuard"),
         (7, "WP-7.1 Topological Einstein Closure & Framing Lock", "Delta_fr == 0 iff E_mu nu == 0", "framing fault latched then closed", "Z3 THM-DARK-ZPE-02 + KmsPassivityGuard"),
-        (7, "WP-7.2 Channel-1 Cosmological DM Relaxation", "P_void_loiter = 187.75 MW, P_void_warp = 15.510 PW", "187750000 W / 15.510 PW verified", "Z3 THM-DARK-ZPE-03 + CosmologicalDmRelaxer"),
+        (7, "WP-7.2 Channel-1 Cosmological DM Relaxation", "P_void_loiter = 187.79 MW, P_void_warp = 15.510 PW", "187793131 W / 15.510 PW verified", "Z3 THM-DARK-ZPE-03 + CosmologicalDmRelaxer"),
         (7, "WP-7.3 MAR-312X Void Magazine & Quine Recharge", "T_recharge = 57.59 s, T_quine = 13.418 ms", "57.590 s / 13.418 ms verified", "Z3 THM-DARK-ZPE-03 + DarkZpeMagazineBus"),
         (7, "WP-7.4 Channel-2 Virasoro Casimir Pump", "P_ship = 4.185 PW, Omega = +1.306 YW", "4.185 PW / +1.306 YW verified", "Z3 THM-DARK-ZPE-03 + CasimirAnomalyHarvester"),
         (7, "WP-7.5 Channel-3 Cross-Lapse Ergotropy", "Delta alpha = 1e12, beta_v < 0, P_ship = 8.420 PW", "8.420 PW / beta_v < 0 verified", "Z3 THM-DARK-ZPE-03 + CrossLapseErgotropyEngine"),
@@ -4770,12 +4771,21 @@ pub fn evaluate_all_436_gates() -> Vec<GateAuditResult> {
     gates
 }
 
-/// Evaluates all 468 Hardware-in-the-Loop and Formal Verification Gates across Release v10.000 / ABI v17.0
+/// Evaluates all 468 Hardware-in-the-Loop and Formal Verification Gates across ABI v17.0
 /// (master `0x00110312` 1,088 B / 17 CL, Supervoid Foundry `0x00110001` @ `0x7000D000`,
 /// Universal Dark-BCR `0x00110002` @ `0x7000E000`; gates 437-468).
 pub fn evaluate_all_468_gates() -> Vec<GateAuditResult> {
     let mut gates = evaluate_all_436_gates();
     gates.extend(gates_v10::evaluate_v10_supervoid_and_dark_bcr_gates());
+    gates
+}
+
+/// Evaluates all 492 Hardware-in-the-Loop and Formal Verification Gates across Release v10.100 / ABI v18.0
+/// (master `0x00120312` 1,152 B / 18 CL, Physics-Closure & Multi-Domain Arbiter aperture
+/// `0x00120001` @ `0x7000F000`; gates 469-492).
+pub fn evaluate_all_492_gates() -> Vec<GateAuditResult> {
+    let mut gates = evaluate_all_468_gates();
+    gates.extend(gates_v10_100::evaluate_v10_100_physics_closure_gates());
     gates
 }
 
@@ -4954,6 +4964,17 @@ mod tests {
         assert_eq!(gates.len(), 468);
         assert_eq!(gates[436].gate_id, "GATE-SWARM-437");
         assert_eq!(gates[467].gate_id, "GATE-SWARM-468");
+        for g in &gates {
+            assert!(g.passed, "Gate {} failed: {}", g.gate_id, g.measured_value);
+        }
+    }
+
+    #[test]
+    fn test_all_492_gates_pass() {
+        let gates = evaluate_all_492_gates();
+        assert_eq!(gates.len(), 492);
+        assert_eq!(gates[468].gate_id, "GATE-SWARM-469");
+        assert_eq!(gates[491].gate_id, "GATE-SWARM-492");
         for g in &gates {
             assert!(g.passed, "Gate {} failed: {}", g.gate_id, g.measured_value);
         }

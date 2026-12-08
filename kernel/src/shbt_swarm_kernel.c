@@ -373,3 +373,148 @@ uint64_t shbt_dark_bcr_validate_aperture(const shbt_dark_bcr_aperture_t *ap) {
     }
     return faults;
 }
+
+/* =========================================================================
+ * ABI v18.0 (Release v10.100): CRC-32C SECDED Scrubbing + Closure Aperture Validators
+ * ========================================================================= */
+#include "../include/shbt_swarm_abi_v18.h"
+
+static uint32_t shbt_v18_read_le32(const uint8_t p[4]) {
+    return (uint32_t)p[0]
+        | ((uint32_t)p[1] << 8U)
+        | ((uint32_t)p[2] << 16U)
+        | ((uint32_t)p[3] << 24U);
+}
+
+static void shbt_v18_write_le32(uint8_t p[4], uint32_t v) {
+    p[0] = (uint8_t)(v & 0xFFU);
+    p[1] = (uint8_t)((v >> 8U) & 0xFFU);
+    p[2] = (uint8_t)((v >> 16U) & 0xFFU);
+    p[3] = (uint8_t)((v >> 24U) & 0xFFU);
+}
+
+void shbt_v18_cl_crc32c_secded_encode(uint8_t line[64]) {
+    uint32_t crc = shbt_crc32c_castagnoli(line, 60U);
+    shbt_v18_write_le32(&line[60], crc);
+}
+
+int shbt_v18_cl_crc32c_secded_scrub(uint8_t line[64], int *corrected_bit) {
+    if (corrected_bit != NULL) {
+        *corrected_bit = -1;
+    }
+    uint32_t stored = shbt_v18_read_le32(&line[60]);
+    uint32_t computed = shbt_crc32c_castagnoli(line, 60U);
+    uint32_t syn = computed ^ stored;
+    if (syn == 0U) {
+        return (int)SHBT_ECC_OK;
+    }
+    if ((syn & (syn - 1U)) == 0U) {
+        /* Single-bit error inside the 32-bit CRC trailer [480..511]. */
+        unsigned bit = 0U;
+        uint32_t tmp = syn;
+        while ((tmp & 1U) == 0U) {
+            tmp >>= 1U;
+            ++bit;
+        }
+        shbt_v18_write_le32(&line[60], stored ^ syn);
+        if (corrected_bit != NULL) {
+            *corrected_bit = (int)(480U + bit);
+        }
+        return (int)SHBT_ECC_SINGLE_CORRECTED;
+    }
+
+    uint8_t zeros[60];
+    for (unsigned i = 0U; i < 60U; ++i) {
+        zeros[i] = 0U;
+    }
+    uint32_t crc_zero = shbt_crc32c_castagnoli(zeros, 60U);
+
+    for (unsigned b = 0U; b < 480U; ++b) {
+        zeros[b / 8U] = (uint8_t)(1U << (b % 8U));
+        uint32_t single_syn = shbt_crc32c_castagnoli(zeros, 60U) ^ crc_zero;
+        zeros[b / 8U] = 0U;
+        if (single_syn == syn) {
+            line[b / 8U] ^= (uint8_t)(1U << (b % 8U));
+            if (corrected_bit != NULL) {
+                *corrected_bit = (int)b;
+            }
+            return (int)SHBT_ECC_SINGLE_CORRECTED;
+        }
+    }
+
+    return (int)SHBT_ECC_DOUBLE_DETECTED;
+}
+
+uint32_t shbt_v18_validate_cl17(const shbt_closure_summary_cl17_t *cl17) {
+    if (cl17 == NULL) {
+        return SHBT_V18_FAULT_SECDED_DED;
+    }
+    uint32_t faults = cl17->fault_bits_v18;
+    uint8_t line[64];
+    const uint8_t *raw = (const uint8_t *)cl17;
+    for (unsigned i = 0U; i < 64U; ++i) {
+        line[i] = raw[i];
+    }
+    int cbit = -1;
+    if (shbt_v18_cl_crc32c_secded_scrub(line, &cbit) == (int)SHBT_ECC_DOUBLE_DETECTED) {
+        faults |= SHBT_V18_FAULT_SECDED_DED;
+    }
+    if (cl17->magic != SHBT_SWARM_ABI_V18_MAGIC) {
+        faults |= SHBT_V18_FAULT_SECDED_DED;
+    }
+    if (cl17->max_abort_gw_strain_log10 > -120.0) {
+        faults |= SHBT_V18_FAULT_GW_ABORT;
+    }
+    if (cl17->cech_tilt_margin_mps <= 0.0 || cl17->kappa_ghy_w_per_mc <= 0.0) {
+        faults |= SHBT_V18_FAULT_MSF_TILT;
+    }
+    if (cl17->active_nhom_multiplicity == 0U) {
+        faults |= SHBT_V18_FAULT_FRAMING_ARB;
+    }
+    return faults;
+}
+
+uint32_t shbt_v18_validate_closure_aperture(const shbt_physics_closure_aperture_v18_t *ap) {
+    if (ap == NULL) {
+        return SHBT_V18_FAULT_SECDED_DED;
+    }
+    uint32_t faults = ap->bcr_closure_faults | ap->arbiter_status_flags;
+    for (unsigned cl = 0U; cl < 4U; ++cl) {
+        uint8_t line[64];
+        const uint8_t *base = ((const uint8_t *)ap) + cl * 64U;
+        for (unsigned i = 0U; i < 64U; ++i) {
+            line[i] = base[i];
+        }
+        int cbit = -1;
+        if (shbt_v18_cl_crc32c_secded_scrub(line, &cbit) == (int)SHBT_ECC_DOUBLE_DETECTED) {
+            faults |= SHBT_V18_FAULT_SECDED_DED;
+        }
+    }
+    if (ap->magic != SHBT_CLOSURE_APERTURE_MAGIC || ap->abi_version != SHBT_SWARM_ABI_V18_MAGIC) {
+        faults |= SHBT_V18_FAULT_SECDED_DED;
+    }
+    if (ap->crt_radix_limbs == 0U
+        || (ap->crt_radix_limbs < 10U
+            && (ap->crt_radix_limbs != 1U || ap->virasoro_grad_weight_dh != 0.0))) {
+        faults |= SHBT_V18_FAULT_CRT_1LIMB_CONT;
+    }
+    if (ap->grad_aware_genus_min < 6U || ap->bch_residual_after_ct > 1.0e-120) {
+        faults |= SHBT_V18_FAULT_BCH_RESIDUAL;
+    }
+    if (ap->abort_ballast_gw_strain > 1.0e-120) {
+        faults |= SHBT_V18_FAULT_GW_ABORT;
+    }
+    if (ap->g_hom_allocated < SHBT_SWARM_G_HOM_MIN || ap->compact_kernel_alpha <= 0.0) {
+        faults |= SHBT_V18_FAULT_BL_STOICH;
+    }
+    if (ap->zoelly_buckling_ratio >= 1.0) {
+        faults |= SHBT_V18_FAULT_ZOELLY_UNSUPPORTED;
+    }
+    if (ap->v_pec_host_kms < 0.0 || ap->v_pec_host_kms > 3000.0 || ap->dai_freed_eta_residual != 0.0) {
+        faults |= SHBT_V18_FAULT_MSF_TILT;
+    }
+    if (ap->additive_framing_defect != 0.0) {
+        faults |= SHBT_V18_FAULT_FRAMING_ARB;
+    }
+    return faults;
+}
