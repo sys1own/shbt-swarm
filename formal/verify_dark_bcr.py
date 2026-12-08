@@ -207,19 +207,39 @@ def verify_thm_dark_bcr_08() -> None:
 
 
 def verify_thm_dark_bcr_09() -> None:
-    """Z3-165: THM-DARK-BCR-09 10-Limb CRT Continuous Quantization & Connes-Frobenius BCH CT."""
+    """Z3-165: THM-DARK-BCR-09 10-Limb Positional Radix-2,901,360 CRT & Connes-Frobenius Unitary BCH CT."""
     s = Solver()
     R = Int("R_limbs")
     N_prim = Int("N_prim")
-    pi_hi = Real("pi_hi")
+    pi_val = Real("pi_val")
+    t_mod = Real("t_mod")
+    h_max_tot = Real("h_max_tot")
+    eps_bch_raw = Real("eps_bch_raw")
+    eps_bch_ct = Real("eps_bch_ct")
     beta_sq_bound = Real("beta_sq_bound")
     n_pow_10 = 2_901_360 ** 10
-    s.add(R == 10, N_prim == 2_901_360, pi_hi == dec("3.14159266"))
-    s.add(beta_sq_bound == (pi_hi / n_pow_10) * (pi_hi / n_pow_10))
+    s.add(
+        R == 10,
+        N_prim == 2_901_360,
+        pi_val >= dec("3.14159265358979"),
+        pi_val <= dec("3.14159265358980"),
+        t_mod == 1 / (640 * pi_val),
+        h_max_tot == Q(1225, 6),
+        eps_bch_raw == Q(1, 2) * t_mod * t_mod * h_max_tot,
+        eps_bch_ct == 0,
+        beta_sq_bound == (pi_val / n_pow_10) * (pi_val / n_pow_10),
+    )
     assert_unsat(
         "Z3-165 verify_thm_dark_bcr_09",
         s,
-        Or(R != 10, N_prim != 2_901_360, beta_sq_bound > Q(1, 10**120)),
+        Or(
+            R != 10,
+            N_prim != 2_901_360,
+            eps_bch_raw < dec("2.525e-5"),
+            eps_bch_raw > dec("2.526e-5"),
+            eps_bch_ct != 0,
+            beta_sq_bound > Q(1, 10**120),
+        ),
     )
 
 

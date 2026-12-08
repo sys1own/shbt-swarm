@@ -448,13 +448,34 @@ def verify_thm_zpe_warp_14() -> None:
 
 
 def verify_thm_zpe_warp_15() -> None:
-    """Z3-175 / THM-ZPE-WARP-15: Frame-Invariant Ramjet Ordering (Mode A-Base < Config C < Mode A*)."""
+    """Z3-175 / THM-ZPE-WARP-15: Frame-Invariant Ramjet Ordering (Mode A-Base N_hom=1 < Config C < Mode A* N_hom=1000)."""
     s = Solver()
+    a_stab = Real("a_stab")
+    b_ram_1 = Real("b_ram_1")
+    p23_1 = Real("p23_1")
+    p23_1k = Real("p23_1k")
     vs_a1 = Real("vs_a1")
     vs_c = Real("vs_c")
     vs_a1k = Real("vs_a1k")
-    s.add(vs_a1 == dec("1.8858e6"), vs_c == dec("7.8439e8"), vs_a1k == dec("9.1248e8"))
-    violation = Or(vs_a1 >= vs_c, vs_a1k <= vs_c)
+    s.add(
+        a_stab == dec("6857.4"),
+        b_ram_1 == dec("6.24809471e9"),
+        p23_1 == dec("12.605e15"),
+        p23_1k == dec("8.424185e18"),
+        vs_a1 > 0,
+        vs_a1k > 0,
+        a_stab * vs_a1 * vs_a1 - b_ram_1 * vs_a1 - p23_1 == 0,
+        a_stab * vs_a1k * vs_a1k - (1000 * b_ram_1) * vs_a1k - p23_1k == 0,
+        vs_c == dec("7.8439e8"),
+    )
+    violation = Or(
+        vs_a1 < dec("1.885e6"),
+        vs_a1 > dec("1.887e6"),
+        vs_a1 >= vs_c,
+        vs_a1k < dec("9.120e8"),
+        vs_a1k > dec("9.130e8"),
+        vs_a1k <= vs_c,
+    )
     assert_unsat("Z3-175 (THM-ZPE-WARP-15 Mode A-Base vs Mode A* Equilibrium)", s, violation)
 
 

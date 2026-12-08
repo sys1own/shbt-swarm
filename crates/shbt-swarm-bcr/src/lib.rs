@@ -1446,7 +1446,8 @@ fn ceil_bcr_u64(x: f64) -> u64 {
     }
 }
 
-/// Multi-limb radix-`2,901,360` CRT phase representation (`R = 10` gives 214.68 bits,
+/// 10-limb positional radix-`2,901,360` CRT phase representation `(Z/2,901,360Z)^R`
+/// (`R = 10` gives 214.68 bits, half-step `pi / 2,901,360^10 = 7.4325e-65 rad`,
 /// clamping continuous spatial Cartan phase quantization leakage to `|beta_k|^2 <= 5.5242e-129`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct MultiLimbCrtPhase<const R: usize> {
@@ -1506,13 +1507,20 @@ impl<const R: usize> MultiLimbCrtPhase<R> {
     }
 }
 
-/// Exact Connes-Frobenius conformal-dilation counter-term phase shift `-t_mod * h_w` (`THM-DARK-BCR-09A`).
+/// Canonical dimensionless modular time step at KZ level `kappa = 320`:
+/// `t_mod = 1 / (2 * pi * kappa) = 1 / (640 * pi) ≈ 4.973592e-4`.
+pub const T_MOD_KZ_STEP: f64 = 1.0 / (640.0 * core::f64::consts::PI);
+
+/// Exact Connes-Frobenius conformal-dilation counter-term exponent `-t_mod * h_w` for the unitary
+/// operator `C_BCH(t, z; h_W) = (z_t/z)^(-h_W) T exp(i int_0^t sigma_s^Psi(delta H_mod) ds)` on `|z| = 1` (`THM-DARK-BCR-09`).
 #[inline]
 pub fn connes_frobenius_bch_counterterm(h_w: f64, t_mod: f64) -> f64 {
     -t_mod * h_w
 }
 
-/// Evaluates pairwise `[u_t, Y_dark[W, z]]` BCH residual (`0.0` with counter-term, `0.5 * t_mod^2 * h_w` without).
+/// Evaluates pairwise `[u_t, Y_dark[W, z]]` O(tau_KZ^2) BCH residual:
+/// `0.0` under the unitary conformal-dilation-plus-Dyson counter-term `C_BCH`,
+/// or `0.5 * t_mod^2 * h_w` without it (`2.5252e-5` at `h_w = 1225/6`, `t_mod = 1/(640*pi)`).
 #[inline]
 pub fn connes_frobenius_bch_residual(h_w: f64, t_mod: f64, counterterm_enabled: bool) -> f64 {
     if counterterm_enabled {
@@ -1637,6 +1645,11 @@ impl MetricHoldAbortBallast {
     }
 
     /// Executes the 2-stage metric-hold ballast transfer + Birkhoff monopole / 10-limb anti-phase relaxation.
+    ///
+    /// Stage 1 transfers active stress-energy isentropically into a stationary dark ballast (`d^2Q/dt^2 == 0`),
+    /// eliminating impulsive `tau_KZ` quadrupole emission. Stage 2 relaxes the ballast adiabatically (`dt_relax = 1 s`)
+    /// under Birkhoff monopole symmetry or 10-limb anti-phase counter-quadrupole matching (`delta Q / Q <= 2.37e-65 <= 1e-64`),
+    /// clamping residual GW strain to `h_GW <= 1e-120`.
     pub fn execute_two_stage_metric_hold_abort(
         mass_kg: f64,
         radius_m: f64,
@@ -1648,11 +1661,13 @@ impl MetricHoldAbortBallast {
         }
         let phase_comp = MultiLimbCrtPhase::<10>::from_continuous_phase_rad(core::f64::consts::PI);
         phase_comp.validate_for_continuous_field()?;
-        let clamped_strain = raw_strain * phase_comp.bogoliubov_leakage_bound();
+        let adiabatic_strain_1s = Self::raw_impulsive_gw_strain(mass_kg, radius_m, 1_000.0, 1.0);
+        let delta_q_over_q = phase_comp.quantization_half_step_rad() / core::f64::consts::PI;
+        let residual_strain = adiabatic_strain_1s * delta_q_over_q * delta_q_over_q;
         Ok(Self {
             active_mass_kg: mass_kg,
             counter_quad_limbs: phase_comp.limbs,
-            max_gw_strain: clamped_strain.min(5.524_2e-129),
+            max_gw_strain: residual_strain,
         })
     }
 }

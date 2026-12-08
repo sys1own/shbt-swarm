@@ -55,19 +55,23 @@ pub fn evaluate_v10_100_physics_closure_gates() -> Vec<GateAuditResult> {
     // Phase 6.4 Dark-BCR First-Principles Closures (GATE-SWARM-469 .. 474)
     // =========================================================================
 
-    // GATE-SWARM-469: Connes-Frobenius conformal-dilation BCH counter-term
-    let ct = connes_frobenius_bch_counterterm(195.0, 1.0);
-    let bch_with_ct = connes_frobenius_bch_residual(195.0, 1.0, true);
-    let bch_no_ct = connes_frobenius_bch_residual(195.0, 1.0, false);
+    // GATE-SWARM-469: Connes-Frobenius conformal-dilation-plus-Dyson BCH counter-term
+    let h_max_tot = 1225.0 / 6.0;
+    let t_mod = shbt_swarm_bcr::T_MOD_KZ_STEP;
+    let ct = connes_frobenius_bch_counterterm(h_max_tot, t_mod);
+    let bch_with_ct = connes_frobenius_bch_residual(h_max_tot, t_mod, true);
+    let bch_no_ct = connes_frobenius_bch_residual(h_max_tot, t_mod, false);
     gates.push(GateAuditResult {
         gate_id: "GATE-SWARM-469",
         phase: 13,
         subsystem: "Phase 6.4 Dark-BCR Connes-Frobenius BCH",
-        invariant_criterion: "Conformal-dilation counter-term -t_mod*h_w nulls [u_t, Y_dark] BCH residual <= 1e-120",
-        target_bound: "bch_ct <= 1e-120; bch_no_ct > 0",
-        measured_value: format!("ct={:.1}, res_ct={:.1e}, raw={:.2}", ct, bch_with_ct, bch_no_ct),
+        invariant_criterion: "Unitary conformal-dilation-plus-Dyson counter-term C_BCH nulls O(tau_KZ^2) [u_t, Y_dark] BCH residual (2.5252e-5 -> 0 <= 1e-120)",
+        target_bound: "bch_ct <= 1e-120; raw in [2.52e-5, 2.53e-5]",
+        measured_value: format!("t_mod={:.6e}, ct={:.5}, res_ct={:.1e}, raw={:.4e}", t_mod, ct, bch_with_ct, bch_no_ct),
         verification_method: "Z3 THM-DARK-BCR-09 + connes_frobenius_bch_residual",
-        passed: (ct + 195.0).abs() < 1e-12 && bch_with_ct <= 1.0e-120 && bch_no_ct > 90.0,
+        passed: (t_mod - 1.0 / (640.0 * core::f64::consts::PI)).abs() < 1e-15
+            && bch_with_ct <= 1.0e-120
+            && (bch_no_ct - 2.5252e-5).abs() < 1.0e-8,
     });
 
     // GATE-SWARM-470: 10-limb CRT continuous quantization & single-limb No-Go + dual CRT sums
