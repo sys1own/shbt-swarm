@@ -606,3 +606,129 @@ uint32_t shbt_v19_validate_nucleation_aperture(const shbt_nucleation_aperture_v1
     return faults;
 }
 
+/* =========================================================================
+ * Release v10.300 / ABI v20.0 (0x00140312 / 0x70011000 0x00140001)
+ * Per-CL Castagnoli CRC-32C (+0x38) over [0x00..0x37] & SECDED (+0x3C)
+ * ========================================================================= */
+#include "../include/shbt_swarm_abi_v20.h"
+
+static uint32_t shbt_v20_crc32c_bytes(const uint8_t *data, size_t len) {
+    uint32_t crc = 0xFFFFFFFFU;
+    for (size_t i = 0U; i < len; ++i) {
+        crc ^= (uint32_t)data[i];
+        for (unsigned b = 0U; b < 8U; ++b) {
+            uint32_t mask = (uint32_t)(-(int32_t)(crc & 1U));
+            crc = (crc >> 1U) ^ (SHBT_CRC32C_CASTAGNOLI_POLY_REV & mask);
+        }
+    }
+    return ~crc;
+}
+
+static uint32_t shbt_v20_secded_word(const uint8_t cl64[64]) {
+    uint64_t fold = 0ULL;
+    for (size_t i = 0U; i < 60U; i += 4U) {
+        uint32_t w = (uint32_t)cl64[i]
+                   | ((uint32_t)cl64[i + 1U] << 8U)
+                   | ((uint32_t)cl64[i + 2U] << 16U)
+                   | ((uint32_t)cl64[i + 3U] << 24U);
+        fold ^= ((uint64_t)w << ((i & 4U) ? 32U : 0U));
+    }
+    return (uint32_t)shbt_hamming72_64_syndrome(fold);
+}
+
+void shbt_v20_cl_crc32c_secded_encode(uint8_t cl64[64]) {
+    if (cl64 == NULL) {
+        return;
+    }
+    uint32_t crc = shbt_v20_crc32c_bytes(cl64, 56U);
+    cl64[56] = (uint8_t)(crc & 0xFFU);
+    cl64[57] = (uint8_t)((crc >> 8U) & 0xFFU);
+    cl64[58] = (uint8_t)((crc >> 16U) & 0xFFU);
+    cl64[59] = (uint8_t)((crc >> 24U) & 0xFFU);
+    uint32_t ecc = shbt_v20_secded_word(cl64);
+    cl64[60] = (uint8_t)(ecc & 0xFFU);
+    cl64[61] = (uint8_t)((ecc >> 8U) & 0xFFU);
+    cl64[62] = (uint8_t)((ecc >> 16U) & 0xFFU);
+    cl64[63] = (uint8_t)((ecc >> 24U) & 0xFFU);
+}
+
+static int shbt_v20_cl_verify(const uint8_t cl64[64]) {
+    uint32_t expected_crc = shbt_v20_crc32c_bytes(cl64, 56U);
+    uint32_t stored_crc = (uint32_t)cl64[56]
+                        | ((uint32_t)cl64[57] << 8U)
+                        | ((uint32_t)cl64[58] << 16U)
+                        | ((uint32_t)cl64[59] << 24U);
+    uint32_t expected_ecc = shbt_v20_secded_word(cl64);
+    uint32_t stored_ecc = (uint32_t)cl64[60]
+                        | ((uint32_t)cl64[61] << 8U)
+                        | ((uint32_t)cl64[62] << 16U)
+                        | ((uint32_t)cl64[63] << 24U);
+    return (expected_crc == stored_crc && expected_ecc == stored_ecc) ? 1 : 0;
+}
+
+uint32_t shbt_v20_validate_cl19(const shbt_universal_metric_summary_cl19_t *cl19) {
+    if (cl19 == NULL) {
+        return SHBT_FAULT_GOI_NILPOTENT_ABORT;
+    }
+    uint32_t faults = 0U;
+    if (!shbt_v20_cl_verify((const uint8_t *)cl19)) {
+        faults |= SHBT_FAULT_GOI_NILPOTENT_ABORT;
+    }
+    if (cl19->abi_v20_magic != SHBT_SWARM_ABI_V20_MAGIC
+        || cl19->aperture_v20_magic != SHBT_UNIV_METRIC_APERTURE_MAGIC) {
+        faults |= SHBT_FAULT_CRT_CONFLATION;
+    }
+    if (cl19->constellation_genus_used > cl19->constellation_genus_cap) {
+        faults |= SHBT_FAULT_UNI_GENUS_POOL_EXHAUST | SHBT_FAULT_GOI_NILPOTENT_ABORT;
+    }
+    if (cl19->framing_closure_resid_q != 0LL) {
+        faults |= SHBT_FAULT_FRAMING_OVERLOAD | SHBT_FAULT_GOI_NILPOTENT_ABORT;
+    }
+    if (cl19->ccz4_theta_norm_log10_q > -(19 << 16)) {
+        faults |= SHBT_FAULT_KZ_CURVATURE;
+    }
+    return faults;
+}
+
+uint32_t shbt_v20_validate_aperture(const shbt_universal_metric_aperture_v20_t *ap) {
+    if (ap == NULL) {
+        return SHBT_FAULT_GOI_NILPOTENT_ABORT;
+    }
+    uint32_t faults = 0U;
+    const uint8_t *raw = (const uint8_t *)ap;
+    for (size_t cl = 0U; cl < 8U; ++cl) {
+        if (!shbt_v20_cl_verify(raw + cl * 64U)) {
+            faults |= SHBT_FAULT_GOI_NILPOTENT_ABORT;
+        }
+    }
+    if (ap->d6_cmd.aperture_magic != SHBT_UNIV_METRIC_APERTURE_MAGIC) {
+        faults |= SHBT_FAULT_CRT_CONFLATION;
+    }
+    if (ap->d6_tlm.d6_det_gamma <= 0.0 || (ap->d6_tlm.d6_fault_flags & (SHBT_D6_SUBFAULT_BAG_OF_GOLD | SHBT_D6_SUBFAULT_BOUSSO_NECK | SHBT_D6_SUBFAULT_UNIMOD_DET)) != 0U) {
+        faults |= SHBT_FAULT_D6_DET_GAMMA_SINGULAR | SHBT_FAULT_GOI_NILPOTENT_ABORT;
+    }
+    if ((ap->d6_tlm.d6_fault_flags & SHBT_D6_SUBFAULT_TIDAL_SAT) != 0U) {
+        faults |= SHBT_FAULT_D6_GW_BCH_LEAK | SHBT_FAULT_GOI_NILPOTENT_ABORT;
+    }
+    if (ap->d7_tlm.d7_area_delta_m2 < 0.0 || ap->d7_tlm.d7_kerr_eff_fraction > 0.2928932188134525
+        || (ap->d7_tlm.d7_fault_flags & (SHBT_D7_SUBFAULT_HAWKING_AREA | SHBT_D7_SUBFAULT_BZ_LEAK)) != 0U) {
+        faults |= SHBT_FAULT_D7_KERR_AREA_VIOLATION | SHBT_FAULT_GOI_NILPOTENT_ABORT;
+    }
+    if ((ap->d7_tlm.d7_fault_flags & (SHBT_D7_SUBFAULT_CTC_SPIN | SHBT_D7_SUBFAULT_CS_SINK_OVF)) != 0U) {
+        faults |= SHBT_FAULT_D7_ADM_ANGMOM_DRIFT | SHBT_FAULT_GOI_NILPOTENT_ABORT;
+    }
+    if (ap->ds_tlm.ds_qnd_wake_log10 > -120.0) {
+        faults |= SHBT_FAULT_DS_QCRB_BACKACTION | SHBT_FAULT_GOI_NILPOTENT_ABORT;
+    }
+    if (ap->d8_tlm.d8_sheaf_h1_rank != 0U || ap->d8_tlm.d8_nilpotent_n2_resid_q != 0U) {
+        faults |= SHBT_FAULT_D8_CHRONOLOGY_H1_NONZERO | SHBT_FAULT_GOI_NILPOTENT_ABORT;
+    }
+    if (ap->d8_tlm.d8_israel_tension_resid != 0.0) {
+        faults |= SHBT_FAULT_D8_ISRAEL_TENSION | SHBT_FAULT_GOI_NILPOTENT_ABORT;
+    }
+    if (ap->d8_tlm.d8_buchdahl_ratio <= 1.0 || ap->d8_tlm.d8_df_causal_ratio >= 1.0) {
+        faults |= SHBT_FAULT_D8_POST_HORIZON_NOGO | SHBT_FAULT_GOI_NILPOTENT_ABORT;
+    }
+    return faults;
+}
+

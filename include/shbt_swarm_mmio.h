@@ -1275,6 +1275,7 @@ typedef struct __attribute__((aligned(64))) shbt_mar_omega_aperture {
     union { double ccz4_phase_offset_rad; double counter_metric_phase_rad; };
     union { uint32_t ccz4_active_channels; uint32_t active_ccz4_channels; };
     union { uint32_t ccz4_interlock_status; uint32_t metric_cloak_status; };
+    uint64_t ccz4_reserved_pad;
 } shbt_mar_omega_aperture_t;
 
 /* --- Cache Line 5..8: Universal Harvest Engine (256 Bytes @ 0x7F000700) --- */

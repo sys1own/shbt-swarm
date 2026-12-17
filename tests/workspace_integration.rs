@@ -229,3 +229,18 @@ fn integration_verify_all_508_gates() {
         );
     }
 }
+
+#[test]
+fn integration_verify_all_532_gates() {
+    let gates = shbt_swarm_hil::evaluate_all_532_gates();
+    assert_eq!(gates.len(), 532);
+    assert_eq!(gates[508].gate_id, "GATE-SWARM-509");
+    assert_eq!(gates[531].gate_id, "GATE-SWARM-532");
+    for gate in &gates {
+        assert!(
+            gate.passed,
+            "Integration gate {} failed with value: {}",
+            gate.gate_id, gate.measured_value
+        );
+    }
+}

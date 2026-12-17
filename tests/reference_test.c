@@ -15,6 +15,7 @@
 #include "../include/shbt_swarm_abi_v17.h"
 #include "../include/shbt_swarm_abi_v18.h"
 #include "../include/shbt_swarm_abi_v19.h"
+#include "../include/shbt_swarm_abi_v20.h"
 #include "../kernel/include/shbt_ecc.h"
 
 /* The standalone `gcc tests/reference_test.c` verification command has no separate
@@ -665,6 +666,65 @@ int main(void) {
         assert((v19_faults & SHBT_V19_FAULT_ESW_SUPERLUMINAL) != 0U);
     }
 
-    printf("[PASS] C11 static asserts, struct offsets, Hamming(72,64) SECDED, 8x8 HBT/PIC bias, ABI v16.0 (960 B) + v17.0 (1088 B) + v18.0 (1152 B, 0x7000F000) + v19.0 (1216 B, 0x70010000), and 50.518 kHz kernel tick verified.\n");
+    /* 12. ABI v20.0 (Release v10.300): 1,280 B master MMIO + 0x70011000 512 B Universal Metric Aperture */
+    {
+        static shbt_swarm_mmio_v20_t v20_mmio;
+        static shbt_universal_metric_aperture_v20_t v20_ap;
+        memset(&v20_mmio, 0, sizeof(v20_mmio));
+        memset(&v20_ap, 0, sizeof(v20_ap));
+        assert(sizeof(v20_mmio) == 1280U);
+        assert(offsetof(shbt_swarm_mmio_v20_t, v19) == 0x0000U);
+        assert(offsetof(shbt_swarm_mmio_v20_t, cl19) == 0x04C0U);
+        assert(sizeof(v20_ap) == 512U);
+        assert((SHBT_HYPERFRAME_SRAM_BASE_ADDR - (SHBT_UNIV_METRIC_APERTURE_BASE_ADDR + sizeof(v20_ap))) == SHBT_V20_GUARD_GAP_BYTES);
+
+        v20_mmio.cl19.abi_v20_magic = SHBT_SWARM_ABI_V20_MAGIC;
+        v20_mmio.cl19.aperture_v20_magic = SHBT_UNIV_METRIC_APERTURE_MAGIC;
+        v20_mmio.cl19.active_domain_mask = SHBT_DOM_ACTIVE_FULL_LOCK_MASK;
+        v20_mmio.cl19.v20_fault_mask = 0U;
+        v20_mmio.cl19.constellation_genus_used = 1800851746161026ULL;
+        v20_mmio.cl19.constellation_genus_cap = 2000000000000000ULL;
+        v20_mmio.cl19.crt_banks_allocated = 620692278U;
+        v20_mmio.cl19.arbiter_epoch_seq = 1U;
+        v20_mmio.cl19.framing_closure_resid_q = 0LL;
+        v20_mmio.cl19.ccz4_theta_norm_log10_q = -(20 << 16);
+        v20_mmio.cl19.tier_b_tmsv_retired_flag = 1U;
+        shbt_v20_cl_crc32c_secded_encode((uint8_t *)&v20_mmio.cl19);
+        assert(shbt_v20_validate_cl19(&v20_mmio.cl19) == 0U);
+
+        v20_ap.d6_cmd.aperture_magic = SHBT_UNIV_METRIC_APERTURE_MAGIC;
+        v20_ap.d6_cmd.d6_genus_budget = 16ULL;
+        v20_ap.d6_tlm.d6_det_gamma = 1.0;
+        v20_ap.d7_cmd.d7_genus_budget = 12ULL;
+        v20_ap.d7_tlm.d7_area_delta_m2 = 2.941e-9;
+        v20_ap.d7_tlm.d7_kerr_eff_fraction = 0.25;
+        v20_ap.ds_cmd.ds_genus_sense = 6ULL;
+        v20_ap.ds_tlm.ds_qnd_wake_log10 = -171.6;
+        v20_ap.d8_cmd.d8_genus_budget = 6ULL;
+        v20_ap.d8_tlm.d8_sheaf_h1_rank = 0U;
+        v20_ap.d8_tlm.d8_nilpotent_n2_resid_q = 0U;
+        v20_ap.d8_tlm.d8_israel_tension_resid = 0.0;
+        v20_ap.d8_tlm.d8_buchdahl_ratio = 1.000735;
+        v20_ap.d8_tlm.d8_df_causal_ratio = 0.05;
+        for (size_t cl = 0U; cl < 8U; ++cl) {
+            shbt_v20_cl_crc32c_secded_encode(((uint8_t *)&v20_ap) + cl * 64U);
+        }
+        assert(shbt_v20_validate_aperture(&v20_ap) == 0U);
+
+        /* Fault injection: granular D6/D7 sub-faults + D8 post-horizon No-Go */
+        v20_ap.d6_tlm.d6_fault_flags = SHBT_D6_SUBFAULT_BAG_OF_GOLD;
+        v20_ap.d7_tlm.d7_fault_flags = SHBT_D7_SUBFAULT_CTC_SPIN;
+        v20_ap.d8_tlm.d8_buchdahl_ratio = 0.99;
+        for (size_t cl = 0U; cl < 8U; ++cl) {
+            shbt_v20_cl_crc32c_secded_encode(((uint8_t *)&v20_ap) + cl * 64U);
+        }
+        uint32_t v20_faults = shbt_v20_validate_aperture(&v20_ap);
+        assert((v20_faults & SHBT_FAULT_D6_DET_GAMMA_SINGULAR) != 0U);
+        assert((v20_faults & SHBT_FAULT_D7_ADM_ANGMOM_DRIFT) != 0U);
+        assert((v20_faults & SHBT_FAULT_D8_POST_HORIZON_NOGO) != 0U);
+        assert((v20_faults & SHBT_FAULT_GOI_NILPOTENT_ABORT) != 0U);
+    }
+
+    printf("[PASS] C11 static asserts, struct offsets, Hamming(72,64) SECDED, 8x8 HBT/PIC bias, ABI v16.0 (960 B) + v17.0 (1088 B) + v18.0 (1152 B, 0x7000F000) + v19.0 (1216 B, 0x70010000) + v20.0 (1280 B, 0x70011000), and 50.518 kHz kernel tick verified.\n");
     return 0;
 }

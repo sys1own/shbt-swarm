@@ -14,6 +14,7 @@ pub mod apotheosis_twin;
 pub mod galactic_multiphysics;
 pub mod symplectic_cascade;
 pub mod multi_rate_patch;
+pub mod universal_metric_sim;
 
 pub use omega_twin::*;
 pub use reactor_twin::*;
@@ -21,6 +22,7 @@ pub use galactic_twin::*;
 pub use apotheosis_twin::*;
 pub use galactic_multiphysics::*;
 pub use symplectic_cascade::*;
+pub use universal_metric_sim::*;
 pub use multi_rate_patch::{
 
     ATTOSECOND_MICRO_STEP_SEC, GlobalMacroState, MultiRatePatchIntegrator, PatchPhaseState,

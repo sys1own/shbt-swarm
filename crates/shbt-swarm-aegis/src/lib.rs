@@ -9,6 +9,10 @@ pub mod vacuum_pinning;
 pub mod cobordism_pinch;
 pub mod dehn_ingress_airlock;
 pub mod esw_semicausality;
+pub mod layer4_retire;
+pub mod layer6_bridge;
+pub use layer4_retire::{retire_aegis_layer4_tmsv, AegisLayer4RetirementAudit, AegisLayer4State};
+pub use layer6_bridge::{delegate_layer6_to_domain8a, Layer6Domain8ADelegation};
 pub use esw_semicausality::{
     verify_esw_causality_class, CobordismCausalityClass, CobordismConduit, ConduitScope, EswFault,
     ESW_ZERO_TOL,

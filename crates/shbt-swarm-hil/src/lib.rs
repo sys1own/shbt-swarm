@@ -86,6 +86,7 @@ use shbt_swarm_apotheosis::nested_sim::{SK_BRAID_DEPTH, SHBT_APOTH_EGRESS_SAFEWO
 pub mod gates_v10;
 pub mod gates_v10_100;
 pub mod gates_v10_200;
+pub mod gates_v10_300;
 pub use gates_v10::evaluate_v10_supervoid_and_dark_bcr_gates;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -4799,6 +4800,15 @@ pub fn evaluate_all_508_gates() -> Vec<GateAuditResult> {
     gates
 }
 
+/// Evaluates all 532 Hardware-in-the-Loop and Formal Verification Gates across Release v10.300 / ABI v20.0
+/// (10-DOF ADM Domains 6-7, Dark-Sense, Domain 8 TopoSurgery, Unified 8-Domain Arbiter & ABI v20.0
+/// `0x00140312` / `0x00140001` @ `0x70011000`; gates 509-532).
+pub fn evaluate_all_532_gates() -> Vec<GateAuditResult> {
+    let mut gates = evaluate_all_508_gates();
+    gates.extend(gates_v10_300::evaluate_v10_300_universal_metric_gates());
+    gates
+}
+
 /// Evaluates all 392 Hardware-in-the-Loop and Formal Verification Gates across ABI v15.0 (`0x000F0312`).
 pub fn evaluate_all_392_gates() -> Vec<GateAuditResult> {
     evaluate_all_400_gates()
@@ -4996,6 +5006,17 @@ mod tests {
         assert_eq!(gates.len(), 508);
         assert_eq!(gates[492].gate_id, "GATE-SWARM-493");
         assert_eq!(gates[507].gate_id, "GATE-SWARM-508");
+        for g in &gates {
+            assert!(g.passed, "Gate {} failed: {}", g.gate_id, g.measured_value);
+        }
+    }
+
+    #[test]
+    fn test_all_532_gates_pass() {
+        let gates = evaluate_all_532_gates();
+        assert_eq!(gates.len(), 532);
+        assert_eq!(gates[508].gate_id, "GATE-SWARM-509");
+        assert_eq!(gates[531].gate_id, "GATE-SWARM-532");
         for g in &gates {
             assert!(g.passed, "Gate {} failed: {}", g.gate_id, g.measured_value);
         }

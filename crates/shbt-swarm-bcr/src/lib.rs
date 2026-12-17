@@ -7,6 +7,11 @@
 #![allow(unused_parens)]
 
 pub mod cold_boot;
+pub mod spatial_metric;
+pub mod gravitomagnetic;
+pub mod dark_sense;
+pub mod topo_surgery;
+pub mod arbiter;
 pub use cold_boot::{
     audit_minimal_cold_start_path, audit_minimal_cold_start_path_with_velocity,
     audit_supervoid_cold_start_path, cavity_stored_energy_j, evaluate_lab_witness_metrics,

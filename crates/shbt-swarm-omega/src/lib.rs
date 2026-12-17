@@ -8,6 +8,8 @@
 
 pub mod blandford_znajek_null;
 pub use blandford_znajek_null::*;
+pub mod kerr_dark_bridge;
+pub use kerr_dark_bridge::*;
 pub mod stellar_deconstruct;
 pub mod dynamo_brake;
 pub mod smbh_siphon;

@@ -26,13 +26,16 @@ pub const SHBT_SWARM_ABI_VERSION_V15: u32 = 0x000F_0312;
 pub const SHBT_SWARM_ABI_VERSION_V17: u32 = 0x0011_0312;
 pub const SHBT_SWARM_ABI_VERSION_V18: u32 = 0x0012_0312;
 pub const SHBT_SWARM_ABI_VERSION_V19: u32 = 0x0013_0312;
+pub const SHBT_SWARM_ABI_VERSION_V20: u32 = 0x0014_0312;
 
 pub mod abi_v17;
 pub mod abi_v18;
 pub mod abi_v19;
+pub mod abi_v20;
 pub use abi_v17::*;
 pub use abi_v18::*;
 pub use abi_v19::*;
+pub use abi_v20::*;
 pub const SHBT_SWARM_MMIO_MAGIC: u32 = 0x5348_4254;
 pub const SHBT_SWARM_MMIO_TOTAL_SIZE: usize = 832;
 pub const SHBT_SWARM_MMIO_TOTAL_SIZE_BYTES: usize = 832;
