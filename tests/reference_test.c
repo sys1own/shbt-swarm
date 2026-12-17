@@ -14,6 +14,7 @@
 #include "../include/shbt_zpe_warp_abi.h"
 #include "../include/shbt_swarm_abi_v17.h"
 #include "../include/shbt_swarm_abi_v18.h"
+#include "../include/shbt_swarm_abi_v19.h"
 #include "../kernel/include/shbt_ecc.h"
 
 /* The standalone `gcc tests/reference_test.c` verification command has no separate
@@ -572,6 +573,98 @@ int main(void) {
         assert((shbt_v18_validate_closure_aperture(&v18_ap) & SHBT_V18_FAULT_ZOELLY_UNSUPPORTED) != 0U);
     }
 
-    printf("[PASS] C11 static asserts, struct offsets, Hamming(72,64) SECDED, 8x8 HBT/PIC bias, ABI v16.0 (960 B) + v17.0 (1088 B) + v18.0 (1152 B, 0x7000F000), and 50.518 kHz kernel tick verified.\n");
+    /* 11. ABI v19.0 (Release v10.200): 1,216 B master MMIO + 0x70010000 Nucleation Aperture */
+    {
+        static shbt_swarm_mmio_v19_t v19_mmio;
+        memset(&v19_mmio, 0, sizeof(v19_mmio));
+        assert(sizeof(v19_mmio) == 1216U);
+        assert(offsetof(shbt_swarm_mmio_v19_t, v18) == 0x0000U);
+        assert(offsetof(shbt_swarm_mmio_v19_t, cl18) == 0x0480U);
+        assert(sizeof(shbt_nucleation_aperture_v19_t) == 256U);
+        assert((SHBT_HYPERFRAME_SRAM_ADDR - (SHBT_NUCLEATION_APERTURE_ADDR + sizeof(shbt_nucleation_aperture_v19_t))) == SHBT_V19_SRAM_GUARD_BYTES);
+
+        v19_mmio.cl18.magic = SHBT_SWARM_ABI_V19_MAGIC;
+        v19_mmio.cl18.boot_platform_and_flags = SHBT_BOOT_PLAT_SUB10MK_3DNB
+            | SHBT_V19_FLAG_MORSE_SEQ_LOCK
+            | SHBT_V19_FLAG_AIRBRIDGE_0W
+            | SHBT_V19_FLAG_DRIP_ENERGY_POS
+            | SHBT_V19_FLAG_FULL_BUS_87_LOCK
+            | SHBT_V19_FLAG_SUPERVOID_PERC
+            | SHBT_V19_FLAG_PILOT_RO_HARDENED
+            | SHBT_V19_FLAG_BLACKSTART_ARMED
+            | SHBT_V19_FLAG_ZERO_MAGAZINE;
+        v19_mmio.cl18.pilot_light_genus = 6ULL;
+        v19_mmio.cl18.active_pool_genus = 783653674ULL;
+        v19_mmio.cl18.stage0_pulse_energy_j = 2.021711e-12;
+        v19_mmio.cl18.micro_seed_zpe_power_w = 4.429380e-5;
+        v19_mmio.cl18.throttled_kms_floor_w = 7.715602e-16;
+        v19_mmio.cl18.visible_driver_power_w = 0.0;
+        shbt_v18_cl_crc32c_secded_encode((uint8_t *)&v19_mmio.cl18);
+        assert(shbt_v19_validate_cl18(&v19_mmio.cl18) == 0U);
+
+        for (unsigned bit = 0U; bit < 512U; ++bit) {
+            uint8_t corrupt[64];
+            memcpy(corrupt, &v19_mmio.cl18, 64U);
+            corrupt[bit / 8U] ^= (uint8_t)(1U << (bit % 8U));
+            int cbit = -1;
+            int st = shbt_v18_cl_crc32c_secded_scrub(corrupt, &cbit);
+            assert(st == SHBT_ECC_SINGLE_CORRECTED);
+            assert(cbit == (int)bit);
+            assert(memcmp(corrupt, &v19_mmio.cl18, 64U) == 0);
+        }
+
+        static shbt_nucleation_aperture_v19_t v19_ap;
+        memset(&v19_ap, 0, sizeof(v19_ap));
+        v19_ap.magic = SHBT_NUCLEATION_APERTURE_MAGIC;
+        v19_ap.abi_version = SHBT_SWARM_ABI_V19_MAGIC;
+        v19_ap.platform_id = SHBT_BOOT_PLAT_SUB10MK_3DNB;
+        v19_ap.morse_step_genus_k = 6U;
+        v19_ap.cryo_temp_mk_q16 = 0x000A0000U;
+        v19_ap.thermal_photon_occ_log10_q16 = -682978;
+        v19_ap.stinespring_theta_rad = 1.5707963267948966;
+        v19_ap.morse_step_energy_j = 3.369518e-13;
+        v19_ap.phase_jitter_rms_rad = 1.570796e-4;
+        v19_ap.brillouin_phonon_j = 5.229e-29;
+        v19_ap.local_dm_density_kg_m3 = 7.130648e-22;
+        v19_ap.capture_aperture_radius_m = 1.0e-3;
+        v19_ap.ch1_halo_power_w = 4.429380e-5;
+        v19_ap.ch2_casimir_power_w = 0.0;
+        v19_ap.ch3_ergotropy_power_w = 0.0;
+        v19_ap.ctrl_bus_rate_bps = 74.280311798e9;
+        v19_ap.pendry_kms_reactive_w = 7.715602e-16;
+        v19_ap.breakeven_genus_min = 6U;
+        v19_ap.drip_elapsed_time_s = 10.1267;
+        v19_ap.cumulative_dark_energy_j = 1.3780568e21;
+        v19_ap.genus_ramp_rate_hz = 5.9460e12;
+        v19_ap.bousso_congestion_ratio = 2.977e-62;
+        v19_ap.adm_exterior_drift_kg = 0.0;
+        v19_ap.esw_expansion_beta_c = 1.0;
+        v19_ap.bootstrap_milestone_mask = 0x3FU;
+        v19_ap.airbridge_nilpotent_lock = SHBT_AIRBRIDGE_NILPOTENT_TOKEN;
+        v19_ap.pilot_light_genus_ro = 6ULL;
+        v19_ap.pilot_braid_channels_ro = 744ULL;
+        v19_ap.blackstart_count = 1U;
+        v19_ap.blackstart_latency_as_q16 = 0x0011028FU;
+        v19_ap.calorimeter_shunt_ratio = 100.0 / 1089.0;
+        v19_ap.s11_reflection_magnitude = 1.000000;
+        v19_ap.edge_doorbell_0x0f_word = 0x0F00000000000312ULL;
+        v19_ap.domain2_grav_test_an = 717.4873;
+        v19_ap.pilot_isolation_status = 0x0FU;
+        for (unsigned cl = 0U; cl < 4U; ++cl) {
+            shbt_v18_cl_crc32c_secded_encode(((uint8_t *)&v19_ap) + cl * 64U);
+        }
+        assert(shbt_v19_validate_nucleation_aperture(&v19_ap) == 0U);
+
+        v19_ap.pilot_light_genus_ro = 4ULL;
+        v19_ap.esw_expansion_beta_c = 1.25;
+        for (unsigned cl = 0U; cl < 4U; ++cl) {
+            shbt_v18_cl_crc32c_secded_encode(((uint8_t *)&v19_ap) + cl * 64U);
+        }
+        uint32_t v19_faults = shbt_v19_validate_nucleation_aperture(&v19_ap);
+        assert((v19_faults & SHBT_V19_FAULT_PILOT_VIOLATION) != 0U);
+        assert((v19_faults & SHBT_V19_FAULT_ESW_SUPERLUMINAL) != 0U);
+    }
+
+    printf("[PASS] C11 static asserts, struct offsets, Hamming(72,64) SECDED, 8x8 HBT/PIC bias, ABI v16.0 (960 B) + v17.0 (1088 B) + v18.0 (1152 B, 0x7000F000) + v19.0 (1216 B, 0x70010000), and 50.518 kHz kernel tick verified.\n");
     return 0;
 }

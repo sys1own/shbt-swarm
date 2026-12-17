@@ -100,14 +100,14 @@ mod tests {
     #[test]
     fn test_pathway_a_and_b_execution() {
         let mut hyper = UnifiedStinespringHyperFrame::default();
-        for b in 0..32usize {
-            let mut ctrl = unsafe { hyper.parent_quine_rom[b].ctrl_view };
+        for (b, slot) in hyper.parent_quine_rom.iter_mut().enumerate() {
+            let mut ctrl = unsafe { slot.ctrl_view };
             for k in 0..124usize {
                 let w = 0x55AA_F00F_1234_5678u64 ^ ((b as u64) << 32) ^ (k as u64);
                 ctrl.braid_descriptors[k] = w;
                 ctrl.secded_parity[k] = encode_hamming72_64(w);
             }
-            hyper.parent_quine_rom[b].ctrl_view = ctrl;
+            slot.ctrl_view = ctrl;
         }
         let receipt_a = execute_pathway_a_quine_copy(&mut hyper).unwrap();
         assert_eq!(receipt_a.banks_copied, 32);

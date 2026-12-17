@@ -423,9 +423,7 @@ mod tests {
         let mut target = BoundaryState346::default();
 
         // Overfill slots to exceed baseline capacity ceiling
-        for i in 0..27 {
-            target.su2_weights[i] = Su2Weight { two_j: 26 };
-        }
+        target.su2_weights.fill(Su2Weight { two_j: 26 });
 
         let result = compensator.compensate_matter_folding(&initial, &target);
         match result {

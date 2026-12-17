@@ -216,3 +216,16 @@ fn integration_verify_all_492_gates() {
         );
     }
 }
+
+#[test]
+fn integration_verify_all_508_gates() {
+    let gates = shbt_swarm_hil::evaluate_all_508_gates();
+    assert_eq!(gates.len(), 508);
+    for gate in &gates {
+        assert!(
+            gate.passed,
+            "Integration gate {} failed with value: {}",
+            gate.gate_id, gate.measured_value
+        );
+    }
+}

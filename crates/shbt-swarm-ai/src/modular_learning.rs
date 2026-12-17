@@ -191,10 +191,9 @@ impl ModularWeightState {
         // 4. Update weight operators via cocycle-corrected natural gradient:
         // dW/dt = i[K_mod, W] + (d/dt u) W + W (d/dt u)^*
         // The resulting flow is an inner unitary automorphism: W(t) = u_t W(0) u_t^*
-        for i in 0..4 {
-            let w_val = self.weights[i];
-            let rotated_w = ((w_val as i128 * cos_val as i128) >> 32) as i64;
-            self.weights[i] = rotated_w;
+        for w in &mut self.weights {
+            let rotated_w = ((*w as i128 * cos_val as i128) >> 32) as i64;
+            *w = rotated_w;
         }
 
         self.delta_f_sten = delta_f_sten;

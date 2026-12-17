@@ -85,6 +85,7 @@ use shbt_swarm_apotheosis::nested_sim::{SK_BRAID_DEPTH, SHBT_APOTH_EGRESS_SAFEWO
 
 pub mod gates_v10;
 pub mod gates_v10_100;
+pub mod gates_v10_200;
 pub use gates_v10::evaluate_v10_supervoid_and_dark_bcr_gates;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -223,14 +224,14 @@ pub fn evaluate_all_112_gates() -> Vec<GateAuditResult> {
     });
 
     let mut hyper = UnifiedStinespringHyperFrame::default();
-    for b in 0..32usize {
-        let mut ctrl = unsafe { hyper.parent_quine_rom[b].ctrl_view };
+    for (b, slot) in hyper.parent_quine_rom.iter_mut().enumerate() {
+        let mut ctrl = unsafe { slot.ctrl_view };
         for k in 0..124usize {
             let w = 0x55AA_F00F_1234_5678u64 ^ ((b as u64) << 32) ^ (k as u64);
             ctrl.braid_descriptors[k] = w;
             ctrl.secded_parity[k] = encode_hamming72_64(w);
         }
-        hyper.parent_quine_rom[b].ctrl_view = ctrl;
+        slot.ctrl_view = ctrl;
     }
     let receipt_a = execute_pathway_a_quine_copy(&mut hyper).unwrap();
     let sk9_cumul = cumulative_sk9_log10_error_milli(9_000); // G = 10^9 => log10(G)=9
@@ -4789,6 +4790,15 @@ pub fn evaluate_all_492_gates() -> Vec<GateAuditResult> {
     gates
 }
 
+/// Evaluates all 508 Hardware-in-the-Loop and Formal Verification Gates across Release v10.200 / ABI v19.0
+/// (master `0x00130312` 1,216 B / 19 CL, Nucleation & Drip-Bootstrap Aperture
+/// `0x00130001` @ `0x70010000`; gates 493-508).
+pub fn evaluate_all_508_gates() -> Vec<GateAuditResult> {
+    let mut gates = evaluate_all_492_gates();
+    gates.extend(gates_v10_200::evaluate_v10_200_cold_boot_gates());
+    gates
+}
+
 /// Evaluates all 392 Hardware-in-the-Loop and Formal Verification Gates across ABI v15.0 (`0x000F0312`).
 pub fn evaluate_all_392_gates() -> Vec<GateAuditResult> {
     evaluate_all_400_gates()
@@ -4975,6 +4985,17 @@ mod tests {
         assert_eq!(gates.len(), 492);
         assert_eq!(gates[468].gate_id, "GATE-SWARM-469");
         assert_eq!(gates[491].gate_id, "GATE-SWARM-492");
+        for g in &gates {
+            assert!(g.passed, "Gate {} failed: {}", g.gate_id, g.measured_value);
+        }
+    }
+
+    #[test]
+    fn test_all_508_gates_pass() {
+        let gates = evaluate_all_508_gates();
+        assert_eq!(gates.len(), 508);
+        assert_eq!(gates[492].gate_id, "GATE-SWARM-493");
+        assert_eq!(gates[507].gate_id, "GATE-SWARM-508");
         for g in &gates {
             assert!(g.passed, "Gate {} failed: {}", g.gate_id, g.measured_value);
         }

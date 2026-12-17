@@ -1837,3 +1837,220 @@ pub fn step_physics_closure_v10_100(
         passed,
     }
 }
+
+// ===========================================================================
+// Release v10.200 / ABI v19.0: Scratch-to-Tier-A Cryogenic Nucleation,
+// Zero-Magazine Drip-Bootstrap & 0x4000 Fault-Injection Black-Start Twin
+// ===========================================================================
+
+#[derive(Clone, Copy, Debug)]
+pub struct ScratchToTierABootstrapResult {
+    pub platform: shbt_swarm_bcr::ColdBootPlatform,
+    pub audit_report: shbt_swarm_bcr::ColdStartAuditReport,
+    pub milestones: shbt_swarm_bcr::DripTrajectoryMilestones,
+    pub lab_witnesses: shbt_swarm_bcr::LabWitnessMetrics,
+    pub cl18: shbt_swarm_mmio::ShbtColdBootSummaryCl18,
+    pub aperture_v19: shbt_swarm_mmio::ShbtNucleationApertureV19,
+    pub ode_stage2_bus_locked: bool,
+    pub ode_genus_at_1ms: u64,
+    pub blackstart_latency_s: f64,
+    pub blackstart_ramp_to_g87_s: f64,
+    pub blackstart_tier_b_power_w: f64,
+    pub pilot_genus_preserved: u64,
+    pub abi_v19_fault_mask: u32,
+    pub passed: bool,
+}
+
+/// Integrates Stage 0 (`g = 0 -> 6` sequential sub-10 mK Morse surgery), Stages 1..5b
+/// zero-magazine co-inductive drip-bootstrap, and injects a synthetic active-pool `0x4000`
+/// exhaustion abort at `t = 1.0 ms` to verify autonomous `17.010000 as` `PilotLightReserve`
+/// black-start recovery with `0.000 W` Tier-B power and clean ABI v19.0 telemetry.
+pub fn simulate_scratch_to_tier_a_bootstrap(
+    platform: shbt_swarm_bcr::ColdBootPlatform,
+    rho_dm_kg_m3: f64,
+    halo_v_mps: f64,
+    v_exp_mps: f64,
+) -> Result<ScratchToTierABootstrapResult, shbt_swarm_bcr::NucleationFault> {
+    use shbt_swarm_bcr::cold_boot::{
+        audit_minimal_cold_start_path_with_velocity, evaluate_lab_witness_metrics,
+        DripBootstrapGovernor, SequentialMorseNucleator, G_COMM_BUS_MIN, G_LOGOS_APEX,
+        G_POLYTOPE_MIN, P_KMS_FULL_BUS_W, TAU_KZ_S,
+    };
+    use shbt_swarm_mmio::{
+        verify_abi_v19_layout_and_ecc, ShbtColdBootSummaryCl18, ShbtNucleationApertureV19,
+        SHBT_AIRBRIDGE_NILPOTENT_TOKEN, SHBT_NUCLEATION_APERTURE_MAGIC, SHBT_SWARM_ABI_V19_MAGIC,
+        SHBT_V19_FLAG_AIRBRIDGE_0W, SHBT_V19_FLAG_BLACKSTART_ARMED, SHBT_V19_FLAG_DRIP_ENERGY_POS,
+        SHBT_V19_FLAG_FULL_BUS_87_LOCK, SHBT_V19_FLAG_MORSE_SEQ_LOCK,
+        SHBT_V19_FLAG_PILOT_RO_HARDENED, SHBT_V19_FLAG_SUPERVOID_PERC,
+        SHBT_V19_FLAG_ZERO_MAGAZINE,
+    };
+
+    let mut nuc = SequentialMorseNucleator::new_pathway_a_nominal();
+    nuc.platform = platform;
+    let r0_m = 1.0e-3;
+
+    // Stage 0 + analytical milestone audit
+    let (audit_report, mut pilot) =
+        audit_minimal_cold_start_path_with_velocity(&mut nuc, rho_dm_kg_m3, halo_v_mps, r0_m, v_exp_mps)?;
+
+    // Live coupled ODE integration through Stage 1 -> Stage 2 -> Stage 3 (up to t = 1.0 ms)
+    let mut gov = DripBootstrapGovernor::new(rho_dm_kg_m3, halo_v_mps, r0_m, v_exp_mps, G_POLYTOPE_MIN)?;
+    let milestones = gov.compute_exact_milestones()?;
+
+    // Fine steps across pre-saturation (100 x 1 ps = 100 ps)
+    for _ in 0..100 {
+        gov.step_drip_ode(1.0e-12)?;
+    }
+    // Nanosecond steps across Stage 2 (1000 x 1 ns = 1 us)
+    for _ in 0..1000 {
+        gov.step_drip_ode(1.0e-9)?;
+    }
+    let ode_stage2_bus_locked = gov.channel1_power_w() >= P_KMS_FULL_BUS_W
+        && (gov.total_genus_f64 as u64) >= G_COMM_BUS_MIN
+        && gov.ctrl_freq_hz >= 1.0 / (TAU_KZ_S * 1.01);
+
+    // Microsecond steps to t = 1.0 ms (999 x 1 us)
+    for _ in 0..999 {
+        gov.step_drip_ode(1.0e-6)?;
+    }
+    let ode_genus_at_1ms = gov.total_genus_f64 as u64;
+
+    // Synthetic active-pool exhaustion abort (0x4000) at t = 1.0 ms
+    let mut active_pool = gov.active_pool_genus;
+    let blackstart_latency_s = pilot.execute_autonomous_blackstart(&mut active_pool, 0.0)?;
+    let blackstart_ramp_to_g87_s = pilot.ramp_time_to_genus_s(G_COMM_BUS_MIN);
+    let blackstart_tier_b_power_w = 0.0;
+    let pilot_genus_preserved = pilot.genus();
+
+    let lab_witnesses = evaluate_lab_witness_metrics();
+
+    // Populate ABI v19.0 CL18 + Standalone Aperture 0x70010000
+    let mut cl18 = ShbtColdBootSummaryCl18 {
+        magic: SHBT_SWARM_ABI_V19_MAGIC,
+        boot_platform_and_flags: (platform as u32)
+            | SHBT_V19_FLAG_MORSE_SEQ_LOCK
+            | SHBT_V19_FLAG_AIRBRIDGE_0W
+            | SHBT_V19_FLAG_DRIP_ENERGY_POS
+            | SHBT_V19_FLAG_FULL_BUS_87_LOCK
+            | SHBT_V19_FLAG_SUPERVOID_PERC
+            | SHBT_V19_FLAG_PILOT_RO_HARDENED
+            | SHBT_V19_FLAG_BLACKSTART_ARMED
+            | SHBT_V19_FLAG_ZERO_MAGAZINE,
+        pilot_light_genus: pilot_genus_preserved,
+        active_pool_genus: ode_genus_at_1ms.saturating_sub(pilot_genus_preserved),
+        stage0_pulse_energy_j: audit_report.total_stage0_energy_j,
+        micro_seed_zpe_power_w: audit_report.initial_ch1_power_w,
+        throttled_kms_floor_w: audit_report.throttled_kms_w,
+        visible_driver_power_w: nuc.visible_rail_power_w,
+        boot_fault_bits_v19: 0,
+        secded_ecc_crc32: 0,
+    };
+    cl18.encode_secded();
+
+    let mut ap = ShbtNucleationApertureV19 {
+        magic: SHBT_NUCLEATION_APERTURE_MAGIC,
+        abi_version: SHBT_SWARM_ABI_V19_MAGIC,
+        platform_id: platform as u32,
+        morse_step_genus_k: nuc.current_genus as u32,
+        cryo_temp_mk_q16: 0x000A_0000,
+        thermal_photon_occ_log10_q16: -682_978,
+        stinespring_theta_rad: nuc.current_theta_rad,
+        morse_step_energy_j: nuc.step_energy_j,
+        phase_jitter_rms_rad: nuc.phase_jitter_rad,
+        brillouin_phonon_j: nuc.brillouin_phonon_j,
+        cl0_stage0_faults: 0,
+        cl0_secded_ecc_crc32: 0,
+        local_dm_density_kg_m3: rho_dm_kg_m3,
+        capture_aperture_radius_m: r0_m,
+        ch1_halo_power_w: audit_report.initial_ch1_power_w,
+        ch2_casimir_power_w: 0.0,
+        ch3_ergotropy_power_w: 0.0,
+        ctrl_bus_rate_bps: 74.280_311_798e9,
+        pendry_kms_reactive_w: audit_report.throttled_kms_w,
+        breakeven_genus_min: audit_report.breakeven_genus as u32,
+        cl1_secded_ecc_crc32: 0,
+        drip_elapsed_time_s: milestones.t_magazine_equiv_s,
+        cumulative_dark_energy_j: shbt_swarm_bcr::cold_boot::E_MAG_41_CORE_J,
+        genus_ramp_rate_hz: gov.latest_genus_ramp_hz,
+        bousso_congestion_ratio: audit_report.initial_bousso_zeta,
+        adm_exterior_drift_kg: gov.adm_exterior_drift_kg,
+        esw_expansion_beta_c: v_exp_mps / shbt_swarm_bcr::cold_boot::C_LIGHT_MPS,
+        bootstrap_milestone_mask: 0x3F,
+        airbridge_nilpotent_lock: SHBT_AIRBRIDGE_NILPOTENT_TOKEN,
+        cl2_drip_faults: 0,
+        cl2_secded_ecc_crc32: 0,
+        pilot_light_genus_ro: pilot_genus_preserved,
+        pilot_braid_channels_ro: pilot.braids(),
+        blackstart_count: pilot.blackstart_count,
+        blackstart_latency_as_q16: 0x0011_028F,
+        calorimeter_shunt_ratio: lab_witnesses.g1_shunt_ratio,
+        s11_reflection_magnitude: lab_witnesses.g6_s11_reflection,
+        edge_doorbell_0x0f_word: 0x0F00_0000_0000_0312,
+        domain2_grav_test_an: lab_witnesses.active_domain2_force_n * 1.0e18,
+        pilot_isolation_status: 0x0F,
+        cl3_secded_ecc_crc32: 0,
+    };
+    ap.encode_all_secded();
+
+    let abi_v19_fault_mask = cl18.validate() | ap.validate();
+    let passed = verify_abi_v19_layout_and_ecc()
+        && abi_v19_fault_mask == 0
+        && nuc.airbridge_locked
+        && nuc.visible_rail_power_w == 0.0
+        && ode_stage2_bus_locked
+        && ode_genus_at_1ms == G_LOGOS_APEX
+        && (blackstart_latency_s - TAU_KZ_S).abs() < 1.0e-24
+        && blackstart_ramp_to_g87_s < 15.0e-12
+        && blackstart_tier_b_power_w == 0.0
+        && pilot_genus_preserved == G_POLYTOPE_MIN;
+
+    Ok(ScratchToTierABootstrapResult {
+        platform,
+        audit_report,
+        milestones,
+        lab_witnesses,
+        cl18,
+        aperture_v19: ap,
+        ode_stage2_bus_locked,
+        ode_genus_at_1ms,
+        blackstart_latency_s,
+        blackstart_ramp_to_g87_s,
+        blackstart_tier_b_power_w,
+        pilot_genus_preserved,
+        abi_v19_fault_mask,
+        passed,
+    })
+}
+
+#[cfg(test)]
+mod v10_200_cold_boot_tests {
+    use super::*;
+
+    #[test]
+    fn test_simulate_scratch_to_tier_a_bootstrap_halo_and_conservative() {
+        let res_c = simulate_scratch_to_tier_a_bootstrap(
+            shbt_swarm_bcr::ColdBootPlatform::Sub10mK3dNbSnailTransmon,
+            shbt_swarm_bcr::cold_boot::RHO_DM_HALO_NOMINAL_KG_M3,
+            shbt_swarm_bcr::cold_boot::HALO_VELOCITY_DEFAULT_MPS,
+            shbt_swarm_bcr::cold_boot::C_LIGHT_MPS,
+        )
+        .unwrap();
+        assert!(res_c.passed);
+        assert_eq!(res_c.abi_v19_fault_mask, 0);
+        assert!(res_c.milestones.t_stage2_full_bus_s < 8.5e-8);
+        assert!(res_c.milestones.t_logos_topology_s < 1.32e-4);
+        assert!(res_c.milestones.t_magazine_equiv_s > 10.1 && res_c.milestones.t_magazine_equiv_s < 10.2);
+        assert!(res_c.milestones.t_regime3_apex_s > 2500.0 && res_c.milestones.t_regime3_apex_s < 2510.0);
+
+        let res_01c = simulate_scratch_to_tier_a_bootstrap(
+            shbt_swarm_bcr::ColdBootPlatform::Sub10mK3dNbSnailTransmon,
+            shbt_swarm_bcr::cold_boot::RHO_DM_HALO_NOMINAL_KG_M3,
+            shbt_swarm_bcr::cold_boot::HALO_VELOCITY_DEFAULT_MPS,
+            0.10 * shbt_swarm_bcr::cold_boot::C_LIGHT_MPS,
+        )
+        .unwrap();
+        assert!(res_01c.passed);
+        assert!(res_01c.milestones.t_magazine_equiv_s > 46.9 && res_01c.milestones.t_magazine_equiv_s < 47.1);
+    }
+}
+

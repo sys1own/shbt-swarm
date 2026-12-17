@@ -518,3 +518,91 @@ uint32_t shbt_v18_validate_closure_aperture(const shbt_physics_closure_aperture_
     }
     return faults;
 }
+
+/* =========================================================================
+ * ABI v19.0 (Release v10.200): Stage-0 Cryogenic Nucleation & Pilot-Light Validators
+ * ========================================================================= */
+#include "../include/shbt_swarm_abi_v19.h"
+
+uint32_t shbt_v19_validate_cl18(const shbt_cold_boot_summary_cl18_t *cl18) {
+    if (cl18 == NULL) {
+        return SHBT_V19_FAULT_SECDED_DED;
+    }
+    uint32_t faults = cl18->boot_fault_bits_v19;
+    uint8_t line[64];
+    const uint8_t *raw = (const uint8_t *)cl18;
+    for (unsigned i = 0U; i < 64U; ++i) {
+        line[i] = raw[i];
+    }
+    int cbit = -1;
+    if (shbt_v18_cl_crc32c_secded_scrub(line, &cbit) == (int)SHBT_ECC_DOUBLE_DETECTED) {
+        faults |= SHBT_V19_FAULT_SECDED_DED;
+    }
+    if (cl18->magic != SHBT_SWARM_ABI_V19_MAGIC) {
+        faults |= SHBT_V19_FAULT_SECDED_DED;
+    }
+    if (cl18->pilot_light_genus < 6ULL) {
+        faults |= SHBT_V19_FAULT_PILOT_VIOLATION;
+    }
+    if (cl18->stage0_pulse_energy_j < 2.021710e-14) {
+        faults |= SHBT_V19_FAULT_MORSE_UNDERFLOW;
+    }
+    if (cl18->micro_seed_zpe_power_w <= cl18->throttled_kms_floor_w) {
+        faults |= SHBT_V19_FAULT_KMS_DEFICIT;
+    }
+    if (((cl18->boot_platform_and_flags & SHBT_V19_FLAG_AIRBRIDGE_0W) != 0U)
+        && cl18->visible_driver_power_w != 0.0) {
+        faults |= SHBT_V19_FAULT_PILOT_VIOLATION;
+    }
+    return faults;
+}
+
+uint32_t shbt_v19_validate_nucleation_aperture(const shbt_nucleation_aperture_v19_t *ap) {
+    if (ap == NULL) {
+        return SHBT_V19_FAULT_SECDED_DED;
+    }
+    uint32_t faults = ap->cl0_stage0_faults | ap->cl2_drip_faults;
+    for (unsigned cl = 0U; cl < 4U; ++cl) {
+        uint8_t line[64];
+        const uint8_t *base = ((const uint8_t *)ap) + cl * 64U;
+        for (unsigned i = 0U; i < 64U; ++i) {
+            line[i] = base[i];
+        }
+        int cbit = -1;
+        if (shbt_v18_cl_crc32c_secded_scrub(line, &cbit) == (int)SHBT_ECC_DOUBLE_DETECTED) {
+            faults |= SHBT_V19_FAULT_SECDED_DED;
+        }
+    }
+    if (ap->magic != SHBT_NUCLEATION_APERTURE_MAGIC || ap->abi_version != SHBT_SWARM_ABI_V19_MAGIC) {
+        faults |= SHBT_V19_FAULT_SECDED_DED;
+    }
+    if (ap->morse_step_energy_j < 3.369517e-15) {
+        faults |= SHBT_V19_FAULT_MORSE_UNDERFLOW;
+    }
+    if (ap->phase_jitter_rms_rad > 4.2895e-4) {
+        faults |= SHBT_V19_FAULT_PHASE_JITTER;
+    }
+    if (ap->brillouin_phonon_j >= 1.0e-25) {
+        faults |= SHBT_V19_FAULT_BRILLOUIN_EXCESS;
+    }
+    if (ap->ch1_halo_power_w <= ap->pendry_kms_reactive_w) {
+        faults |= SHBT_V19_FAULT_KMS_DEFICIT;
+    }
+    if (ap->genus_ramp_rate_hz > 5.9460e12) {
+        faults |= SHBT_V19_FAULT_DAIFREED_RATE;
+    }
+    if (ap->esw_expansion_beta_c <= 0.0 || ap->esw_expansion_beta_c > 1.0) {
+        faults |= SHBT_V19_FAULT_ESW_SUPERLUMINAL;
+    }
+    if (ap->bousso_congestion_ratio >= 1.0 || ap->bousso_congestion_ratio < 0.0) {
+        faults |= SHBT_V19_FAULT_BOUSSO_CONGEST;
+    }
+    if (ap->pilot_light_genus_ro < 6ULL
+        || ap->pilot_braid_channels_ro != 124ULL * ap->pilot_light_genus_ro
+        || ap->airbridge_nilpotent_lock != SHBT_AIRBRIDGE_NILPOTENT_TOKEN
+        || ap->adm_exterior_drift_kg != 0.0) {
+        faults |= SHBT_V19_FAULT_PILOT_VIOLATION;
+    }
+    return faults;
+}
+

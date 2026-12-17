@@ -6,6 +6,15 @@
 #![forbid(unsafe_code)]
 #![allow(unused_parens)]
 
+pub mod cold_boot;
+pub use cold_boot::{
+    audit_minimal_cold_start_path, audit_minimal_cold_start_path_with_velocity,
+    audit_supervoid_cold_start_path, cavity_stored_energy_j, evaluate_lab_witness_metrics,
+    pendry_kms_reactive_power_w, thermal_photon_occupancy, ColdBootPlatform, ColdStartAuditReport,
+    DripBootstrapGovernor, DripTrajectoryMilestones, LabWitnessMetrics, NucleationFault,
+    PilotLightReserve, SequentialMorseNucleator, THETA_0_RAD,
+};
+
 /// Squarefree conductor CRT moduli `{2, 3, 5, 7, 11, 157}` for `D_cond = 362,670`.
 pub const COND_MODULI: [u16; 6] = [2, 3, 5, 7, 11, 157];
 /// Orthogonal CRT idempotents in `Z / 362,670 Z` (sum = `1,450,681 = 4 * 362,670 + 1`).
@@ -953,6 +962,7 @@ pub struct DarkBcrController {
     pub prim_reg: CrtPrimaryLiftWord,
     pub cond_reg: CrtConductorWord,
     pub abort_count: u64,
+    pub pilot_reserve: Option<PilotLightReserve>,
 }
 
 impl Default for DarkBcrController {
@@ -972,6 +982,7 @@ impl DarkBcrController {
             prim_reg: CrtPrimaryLiftWord { lanes: [0; 6] },
             cond_reg: CrtConductorWord { lanes: [0; 6] },
             abort_count: 0,
+            pilot_reserve: None,
         }
     }
 
@@ -983,6 +994,11 @@ impl DarkBcrController {
         } else {
             BcrTierState::TierAPureDarkLocked
         };
+        let pilot_reserve = if genus_alloc >= G_POLYTOPE_MIN {
+            Some(PilotLightReserve::seal_post_stage0(false))
+        } else {
+            None
+        };
         Self {
             tier_state,
             genus_alloc,
@@ -990,7 +1006,56 @@ impl DarkBcrController {
             prim_reg: CrtPrimaryLiftWord { lanes: [0; 6] },
             cond_reg: CrtConductorWord { lanes: [0; 6] },
             abort_count: 0,
+            pilot_reserve,
         }
+    }
+
+    /// Bootstraps from scratch (`g_alloc == 0`) via the Tier B-Lab sub-10 mK cryogenic sequential
+    /// Morse nucleator (`2.022 pJ`, `0.000 W` post-lock) and seals the read-only `PilotLightReserve`.
+    pub fn bootstrap_from_tier_b_lab(
+        &mut self,
+        nucleator: &mut SequentialMorseNucleator,
+        supervoid_enclave: bool,
+    ) -> Result<PilotLightReserve, NucleationFault> {
+        let target = if supervoid_enclave {
+            G_HOM_MIN
+        } else {
+            G_POLYTOPE_MIN
+        };
+        if supervoid_enclave {
+            let (_e, pilot) =
+                audit_supervoid_cold_start_path(nucleator, cold_boot::RHO_CARDY_KG_M3 * 0.5, target)?;
+            self.genus_alloc = target;
+            self.tier_state = BcrTierState::TierAPureDarkLocked;
+            self.pilot_reserve = Some(pilot);
+            return Ok(pilot);
+        }
+        while nucleator.current_genus < G_POLYTOPE_MIN {
+            nucleator.step_handle()?;
+        }
+        let pilot = PilotLightReserve::seal_post_stage0(false);
+        self.genus_alloc = G_POLYTOPE_MIN;
+        self.tier_state = BcrTierState::TierAPureDarkLocked;
+        self.pilot_reserve = Some(pilot);
+        Ok(pilot)
+    }
+
+    /// Executes a fault-invariant autonomous Tier-A black-start after an active-pool `0x4000` abort,
+    /// collapsing active pool genus to `0` while maintaining `genus_alloc >= g_pilot >= 6` with `0.0 W` Tier B.
+    pub fn execute_pilot_light_blackstart(&mut self) -> Result<f64, NucleationFault> {
+        let pilot = self
+            .pilot_reserve
+            .as_mut()
+            .ok_or(NucleationFault::PilotLightMutationAttempt)?;
+        let mut active_pool = self.genus_alloc.saturating_sub(pilot.genus());
+        let lat = pilot.execute_autonomous_blackstart(&mut active_pool, 0.0)?;
+        self.genus_alloc = pilot.genus();
+        self.prim_reg = CrtPrimaryLiftWord { lanes: [0; 6] };
+        self.cond_reg = CrtConductorWord { lanes: [0; 6] };
+        self.kz_ticks = self.kz_ticks.saturating_add(1);
+        self.abort_count = self.abort_count.saturating_add(1);
+        self.tier_state = BcrTierState::TierAPureDarkLocked;
+        Ok(lat)
     }
 
     /// Returns whether Dark-BCR can self-sustain via `N_VOA^direct` (`g_alloc >= 1`, THM-DARK-BCR-07).
@@ -1039,6 +1104,7 @@ impl PureDarkCharacterManipulator for DarkBcrController {
         }
         self.genus_alloc = seed_handles;
         self.tier_state = BcrTierState::TierAPureDarkLocked;
+        self.pilot_reserve = Some(PilotLightReserve::seal_post_stage0(seed_handles >= G_HOM_MIN));
         Ok(())
     }
 
@@ -1569,15 +1635,14 @@ pub fn compute_morse_nucleation_floor_j(delta_g: u64) -> f64 {
 /// Peak angular sweep rate `max |dtheta/dt| = (15/8) * (pi/2 - theta_0) / T_boot` (`THM-DARK-BCR-11`).
 #[inline]
 pub fn max_dtheta_dt_boot(t_boot_s: f64) -> f64 {
-    let theta_0 = 0.987_831_863_348_508_6; // arcsin(sqrt(23/33))
-    1.875 * (core::f64::consts::FRAC_PI_2 - theta_0) / t_boot_s
+    1.875 * (core::f64::consts::FRAC_PI_2 - THETA_0_RAD) / t_boot_s
 }
 
 /// Solves time-dependent GKSL Brillouin phonon accumulation along the 5th-order minimum-jerk
 /// cold-start sweep `theta(u)` over `[0, t_boot_s]` and applies the `41.84 dB` airbridge isolation.
 /// Returns `(n_brillouin_phonons, e_post_airbridge_j)`.
 pub fn simulate_lindblad_brillouin_boot(t_boot_s: f64) -> (f64, f64) {
-    let theta_0 = 0.987_831_863_348_508_6; // arcsin(sqrt(23/33))
+    let theta_0 = THETA_0_RAD; // exact arcsin(sqrt(23/33))
     let f_ac_hz = 85.0e9;
     let h_planck = 2.0 * core::f64::consts::PI * HBAR_SI;
     let e_ph = h_planck * f_ac_hz;

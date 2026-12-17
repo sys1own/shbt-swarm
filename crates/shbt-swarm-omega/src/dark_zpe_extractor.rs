@@ -925,4 +925,111 @@ mod v10_constellation_tests {
             .is_none()
         );
     }
+
+    #[test]
+    fn test_micro_seed_halo_vs_supervoid_dichotomy() {
+        let halo = MicroSeedEnvironment {
+            local_dm_density_kg_m3: shbt_swarm_bcr::cold_boot::RHO_DM_HALO_NOMINAL_KG_M3,
+            halo_velocity_mps: shbt_swarm_bcr::cold_boot::HALO_VELOCITY_DEFAULT_MPS,
+            capture_radius_m: 1.0e-3,
+            genus: 6,
+            ctrl_freq_hz: 10.0e6,
+        };
+        let rep_halo = evaluate_micro_seed_zpe_w(&halo);
+        assert!(!rep_halo.cardy_starved);
+        assert_eq!(rep_halo.breakeven_genus, 6);
+        assert!(rep_halo.net_surplus_w > 4.4e-5);
+        assert_eq!(rep_halo.ch2_effective_w, 0.0);
+        assert_eq!(rep_halo.ch3_effective_w, 0.0);
+
+        let void_env = MicroSeedEnvironment {
+            local_dm_density_kg_m3: shbt_swarm_bcr::cold_boot::RHO_DM_COSMIC_MEAN_KG_M3 * 0.005,
+            halo_velocity_mps: shbt_swarm_bcr::cold_boot::HALO_VELOCITY_DEFAULT_MPS,
+            capture_radius_m: 1.0e-3,
+            genus: 6,
+            ctrl_freq_hz: 10.0e6,
+        };
+        let rep_void = evaluate_micro_seed_zpe_w(&void_env);
+        assert!(rep_void.cardy_starved);
+        assert_eq!(rep_void.breakeven_genus, 38_688);
+        assert_eq!(rep_void.ch1_power_w, 0.0);
+        assert!(rep_void.net_surplus_w < 0.0);
+    }
 }
+
+/// Environment parameters for a newly nucleated micro-scale Tier-A seed (`THM-DARK-BOOT-04`).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct MicroSeedEnvironment {
+    pub local_dm_density_kg_m3: f64,
+    pub halo_velocity_mps: f64,
+    pub capture_radius_m: f64,
+    pub genus: u64,
+    pub ctrl_freq_hz: f64,
+}
+
+/// Micro-scale Dark-ZPE exergy accounting report (`THM-DARK-BOOT-04`).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct MicroSeedZpeReport {
+    pub ch1_power_w: f64,
+    pub ch2_bare_local_w: f64,
+    pub ch2_effective_w: f64,
+    pub ch3_effective_w: f64,
+    pub pendry_kms_floor_w: f64,
+    pub net_surplus_w: f64,
+    pub cardy_starved: bool,
+    pub breakeven_genus: u64,
+}
+
+/// Evaluates micro-scale Dark-ZPE Channels 1, 2, and 3 against the bandwidth-scaled
+/// Pendry KMS reactive floor (`THM-DARK-BOOT-04`).
+///
+/// - Channel 1 is Cardy-gated at `rho_Cardy = 1.5457404e-29 kg/m^3` unless `g >= 38,688`.
+/// - Channel 2 bare local Casimir-Hubble power at `R0 = 1.0 mm` (`~1.08e-31 W`) is recorded
+///   for diagnostics and clamped to `0.0 W` for micro-seed bootstrap accounting.
+/// - Channel 3 cross-lapse ergotropy is gated to `0.0 W` until `g >= 87` (10-limb CRT & Israel-Darmois lock).
+pub fn evaluate_micro_seed_zpe_w(env: &MicroSeedEnvironment) -> MicroSeedZpeReport {
+    use shbt_swarm_bcr::cold_boot::{
+        pendry_kms_reactive_power_w, C_LIGHT_MPS, G_COMM_BUS_MIN, G_POLYTOPE_MIN,
+        G_SUPERVOID_HOM_MIN, PI, RHO_CARDY_KG_M3,
+    };
+
+    let cardy_starved = env.local_dm_density_kg_m3 <= RHO_CARDY_KG_M3 && env.genus < G_SUPERVOID_HOM_MIN;
+    let breakeven_genus = if env.local_dm_density_kg_m3 <= RHO_CARDY_KG_M3 {
+        G_SUPERVOID_HOM_MIN
+    } else {
+        G_POLYTOPE_MIN
+    };
+
+    let f_dm = env.local_dm_density_kg_m3 * C_LIGHT_MPS * C_LIGHT_MPS * env.halo_velocity_mps;
+    let ch1_power_w = if cardy_starved || env.genus < G_POLYTOPE_MIN {
+        0.0
+    } else {
+        PI * env.capture_radius_m * env.capture_radius_m * f_dm
+    };
+
+    // Bare local Channel-2 Casimir-Hubble estimate scales as ~1.08e-31 W * (R/1mm)^2;
+    // zero practical bootstrap contribution (clamped to 0.0 W).
+    let r_mm = env.capture_radius_m * 1.0e3;
+    let ch2_bare_local_w = 1.080e-31 * r_mm * r_mm;
+    let ch2_effective_w = 0.0;
+
+    // Channel 3 cross-lapse ergotropy requires g >= 87 and macroscopic lapse cascade;
+    // strictly 0.0 W during micro-seed bootstrap.
+    let _ch3_gate_armed = env.genus >= G_COMM_BUS_MIN;
+    let ch3_effective_w = 0.0;
+
+    let pendry_kms_floor_w = pendry_kms_reactive_power_w(env.ctrl_freq_hz, 346);
+    let net_surplus_w = (ch1_power_w + ch2_effective_w + ch3_effective_w) - pendry_kms_floor_w;
+
+    MicroSeedZpeReport {
+        ch1_power_w,
+        ch2_bare_local_w,
+        ch2_effective_w,
+        ch3_effective_w,
+        pendry_kms_floor_w,
+        net_surplus_w,
+        cardy_starved,
+        breakeven_genus,
+    }
+}
+
