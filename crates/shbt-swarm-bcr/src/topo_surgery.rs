@@ -316,13 +316,13 @@ mod tests {
         assert_eq!(logos.radial_tidal_r_trtr, 0.0);
         assert_eq!(logos.israel_tension_resid, 0.0);
 
-        // Sgr A* (4.3e6 M_sun) enclosed -> Komar power breaches Ford-Roman -> 0x01000000
+        // Sgr A* (4.154e6 M_sun) enclosed -> Komar power breaches Ford-Roman -> 0x01000000
         let sgra = LapseEnvelope8B::audit_lapse_envelope(&LapseEnvelope8BCmd {
             alpha_in: 1.0e12,
             alpha_out: 1.0,
             enclave_radius_m: 1.0e11,
             shell_thickness_m: 1.0e8,
-            enclosed_mass_kg: 4.3e6 * D8_M_SUN_KG,
+            enclosed_mass_kg: 4.154e6 * D8_M_SUN_KG,
             conformal_compensator_enabled: true,
             power_budget_w: 34.726e24,
         });

@@ -5274,7 +5274,7 @@
       "subsystem": "Domain 7B Pure-Dark Kerr Ergosphere",
       "invariant_criterion": "Kerr g_tt^int < 0, dA_H/dt > 0, P_BZ == 0; eta > 1 & BZ detune rejected",
       "target_bound": "g_tt^int < 0, dA_H/dt >= 0, P_BZ == 0 W",
-      "measured_value": "g_tt_int=-0.0600, dA_dt=4.985e-16 m^2/s, P_BZ=0.0 W",
+      "measured_value": "g_tt_int=-0.0600, dA_dt=4.816e-16 m^2/s, P_BZ=0.0 W",
       "verification_method": "Rust #![no_std] + Z3 QF_NRA/QF_LRA (v10.300)",
       "passed": true
     },

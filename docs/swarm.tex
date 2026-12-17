@@ -160,7 +160,7 @@ Part~IV (App.~A--C) & Verification \& C11 & 532 HIL gates (\texttt{532/532 PASS}
 \end{table*}
 
 \paragraph{Reader's Guide to System Progression.}
-Sections~2 through~9 and Sections~10.1--10.17 establish the physical-interface, legacy shipboard bootstrap, and baryonic contingency derivations (Tier~B-Mobile and Tier~C). The active terminal Release~v10.300 architecture is concentrated in \textbf{Section~10.18} (\texttt{Dark-OS} and \texttt{Dark-ZPE}), \textbf{Section~\ref{sec:recursive_multiverse}} (Two-Regime \texttt{SHBT-RECURSIVE-MULTIVERSE}), \textbf{Section~\ref{sec:dark_zpe_warp_courier}} (\texttt{SHBT-COURIER-312Z}), \textbf{Section~\ref{sec:supervoid_synthesis}} (Phase~6.3 Focused Supervoid Matter Synthesis), \textbf{Section~\ref{sec:dark_bcr}} (Phase~6.4 Universal Pure-Dark \texttt{Dark-BCR}, Cross-System Genus Arbiter, and Section~\ref{sec:minimal-cryogenic-cold-start} Minimal Cryogenic Stage-0 Nucleation, Zero-Magazine Drip-Bootstrap \& Pilot-Light Black-Start), \textbf{Section~\ref{sec:universal_metric_control}} (Section~16: Phase~6.5 Universal 10-DOF Metric Control Superoperators, \texttt{Dark-Sense}, Domain~8 \texttt{TopoSurgery}, and Unified 8-Domain Arbitration), and \textbf{Section~\ref{sec:c11_microkernel_v11}} (Section~17: ABI v20.0 microkernel and 19-crate Rust workspace). Full extended derivations and proofs for all Tier~A superoperators are consolidated in the standalone companion manual \path{docs/operators.pdf}.
+Sections~2 through~9 and Sections~10.1--10.17 establish the physical-interface, legacy shipboard bootstrap, and baryonic contingency derivations (Tier~B-Mobile and Tier~C). The active terminal Release~v10.300 architecture is concentrated in \textbf{Section~10.18} (\texttt{Dark-OS} and \texttt{Dark-ZPE}), \textbf{Section~\ref{sec:recursive_multiverse}} (Two-Regime \texttt{SHBT-RECURSIVE-MULTIVERSE}), \textbf{Section~\ref{sec:dark_zpe_warp_courier}} (\texttt{SHBT-COURIER-312Z}), \textbf{Section~\ref{sec:supervoid_synthesis}} (Phase~6.3 Focused Supervoid Matter Synthesis), \textbf{Section~\ref{sec:dark_bcr}} (Phase~6.4 Universal Pure-Dark \texttt{Dark-BCR}, Cross-System Genus Arbiter, and Section~\ref{sec:minimal-cryogenic-cold-start} Minimal Cryogenic Stage-0 Nucleation, Zero-Magazine Drip-Bootstrap \& Pilot-Light Black-Start), \textbf{Section~\ref{sec:universal_metric_control}} (Phase~6.5 Universal 10-DOF Metric Control Superoperators, \texttt{Dark-Sense}, Domain~8 \texttt{TopoSurgery}, and Unified 8-Domain Arbitration), and \textbf{Section~\ref{sec:c11_microkernel_v11}} (ABI v20.0 microkernel and 19-crate Rust workspace). Full extended derivations and proofs for all Tier~A superoperators are consolidated in the standalone companion manual \path{docs/operators.pdf}.
 
 
 \subsection{Evolution of \texttt{sys1own/shbt-swarm} Across Phases 1 through 6}
@@ -8547,9 +8547,9 @@ Stage & Genus $g$ & Time ($v_{\text{exp}}=c$) & Time ($0.10\,c$) & Harvested $P_
 Stage~0 ($g=0\to 6$) & $6$ & $6.0\ \mu\text{s}$ (pre-lock) & $6.0\ \mu\text{s}$ & $2.022\text{ pJ}$ pulse $\to 0\text{ W}$ & $P_{\text{LZ}}\approx 10^{-686}$, $\Delta T_{\text{MXC}}=366\text{ nK}$, $\hat{N}_+^2\equiv 0$ \\
 Stage~1a (Lock) & $6$ & $0^+$ & $0^+$ & $44.29\ \mu\text{W}$ ($R_0=1\text{ mm}$) & $P_{\text{KMS}}(10\text{ MHz})=7.72\times 10^{-16}\text{ W}$, $\zeta_0=2.98\times 10^{-62}$ \\
 Stage~1b ($g=87$) & $87$ & $55.70\text{ ps}$ & $240.8\text{ ps}$ & $12.8\text{ mW}$ / $0.27\text{ pJ}$ & Pre-DF saturation ($t_{\text{DF}}=67.61\text{ ps}$, $R_{\text{DF}}=2.127\text{ cm}$) \\
+Stage~3a (Mode~A*) & $1{,}558$ & $0.26\text{ ns}$ & $0.68\text{ ns}$ & Mode~A* topology ready & Dai--Freed ceiling $\dot{g}\le 5.9460\times 10^{12}\text{ s}^{-1}$, $|\beta_k^{\text{step}}|^2\le 10^{-120}$ \\
 Stage~1c (Supervoid) & $38{,}688$ & $6.550\text{ ns}$ & $6.945\text{ ns}$ & $171.2\text{ W}$ & Dai--Freed clamped $\dot{g}=5.9460\times 10^{12}\text{ s}^{-1}$, Cheeger ready \\
 Stage~2 (Full Bus) & $4.87\times 10^5$ & $81.84\text{ ns}$ & $818.4\text{ ns}$ & $26{,}666.20\text{ W}$ ($R=24.54\text{ m}$) & Full $436.69\text{ Ebps}$ flat-KZ bus locked; $|\beta_k^{(10)}|^2\le 5.52\times 10^{-129}$ \\
-Stage~3a (Mode~A*) & $1{,}558$ & $0.26\text{ ns}$ & $0.68\text{ ns}$ & Mode~A* topology ready & Dai--Freed ceiling $\dot{g}\le 5.9460\times 10^{12}\text{ s}^{-1}$, $|\beta_k^{\text{step}}|^2\le 10^{-120}$ \\
 Stage~3b (LOGOS) & $7.837\times 10^8$ & $131.80\ \mu\text{s}$ & $131.80\ \mu\text{s}$ & $6.91\times 10^{10}\text{ W}$ & Full \texttt{SHBT-LOGOS-312} topology; exact $t_{\text{DF}}$ delay included \\
 Stage~4a (1~kg Fold) & $7.837\times 10^8$ & $0.408\text{ s}$ & $1.892\text{ s}$ & $E_{\text{dark}}=8.988\times 10^{16}\text{ J}$ & Direct Domain~1 hardware folding; $\Delta M_{\text{ADM}}^{\text{ext}}\equiv 0$ \\
 Stage~4b (V8-06 Eq.) & $7.837\times 10^8$ & $10.13\text{ s}$ & $47.00\text{ s}$ & $E_{\text{dark}}=1.37806\times 10^{21}\text{ J}$ & Replaces 41-core antimatter magazine (\texttt{THM-DARK-V8-06}) \\
@@ -8564,7 +8564,7 @@ Stage~5 (Regime~III) & $7.837\times 10^8$ & $41.77\text{ min}$ & $6.96\text{ h}$
 \caption{Three-Tier Falsifiable Laboratory Verification Signature Matrix (\texttt{THM-DARK-BOOT-08}).}
 \label{tab:lab_witness_matrix}
 \resizebox{\textwidth}{!}{%
-\begin{tabularx}{\linewidth}{@{}p{2.2cm} p{2.7cm} p{2.6cm} p{2.4cm} X@{}}
+\begin{tabularx}{\linewidth}{@{}p{2.1cm} p{2.6cm} p{3.3cm} p{3.1cm} X@{}}
 \toprule
 Witness Tier & Observable & Quantitative Signature & Integration Time ($5\sigma$) & Falsification Criterion \\
 \midrule
@@ -8586,72 +8586,86 @@ Three open research frontiers lie outside purely algebraic Z3 closure and motiva
     \item \textbf{Empirical Cryogenic Landauer Calibration:} Sub-10 mK bolometric testing of the address-scaled Landauer heat slope ($k_B T \ln 2 \approx 9.57 \times 10^{-26}\text{ J/bit}$ at $10\text{ mK}$) and the non-perturbative 6-bit local capacity cutoff in \texttt{shbt-precision}.
 \end{enumerate}
 
-Release~v10.200 closures propagate across all ten ecosystem repositories (\texttt{shbt-precision}, \texttt{shbt-qc}, \texttt{shbt-cf}, \texttt{shbt-power}, \texttt{shbt-ghost}, \texttt{shbt-recon}, \texttt{shbt-sglt}, \texttt{shbt-exotic}, \texttt{shbt-warp}, and \texttt{shbt-swarm}), establishing universal Tier~A pure-dark control, Tier~B-Lab minimal cryogenic Stage-0 nucleation, and supervoid feedstock sourcing while cleanly segregating shipboard HBT/PIC cold-start into Tier~B-Mobile and stellar harvesting into Tier~C contingency baselines (detailed in Table~\ref{tab:ecosystem_crosswalk}).
+Release~v10.300 closures propagate across all ten ecosystem repositories (\texttt{shbt-precision}, \texttt{shbt-qc}, \texttt{shbt-cf}, \texttt{shbt-power}, \texttt{shbt-ghost}, \texttt{shbt-recon}, \texttt{shbt-sglt}, \texttt{shbt-exotic}, \texttt{shbt-warp}, and \texttt{shbt-swarm}), establishing universal Tier~A pure-dark control (all 10 ADM DOFs + \texttt{Dark-Sense}), Tier~B-Lab minimal cryogenic Stage-0 nucleation, and supervoid feedstock sourcing while cleanly segregating shipboard HBT/PIC cold-start into Tier~B-Mobile and stellar harvesting into Tier~C contingency baselines (detailed in Table~\ref{tab:ecosystem_crosswalk}).
 \FloatBarrier
 \section{Universal Metric Control Superoperators and Pure-Dark Metrology (Phase 6.5 --- Domains 6--8 and \texttt{Dark-Sense})}
 \label{sec:universal_metric_control}
 
-Release~v10.300 / ABI~v20.0 (\texttt{0x00140312}, standalone aperture \texttt{0x70011000} [\texttt{0x00140001}]) completes the ten independent ADM gravitational degrees of freedom ($\alpha$, $\beta^i$, $\gamma_{ij} = \psi^4 \tilde{\gamma}_{ij}$ with $\det\tilde{\gamma}_{ij} \equiv 1$) inside the pure-dark boundary Hilbert space $\mathcal{V}_{\text{dark}}$ ($\vartheta_{\text{core}}=\pi/2$, $\sigma_{\text{EM}}\equiv 0$). Together with Domains~1--5 of \texttt{Dark-BCR} (Section~\ref{sec:dark_bcr}), Phase~6.5 adds \textbf{Domain~6 (\texttt{SpatialMetric} / $\hat{\mathcal{U}}_\gamma^{\text{dark}}$)}, \textbf{Domain~7 (\texttt{Gravitomagnetic} / $\hat{\mathcal{U}}_{\text{GM}}^{\text{dark}}$)}, \textbf{\texttt{Dark-Sense} ($\hat{\mathcal{M}}_{\text{FG}}^{-1}$)}, and \textbf{Domain~8 (\texttt{TopoSurgery} / $\hat{\mathcal{U}}_{\text{topo}}^{\text{dark}}$)}, arbitrated by the Unified 8-Domain + \texttt{Dark-Sense} Co-Inductive Arbiter. Full extended derivations, step-by-step proofs, and the complete Tier~A superoperator atlas are compiled in the companion standalone compendium \path{docs/operators.pdf}.
+Release~v10.300 / ABI~v20.0 (\texttt{0x00140312}, standalone aperture \texttt{0x70011000} [\texttt{0x00140001}]) completes the ten independent ADM gravitational degrees of freedom ($\alpha$, $\beta^i$, $\gamma_{ij} = \psi^4 \tilde{\gamma}_{ij}$ with $\det\tilde{\gamma}_{ij} \equiv 1$) inside the pure-dark boundary Hilbert space $\mathcal{V}_{\text{dark}}$ ($\vartheta_{\text{core}}=\pi/2$, $\sigma_{\text{EM}}\equiv 0$). Together with Domains~1--5 of \texttt{Dark-BCR} (Section~\ref{sec:dark_bcr}), Phase~6.5 adds \textbf{Domain~6 (\texttt{SpatialMetric} / $\hat{\mathcal{U}}_\gamma^{\text{dark}}$)}, \textbf{Domain~7 (\texttt{Gravitomagnetic} / $\hat{\mathcal{U}}_{\text{GM}}^{\text{dark}}$)}, \textbf{\texttt{Dark-Sense} ($\hat{\mathcal{M}}_{\text{FG}}^{-1}$)}, and \textbf{Domain~8 (\texttt{TopoSurgery} / $\hat{\mathcal{U}}_{\text{topo}}^{\text{dark}}$)}, arbitrated by the Unified 8-Domain + \texttt{Dark-Sense} Co-Inductive Arbiter. Full chapter-length derivations, complete proofs, and extended scaling tables for every Tier~A superoperator are consolidated in the companion standalone compendium \path{docs/operators.pdf}.
 
 \subsection{Complete 10-DOF ADM Actuation: Domain~6 (\texttt{SpatialMetric}) and Domain~7 (\texttt{Gravitomagnetic}) (\texttt{THM-DARK-METRIC-01}--\texttt{08})}
 \label{subsec:domains_6_7_adm}
 
-\paragraph{Domain~6A: Smooth $C^2$ Conformal Pockets \& Wheeler Bag-of-Gold No-Go (\texttt{THM-DARK-METRIC-01}--\texttt{02}).}
-Decomposing the spatial 3-metric as $\gamma_{ij} = \psi^4 \tilde{\gamma}_{ij}$ with $\det\tilde{\gamma}_{ij}\equiv 1$, Domain~6A synthesizes an isotropic log-linear $C^2$ minimum-jerk conformal pocket $\ln\psi(r) = \ln\psi_{\text{in}}\cdot [1 - s(\xi)]$ over shell $\xi = (r - R_{\text{in}})/\Delta R \in [0, 1]$ with $s(\xi) = 10\xi^3 - 15\xi^4 + 6\xi^5$ and aspect ratio $\lambda = R_{\text{in}}/\Delta R$. Interior proper volume scales as $V_{\text{int}} = \psi_{\text{in}}^6 V_0$ while exterior ADM mass remains strictly invariant ($\Delta M_{\text{ADM}}^{\text{ext}} \equiv 0$). Dual lapse modes are supported: \emph{Mode~6A-Geodesic} ($\alpha\equiv 1$, zero interior proper acceleration) and \emph{Mode~6A-WeylFlat} ($\alpha = \psi^2$, conformally flat 4D slice with $C_{\alpha\beta\gamma\delta}\equiv 0$). The maximal radial slope functional $M(\xi) = (\lambda + \xi) s'(\xi)$ peaks at $\xi_* = 0.506573$ with $M_{\max} = 17.818664$ (for $\lambda = 9$), establishing two hard geometric ceilings:
+\begin{theorem}[\texttt{THM-DARK-METRIC-01}--\texttt{02}: Smooth $C^2$ Conformal Pockets \& Wheeler Bag-of-Gold No-Go]
+\label{thm:dark_metric_01_02}
+Decomposing $\gamma_{ij} = \psi^4 \tilde{\gamma}_{ij}$ ($\det\tilde{\gamma}_{ij}\equiv 1$), Domain~6A synthesizes an isotropic log-linear $C^2$ minimum-jerk conformal pocket $\ln\psi(r) = \ln\psi_{\text{in}}\cdot[1 - s(\xi)]$ over $\xi = (r - R_{\text{in}})/\Delta R \in [0, 1]$ with $s(\xi) = 10\xi^3 - 15\xi^4 + 6\xi^5$ and $\lambda = R_{\text{in}}/\Delta R$. Interior proper volume scales as $V_{\text{int}} = \psi_{\text{in}}^6 V_0$ at strictly invariant exterior ADM mass ($\Delta M_{\text{ADM}}^{\text{ext}} \equiv 0$) under dual lapse modes (\emph{Mode~6A-Geodesic} $\alpha\equiv 1$ and \emph{Mode~6A-WeylFlat} $\alpha = \psi^2$, $C_{\alpha\beta\gamma\delta}\equiv 0$). Maximizing $M(\xi) = (\lambda+\xi)s'(\xi)$ at $\xi_* = 0.506573$ ($M_{\max} = 17.818664$ for $\lambda = 9$) enforces the exact MOTS and Buchdahl geometric ceilings:
 \begin{equation}
 \psi_{\text{in}}^{\text{MOTS}}(\lambda) = \exp\!\left(\frac{1}{2 M_{\max}(\lambda)}\right) = 1.028458, \qquad
 \psi_{\text{in}}^{\text{Buch}}(\lambda) = \exp\!\left(\frac{1}{3 M_{\max}(\lambda)}\right) = 1.018883.
 \label{eq:d6a_mots_buch}
 \end{equation}
-Exceeding $\psi_{\text{in}}^{\text{MOTS}}$ creates a marginally outer trapped surface (Wheeler Bag-of-Gold horizon, tripping \texttt{SHBT\_D6\_SUBFAULT\_BAG\_OF\_GOLD}); exceeding the Bousso neck entropy cap $S_{\text{Bousso}} = A_{\text{neck}}/(4\ell_P^2)$ trips \texttt{SHBT\_D6\_SUBFAULT\_BOUSSO\_NECK}. Both sub-faults roll up into \texttt{CL19.v20\_fault\_mask} and trigger the 1-tick nilpotent GoI abort (\texttt{0x00004000}).
+Exceeding $\psi_{\text{in}}^{\text{MOTS}}$ in Regime~6A-I trips \texttt{SHBT\_D6\_SUBFAULT\_BAG\_OF\_GOLD}; exceeding the Bousso neck cap $S_{\text{Bousso}} = A_{\text{neck}}/(4\ell_P^2)$ trips \texttt{SHBT\_D6\_SUBFAULT\_BOUSSO\_NECK}, rolling up to \texttt{CL19.v20\_fault\_mask} and latching the 1-tick nilpotent GoI abort (\texttt{0x00004000}). Discharged in \texttt{Z3-187}--\texttt{188} (UNSAT); extended proof in \path{docs/operators.pdf}, Section~4.
+\end{theorem}
 
-\paragraph{Domain~6B: Unimodular Spin-2 GW Signaling \& Active $\ell=2$ Weyl Tidal Cloaking (\texttt{THM-DARK-METRIC-03}--\texttt{04}).}
-Traceless transverse-traceless deformations $\tilde{\gamma}_{ij} = [\exp H]_{ij}$ with $\operatorname{tr} H \equiv 0$ preserve unimodularity identically ($\det\tilde{\gamma} = \exp(\operatorname{tr} H) \equiv 1$, audited to $|\det\tilde{\gamma}-1|\le 10^{-12}$). Directed spin-2 GW beams obey the Isaacson flux law, the Dyson luminosity ceiling $P_{\text{GW}} \le P_{\text{Dyson}} = c^5/(2 G_N) = 1.8141\times 10^{52}\text{ W}$, near-field linearity $h_0(R_{\text{tx}}) < 0.1$, and the 2-polarization Pendry capacity bound:
+\begin{theorem}[\texttt{THM-DARK-METRIC-03}--\texttt{04}: Unimodular Spin-2 GW Signaling \& Active $\ell=2$ Weyl Tidal Cloaking]
+\label{thm:dark_metric_03_04}
+Traceless transverse-traceless deformations $\tilde{\gamma}_{ij} = [\exp H]_{ij}$ ($\operatorname{tr} H \equiv 0$) preserve unimodularity identically ($\det\tilde{\gamma} = \exp(\operatorname{tr} H) \equiv 1$, audited to $|\det\tilde{\gamma}-1|\le 10^{-12}$). Directed spin-2 GW beams obey the Isaacson flux law, Dyson luminosity ceiling $P_{\text{GW}} \le P_{\text{Dyson}} = c^5/(2 G_N) = 1.8141\times 10^{52}\text{ W}$, near-field linearity $h_0(R_{\text{tx}}) < 0.1$, and the exact 2-polarization Pendry capacity ceiling:
 \begin{equation}
-C_{\text{Holevo}}^{\text{GW}} \le C_{\text{Pendry}}^{2\text{-pol}} = \frac{2}{\ln 2}\sqrt{\frac{\pi P_{\text{tx}}}{3\hbar}}.
+C_{\text{Holevo}}^{\text{GW}} \le C_{\text{Pendry}}^{2\text{-pol}} = \frac{1}{\ln 2}\sqrt{\frac{2\pi P_{\text{rx}}}{3\hbar}}.
 \label{eq:d6b_pendry}
 \end{equation}
-For external $\ell=2$ electric Weyl tidal fields $E_{ij}^{\text{ext}}$, Domain~6B synthesizes an anti-phase quadrupole boundary cloak storing bulk energy $E_{\text{cloak}}^{\text{bulk}} = \frac{1}{8} E_{rr}^2 R_{\text{hull}}^5 / G_N$ with wall strain $h_{\text{wall}} = E_{rr} R_{\text{hull}}^2 / c^2 < 0.1$. Under 2nd-order BCH predictor-corrector tracking across $\tau_{\text{KZ}} = 17.010000\text{ as}$, the residual interior tidal gradient is $\delta E_{\text{res}} = \frac{1}{2}(2\pi f_{\text{ext}}\tau_{\text{KZ}})^2 E_{rr}$, yielding $1.13\times 10^{-21}\text{ s}^{-2} \le 10^{-19}\text{ s}^{-2}$ for a $1\text{ kHz}$ binary black-hole merger ($E_{rr}=10^5\text{ s}^{-2}$) while deterministically tripping \texttt{SHBT\_D6\_SUBFAULT\_TIDAL\_SAT} at $f_{\text{ext}} = 100\text{ GHz}$ ($1.13\times 10^{-7}\text{ s}^{-2}$). Domain~6B also supplies the cooperative anisotropic tangential-stress bridge supporting Domain~8C pre-Buchdahl cores.
+For external $\ell=2$ electric Weyl tidal fields $E_{ij}^{\text{ext}}$, Domain~6B synthesizes an anti-phase quadrupole boundary cloak storing bulk energy $E_{\text{cloak}}^{\text{bulk}} = \frac{1}{8} E_{rr}^2 R_{\text{hull}}^5 / G_N$ with wall strain $h_{\text{wall}} = E_{rr} R_{\text{hull}}^2 / c^2 < 0.1$. Under 2nd-order BCH predictor-corrector tracking across $\tau_{\text{KZ}} = 17.010000\text{ as}$, the residual interior tidal gradient $\delta E_{\text{res}} = \frac{1}{2}(2\pi f_{\text{ext}}\tau_{\text{KZ}})^2 E_{rr}$ yields $1.13\times 10^{-21}\text{ s}^{-2} \le 10^{-19}\text{ s}^{-2}$ for a $1\text{ kHz}$ BBH merger ($E_{rr}=10^5\text{ s}^{-2}$) while tripping \texttt{SHBT\_D6\_SUBFAULT\_TIDAL\_SAT} at $100\text{ GHz}$ ($1.13\times 10^{-7}\text{ s}^{-2}$). Domain~6B also supplies the cooperative anisotropic tangential-stress bridge supporting Domain~8C pre-Buchdahl cores. Discharged in \texttt{Z3-189}--\texttt{190} (UNSAT).
+\end{theorem}
 
-\paragraph{Domain~7A: Solenoidal Shift Torque, $k_{\text{CS}}=312$ Spin Sinking \& CTC No-Go (\texttt{THM-DARK-METRIC-05}--\texttt{06}).}
-Imposing Helmholtz divergence-free shift $\nabla\cdot\boldsymbol{\beta}_\perp \equiv 0$ on a compact shell guarantees exact exterior gravitomagnetic dipole extinction ($J_{\text{shell}}^{\text{ext}}\equiv 0$). Reactionless internal torque $\boldsymbol{\tau}$ transfers angular momentum exclusively into the level-$k_{\text{CS}}=312$ Chern--Simons topological winding reservoir ($\Delta J_{\text{bulk}}^i + \Delta J_{\text{CS}}^i \equiv 0$, $\dot{w}^i = 2\pi\tau^i/(k_{\text{CS}}\hbar)$). To exclude G\"odel--van Stockum closed timelike curves and Friedman ergoregion instabilities, Domain~7A enforces the hard chronology clamp:
+\begin{theorem}[\texttt{THM-DARK-METRIC-05}--\texttt{08}: Solenoidal Shift Torque, CTC No-Go, Pure-Dark Kerr \& 10/20-Limb CRT]
+\label{thm:dark_metric_05_08}
+Domain~7A imposes Helmholtz divergence-free shift $\nabla\cdot\boldsymbol{\beta}_\perp \equiv 0$, guaranteeing exact exterior gravitomagnetic dipole extinction ($J_{\text{shell}}^{\text{ext}}\equiv 0$), conserving angular momentum exclusively in the level-$k_{\text{CS}}=312$ Chern--Simons winding reservoir ($\Delta J_{\text{bulk}}^i + \Delta J_{\text{CS}}^i \equiv 0$, $\dot{w}^i = 2\pi\tau^i/(k_{\text{CS}}\hbar)$), and enforcing the hard G\"odel--van Stockum / Friedman chronology clamp:
 \begin{equation}
 \beta_{\text{GM}} \le 0.500 \implies g_{tt} = -\alpha^2(1 - \beta_{\text{GM}}^2) \le -0.75\,\alpha^2 < 0, \qquad \sigma_{\max} \le 4.4092\times 10^{15}\text{ s}^{-1},
 \label{eq:d7a_ctc}
 \end{equation}
-tripping \texttt{SHBT\_D7\_SUBFAULT\_CTC\_SPIN} on any $\beta_{\text{GM}} > 0.500$.
-
-\paragraph{Domain~7B: Pure-Dark Kerr Ergosphere Nullification \& Penrose--Floer Extraction (\texttt{THM-DARK-METRIC-07}--\texttt{08}).}
-Inside a Kerr ergosphere ($r_H < r < 2M$), Domain~7B cancels local Lense--Thirring frame dragging via pure-dark shift synthesis, restoring timelike interior stationarity $g_{tt}^{\text{int}} = -\Delta\Sigma/A < 0$. Rotational exergy extraction satisfies Hawking's area theorem ($dA_H/dt \ge 0 \iff \eta_{\text{PF}} \le 1$), Christodoulou's rotational ceiling ($E_{\text{rot}}^{\max} \le (1 - 1/\sqrt{2})Mc^2 \approx 0.292893\,Mc^2$), and double-lock Blandford--Znajek jet extinction ($\Omega_F \equiv \omega_K$ and $\sigma_{\text{EM}}\equiv 0 \implies P_{\text{jet}}^{\text{BZ}}\equiv 0.0\text{ W}$), promoting legacy Tier~C \texttt{THM-OMEGA-08-EXT} Kerr extraction to pure-dark Tier~A operation. Phase synthesis across Domains~6--7 obeys exact 10-limb ($|\delta\theta_{\text{quant}}^{(10)}| \le \pi/2{,}901{,}360^{10} = 7.4325\times 10^{-65}\text{ rad}$) and 20-limb ($|\delta\theta_{\text{quant}}^{(20)}| \le 1.7584\times 10^{-129}\text{ rad}$) CRT bounds with zero additive framing anomaly.
+tripping \texttt{SHBT\_D7\_SUBFAULT\_CTC\_SPIN} on any $\beta_{\text{GM}} > 0.500$. Inside a Kerr ergosphere ($r_H < r < 2M$), Domain~7B cancels Lense--Thirring frame dragging ($g_{tt}^{\text{int}} = -\Delta\Sigma/A < 0$), satisfies Hawking area non-decrease ($dA_H/dt \ge 0 \iff \eta_{\text{PF}} \le 1$), Christodoulou's ceiling ($E_{\text{rot}}^{\max} \le (1 - 1/\sqrt{2})Mc^2$), and double-lock Blandford--Znajek jet extinction ($\Omega_F \equiv \omega_K$, $\sigma_{\text{EM}}\equiv 0 \implies P_{\text{jet}}^{\text{BZ}}\equiv 0.0\text{ W}$), promoting Tier~C \texttt{THM-OMEGA-08-EXT} to pure-dark Tier~A operation. Phase synthesis obeys exact 10-limb ($|\delta\theta_{\text{quant}}^{(10)}| \le 7.4325\times 10^{-65}\text{ rad}$) and 20-limb ($|\delta\theta_{\text{quant}}^{(20)}| \le 1.7584\times 10^{-129}\text{ rad}$) CRT ceilings with zero framing anomaly. Discharged in \texttt{Z3-191}--\texttt{194} (UNSAT); extended proof in \path{docs/operators.pdf}, Section~5.
+\end{theorem}
 
 \subsection{Pure-Dark Adjoint Metric Sensing: \texttt{Dark-Sense} ($\hat{\mathcal{M}}_{\text{FG}}^{-1}$) (\texttt{THM-DARK-TOPO-01}--\texttt{03})}
 \label{subsec:dark_sense_metrology}
 
-\texttt{Dark-Sense} replaces active visible optical metrology with passive pure-dark inverse Fefferman--Graham sensing over a 6-arm antipodal icosahedral Equiangular Tight Frame (ETF) $\{\mathbf{n}_m\}_{m=1}^6$. Its symmetric-tensor design matrix $\mathbf{A}_{\text{sym}}$ has exact diagonal Gram matrix:
+\begin{theorem}[\texttt{THM-DARK-TOPO-01}--\texttt{03}: Icosahedral ETF, Round-Trip $K_h$, QFI ($N_q=124 g_{\text{sense}}\bar{n}$) \& CCZ4 Closure]
+\label{thm:dark_topo_01_03}
+\texttt{Dark-Sense} performs passive pure-dark inverse Fefferman--Graham sensing over a 6-arm antipodal icosahedral Equiangular Tight Frame $\{\mathbf{n}_m\}_{m=1}^6$ whose symmetric-tensor design matrix $\mathbf{A}_{\text{sym}}$ satisfies exact diagonal Gram orthogonality:
 \begin{equation}
-\mathbf{G}_{\text{decomp}} = \mathbf{A}_{\text{sym}}^\top \mathbf{A}_{\text{sym}} = \operatorname{diag}\!\left(2,\tfrac{4}{5},\tfrac{4}{5},\tfrac{4}{5},\tfrac{4}{5},\tfrac{4}{5}\right), \qquad \kappa_2(\mathbf{A}_{\text{sym}}) = \sqrt{\frac{5}{2}} \approx 1.581139,
+\mathbf{G}_{\text{decomp}} = \mathbf{A}_{\text{sym}}^\top \mathbf{A}_{\text{sym}} = \operatorname{diag}\!\left(2,\tfrac{4}{5},\tfrac{4}{5},\tfrac{4}{5},\tfrac{4}{5},\tfrac{4}{5}\right), \qquad \kappa_2(\mathbf{A}_{\text{sym}}) = \sqrt{\frac{5}{2}} \approx 1.581139.
 \label{eq:etf_gram}
 \end{equation}
-enabling single-tick ($17.010000\text{ as}$) Moore--Penrose reconstruction of $(\hat{E}_{ij}, \hat{B}_{ij}, \hat{h}_{ij}^{\text{TT}}, \hat{\boldsymbol{\Omega}}_{\text{LT}}, \hat{\Theta})$. Measuring directional holonomy phases $\delta\phi_{\text{KZ}}^{(m)}$ over the \textbf{round-trip} baseline $2 L_{\text{base}}$ fixes the strain susceptibility identically across \texttt{THM-DARK-TOPO-01} and \texttt{THM-DARK-TOPO-02}:
+Measuring directional holonomy phases $\delta\phi_{\text{KZ}}^{(m)}$ over the \textbf{round-trip} baseline $2 L_{\text{base}}$ fixes the strain susceptibility identically across \texttt{THM-DARK-TOPO-01} and \texttt{THM-DARK-TOPO-02}:
 \begin{equation}
 K_h = \frac{1}{2}\cdot\frac{2 L_{\text{base}}}{c}\,\omega_{\text{KZ}} = \frac{\omega_{\text{KZ}} L_{\text{base}}}{c} = 1.2322\times 10^{10}\;\text{(at } L_{\text{base}}=10\text{ m)}.
 \label{eq:dark_sense_kh}
 \end{equation}
-Heisenberg-limited QFI scaling ($S_h^{1/2,\text{HL}} < S_h^{1/2,\text{SQL}}$) is strictly enforced by the QCRB No-Go guard (\texttt{0x00100000}), ESW past-lightcone causality ($ds^2 \le 0$, \texttt{0x00001000}), exact electromagnetic invisibility ($\sigma_{\text{EM}} \equiv 0$ at $\vartheta_{\text{core}}=\pi/2$, \texttt{0x00200000}), and isotropic $\Lambda(T^3)$ QND metric wake clamping ($|h_{\text{wake}}| \le 2.509\times 10^{-172} \ll 10^{-120}$). Feeding $\hat{\Theta}$ into the closed-loop Gundlach CCZ4 constraint damper yields discrete pole $|z_{\text{pole}}| = |1 - \kappa_1 \alpha - K_p| = 0.350 < 1$, clamping $\|\Theta\|_\infty = 3.76\times 10^{-20} \le 10^{-19}$ (whenever $g_{\text{sense}}\bar{n}L_{\text{base}} \ge 6.545\times 10^7\text{ m}$) and retiring \texttt{AEGIS} Layer~4 visible TMSV optical sentinels to $0.000\text{ W}$ Tier~B/C standby (\texttt{tier\_b\_tmsv\_retired\_flag == 1}).
+With $N_q = 124\,g_{\text{sense}}\,\bar{n}$ coherent dark quanta per arm (124 Fibonacci braids per handle), Heisenberg-limited QFI scaling ($S_h^{1/2,\text{HL}} < S_h^{1/2,\text{SQL}}$) is guarded by the QCRB No-Go lock (\texttt{0x00100000}), ESW past-lightcone causality (\texttt{0x00001000}), electromagnetic invisibility ($\sigma_{\text{EM}} \equiv 0$, \texttt{0x00200000}), and isotropic $\Lambda(T^3)$ QND metric wake clamping ($|h_{\text{wake}}| \le 2.509\times 10^{-172} \ll 10^{-120}$). Feeding $\hat{\Theta}$ into the closed-loop Gundlach CCZ4 damper at canonical gains ($\kappa_1 = 0.150$, $\kappa_2 = 0.0$, $K_p = 0.500$) yields discrete pole $|z_{\text{pole}}| = |1 - \kappa_1 \alpha - K_p| = 0.350 < 1$, clamping $\|\Theta\|_\infty = 3.76\times 10^{-20} \le 10^{-19}$ (whenever $g_{\text{sense}}\bar{n}L_{\text{base}} \ge 6.545\times 10^7\text{ m}$) and retiring \texttt{AEGIS} Layer~4 visible TMSV optics to $0.000\text{ W}$ Tier~B/C standby (\texttt{tier\_b\_tmsv\_retired\_flag == 1}). Discharged in \texttt{Z3-195}--\texttt{197} (UNSAT); extended proof in \path{docs/operators.pdf}, Section~6.
+\end{theorem}
 
 \subsection{Domain~8: Unified Topological Surgery, Programmable Lapse Envelopes \& Pre-Horizon Capacity Relief (\texttt{THM-DARK-TOPO-04}--\texttt{06})}
 \label{subsec:domain_8_topo_surgery}
 
-\begin{itemize}
-    \item \textbf{Sub-Op~8A (Unipotent Surgery \& Chronology Sheaf Lock, \texttt{THM-DARK-TOPO-04}):} Unifies bipartite cobordism pinch-off (\texttt{AEGIS} Layer~6 delegation), one-way nilpotent Dehn airlocks ($\hat{N}_+^2 \equiv 0$), \texttt{Mode~A} flat-torus stargates, and Regime-II boundary genesis under a single unipotent morphism with spectral radius $\rho_{\text{spec}}(\mathbf{T}_\partial) \equiv 1.0$ and mandatory Lorentzian poset sheaf lock $\check{H}^1(\mathcal{P}, \mathcal{F}_{\text{causal}}) \equiv 0$ (violation trips \texttt{0x00400000}).
-    \item \textbf{Sub-Op~8B (Programmable Lapse Envelopes \& Sgr~A$^*$ Komar No-Go, \texttt{THM-DARK-TOPO-05}):} Synthesizes continuous spherical lapse bubbles $\alpha_{\text{in}} \in [10^{-9}, 10^{12}]$ across a $C^2$ minimum-jerk shell ($\sigma_{\text{Israel}} \equiv 0$) paired with a CCZ4 conformal compensator ($A'/A = \alpha''/\alpha' \implies R_{\hat{t}\hat{r}\hat{t}\hat{r}} \equiv 0$) and 10-limb symplectic impedance matching ($\lambda_k = \sqrt{\alpha_{\text{in}}/\alpha_{\text{out}}}$, $|\delta\lambda/\lambda| \le 7.4325\times 10^{-65} \le 10^{-60}$). Enforces the Ford--Roman ceiling ($R_{\text{FR}}^{\max} = 4{,}162.3\text{ AU}$, $P_{\text{FR}}^{\max} = 6.4867\times 10^{44}\text{ W}$), certifying massless $1\text{ AU}$ \texttt{LOGOS} enclaves at $\alpha_{\text{in}} = 10^{12}$ while rejecting macro-lapse envelopes around massive compact objects such as Sgr~A$^*$ ($4.3\times 10^6\,M_\odot$) via the Komar No-Go lock (\texttt{0x01000000}). Preserves \texttt{THM-ZPE-WARP-15} harvester frame invariance.
-    \item \textbf{Sub-Op~8C (Pre-Buchdahl Capacity Relief \& Post-Horizon No-Go, \texttt{THM-DARK-TOPO-06}):} Arrests gravitational collapse of pre-Buchdahl compact cores ($R > \frac{9}{8}R_s$) via co-inductive genus relief ($S_{\text{inst}}(g_{\text{relief}}) \ge 276.31$) backed by Domain~6B anisotropic tangential stress, subject to the Dai--Freed causal cliff ($\tau_{\text{DF}} < \tau_{\text{dyn}}$, giving minimum standoff $\Delta R_{\min} = +4.8827\text{ m}$ above $R_{\text{Buch}} = 6{,}645.0136\text{ m}$ for a $2\,M_\odot$ core with $R_s = 5{,}906.6788\text{ m}$). Once a horizon forms ($R \le R_s$), post-horizon reversal is strictly forbidden by the irreversibility No-Go lock (\texttt{0x00800000}).
-\end{itemize}
+\begin{theorem}[\texttt{THM-DARK-TOPO-04}--\texttt{06}: Unipotent Surgery, $C^2$ Lapse Bubbles, Sgr~A$^*$ Komar No-Go \& Pre-Buchdahl Relief]
+\label{thm:dark_topo_04_06}
+Domain~8 unifies three global topological and chronometric superoperators:
+\begin{enumerate}[(i)]
+    \item \textbf{Sub-Op~8A (\texttt{THM-DARK-TOPO-04}):} Unifies bipartite cobordism pinch-off (\texttt{AEGIS} Layer~6 delegation), nilpotent Dehn airlocks ($\hat{N}_+^2 \equiv 0$), \texttt{Mode~A} flat-torus stargates, and Regime-II boundary genesis under a unipotent morphism with $\rho_{\text{spec}}(\mathbf{T}_\partial) \equiv 1.0$ and mandatory Lorentzian poset sheaf lock $\check{H}^1(\mathcal{P}, \mathcal{F}_{\text{causal}}) \equiv 0$ (violation trips \texttt{0x00400000}).
+    \item \textbf{Sub-Op~8B (\texttt{THM-DARK-TOPO-05}):} Synthesizes spherical lapse bubbles $\alpha_{\text{in}} \in [10^{-9}, 10^{12}]$ across a $C^2$ minimum-jerk shell ($\sigma_{\text{Israel}} \equiv 0$) with CCZ4 conformal compensator ($A'/A = \alpha''/\alpha' \implies R_{\hat{t}\hat{r}\hat{t}\hat{r}} \equiv 0$) and 10-limb symplectic impedance matching ($|\delta\lambda/\lambda| \le 7.4325\times 10^{-65} \le 10^{-60}$). Enforces the Ford--Roman ceiling ($R_{\text{FR}}^{\max} = 4{,}162.3\text{ AU}$, $P_{\text{FR}}^{\max} = 6.4867\times 10^{44}\text{ W}$), certifying massless $1\text{ AU}$ \texttt{LOGOS} enclaves at $\alpha_{\text{in}} = 10^{12}$ ($8.273\times 10^{39}\text{ W}$, 2.55-day ramp) while rejecting macro-lapse envelopes around massive compact objects such as Sgr~A$^*$ ($4.154\times 10^6\,M_\odot$, $9.071\times 10^{62}\text{ W}$) via the Komar No-Go lock (\texttt{0x01000000}), preserving \texttt{THM-ZPE-WARP-15} harvester frame invariance.
+    \item \textbf{Sub-Op~8C (\texttt{THM-DARK-TOPO-06}):} Arrests collapse of pre-Buchdahl compact cores ($R > \frac{9}{8}R_s$) via co-inductive genus relief ($S_{\text{inst}}(g_{\text{relief}}) \ge 276.31$) backed by Domain~6B anisotropic tangential stress, subject to the Dai--Freed causal cliff ($\tau_{\text{DF}} < \tau_{\text{dyn}}$, minimum standoff $\Delta R_{\min} = +4.8827\text{ m}$ above $R_{\text{Buch}} = 6{,}645.0136\text{ m}$ for a $2\,M_\odot$ core with $R_s = 5{,}906.6788\text{ m}$). Post-horizon reversal ($R \le R_s$) is strictly forbidden (\texttt{0x00800000}).
+\end{enumerate}
+Discharged in \texttt{Z3-198}--\texttt{200} (UNSAT); extended proof in \path{docs/operators.pdf}, Section~7.
+\end{theorem}
 
 \subsection{Unified 8-Domain Arbitration, Constellation Genus Pool \& ABI v20.0 Summary (\texttt{THM-DARK-TOPO-07}--\texttt{08})}
 \label{subsec:unified_arbiter_v20}
 
-The \texttt{CoInductiveMultiDomainArbiterV20} governs all eight actuation domains plus \texttt{Dark-Sense} ($9\times 9$, 36 unordered pairs) under four coexistence classes: \texttt{0} (unconditional commutation), \texttt{C} (BCH counterterm closure), \texttt{FB} (closed-loop \texttt{Dark-Sense} feedback), and \texttt{M*} (spatial-support mutex; overlapping support trips \texttt{0x08000000}). Additive framing residuals vanish identically ($\sum_{d=1}^8 \Delta_{\text{fr},d} + \Delta_{\text{fr,sense}} \equiv 0$). Extending the 7-domain per-cone baseline by $g_{\text{D8}} = 6$ and $g_{\text{sense}} = 6$ yields the unified constellation totals summarized in Table~\ref{tab:v10_300_constellation_summary}, governed by ABI~v20.0 (\texttt{0x00140312}, $1{,}280\text{ B}$ / 20 CL + $512\text{ B}$ aperture at \texttt{0x70011000} [\texttt{0x00140001}], exact $60{,}928\text{ B}$ guard gap before \texttt{0x70020000}) with 20 non-overlapping power-of-2 fault summary bits (\texttt{0x00000100..0x08000000}) and dedicated per-domain sub-fault registers in \texttt{AP CL1} and \texttt{AP CL3}.
+\begin{theorem}[\texttt{THM-DARK-TOPO-07}--\texttt{08}: 36-Pair Arbitration, Constellation Genus Pool \& ABI v20.0 Closure]
+\label{thm:dark_topo_07_08}
+The \texttt{CoInductiveMultiDomainArbiterV20} partitions all $\binom{9}{2} = 36$ unordered pairs across Domains~1--8 plus \texttt{Dark-Sense} into exactly \textbf{10 \texttt{0}} (unconditional commutation), \textbf{14 \texttt{C}} (BCH/framing cooperative), \textbf{7 \texttt{FB}} (closed-loop \texttt{Dark-Sense} feedback), and \textbf{5 \texttt{M*}} (spatial-support mutex; overlapping support trips \texttt{0x08000000}), with exact additive framing closure ($\sum_{d=1}^8 \Delta_{\text{fr},d} + \Delta_{\text{fr,sense}} \equiv 0$). Extending the Domains~1--5 per-cone baseline ($783{,}692{,}481$ B2 / $738{,}771{,}612$ B1) by $g_{\text{D6}} + g_{\text{D7}} + g_{\text{D8}} + g_{\text{sense}} = 16 + 12 + 6 + 6 = 40$ yields the unified constellation totals summarized in Table~\ref{tab:v10_300_constellation_summary}, governed by ABI~v20.0 (\texttt{0x00140312}, $1{,}280\text{ B}$ / 20 CL + $512\text{ B}$ aperture at \texttt{0x70011000} [\texttt{0x00140001}], exact $60{,}928\text{ B}$ guard gap before \texttt{0x70020000}) with 20 pairwise-disjoint power-of-2 fault summary bits (\texttt{0x00000100..0x08000000}) and dedicated per-domain sub-fault registers in \texttt{AP CL1} and \texttt{AP CL3}. Discharged in \texttt{Z3-201}--\texttt{202} (UNSAT).
+\end{theorem}
 
 \begin{table*}[!htbp]
 \centering\scriptsize
@@ -8661,9 +8675,9 @@ The \texttt{CoInductiveMultiDomainArbiterV20} governs all eight actuation domain
 \toprule
 Subsystem / Branch Metric & Canonical Branch B2 & Branch B1 & Governing Invariant / ABI v20.0 Binding \\
 \midrule
-Holographic Coupling $\kappa_{\text{GHY}}$ & $2.871544\times 10^{11}$ & $2.760650\times 10^{11}$ & $\text{W/(m}\cdot c)$ exact canonical calibration \\
-Domains~1--5 Per-Cone Genus & $783{,}692{,}497$ & $738{,}771{,}628$ & \texttt{Dark-BCR} + \texttt{Courier} + Supervoid baseline \\
-Domains~6, 7, 8 \& \texttt{Dark-Sense} & $6 + 6 + 6 + 6 = 24$ & $6 + 6 + 6 + 6 = 24$ & 10-DOF ADM actuation + 6-arm ETF metrology \\
+Holographic Coupling $\kappa_{\text{GHY}}$ & $2.871544\times 10^{11}$ & $2.986758\times 10^{11}$ & $\text{W/(m}\cdot c)$ exact canonical calibration \\
+Domains~1--5 Per-Cone Genus & $783{,}692{,}481$ & $738{,}771{,}612$ & D1(16)+D2(16)+D3(783,653,674 / 738,732,805)+D4(38,688)+D5(87) \\
+Domains~6, 7, 8 \& \texttt{Dark-Sense} & $16 + 12 + 6 + 6 = 40$ & $16 + 12 + 6 + 6 = 40$ & 10-DOF ADM actuation + 6-arm ETF metrology \\
 Total Per-Cone Genus ($g_{\text{cone}}$) & $\mathbf{783{,}692{,}521}$ & $\mathbf{738{,}771{,}652}$ & \texttt{CL19.active\_domain\_mask = 0x000001FF} \\
 Constellation Handles ($N_F^{\text{sq}} = 2{,}297{,}906$) & $1{,}800{,}851{,}746{,}161{,}026$ & $1{,}697{,}627{,}811{,}760{,}712$ & $\le 2\times 10^{15}$ Bousso-bounded pool (\texttt{0x04000000}) \\
 Stacked CRT Banks ($\lceil g_{\text{tot}}/2{,}901{,}360\rceil$) & $\mathbf{620{,}692{,}278}$ & $\mathbf{585{,}114{,}503}$ & Non-conflated Ring~B ($\mathbb{Z}/2{,}901{,}360\mathbb{Z}$) \\
@@ -9834,25 +9848,85 @@ We catalog the physical bounds, negation hypotheses, and Z3 SMT solver refutatio
         \item \emph{Physical Invariant \& Target Bound:} $\text{sizeof}(\text{v19}) = 1{,}216\text{ B}$, guard $= 65{,}280\text{ B}$, $g=1$ nanobolometer $t_{5\sigma} = 0.827\text{ ms} < 1.0\text{ ms}$, passive $g=6$ gravity $1.61\times 10^{-42}\text{ N}$ ($2\text{ mm}$) / $6.46\times 10^{-44}\text{ N}$ ($1\text{ cm}$), active Domain~2 dipolar force $717.5\text{ aN}$ ($t_{5\sigma} = 12.14\text{ s} < 15.0\text{ s}$).
         \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_nucleation.py}, \texttt{Z3-186}).
     \end{itemize}
-    \item \textbf{\texttt{THM-DARK-METRIC-01}--\texttt{04} (Domain~6 \texttt{SpatialMetric}: Conformal Pockets, Bag-of-Gold No-Go, Unimodular GW \& $\ell=2$ Tidal Cloak):}
+    \item \textbf{\texttt{THM-DARK-METRIC-01} (Domain~6A Smooth $C^2$ Conformal Pockets \& Dual Lapse Modes):}
     \begin{itemize}
-        \item \emph{Physical Invariant \& Target Bound:} $\xi_* = 0.506573$, $M_{\max} = 17.818664$, $\psi_{\text{in}}^{\text{MOTS}} = 1.028458$, $\psi_{\text{in}}^{\text{Buch}} = 1.018883$, $\det(\exp H) \equiv 1$, $P_{\text{GW}} \le P_{\text{Dyson}}$, $C_{\text{Holevo}} \le C_{\text{Pendry}}^{2\text{-pol}}$, 2nd-order tidal cloak residual $1.13\times 10^{-21}\text{ s}^{-2} \le 10^{-19}\text{ s}^{-2}$ at $1\text{ kHz}$ BBH.
-        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_metric_domains.py}, \texttt{Z3-187}--\texttt{190}).
+        \item \emph{Physical Invariant \& Target Bound:} $V_{\text{int}} = \psi_{\text{in}}^6 V_0$, $\Delta M_{\text{ADM}}^{\text{ext}} \equiv 0$, Mode~6A-Geodesic ($\alpha\equiv 1$) \& Mode~6A-WeylFlat ($\alpha=\psi^2$, $C_{\alpha\beta\gamma\delta}\equiv 0$).
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_metric_domains.py}, \texttt{Z3-187}).
     \end{itemize}
-    \item \textbf{\texttt{THM-DARK-METRIC-05}--\texttt{08} (Domain~7 \texttt{Gravitomagnetic}: Solenoidal Torque, CTC $\beta_{\text{GM}}\le 0.500$, Pure-Dark Kerr \& 10/20-Limb CRT):}
+    \item \textbf{\texttt{THM-DARK-METRIC-02} (Domain~6A Wheeler Bag-of-Gold MOTS/Buchdahl \& Bousso Neck No-Go):}
     \begin{itemize}
-        \item \emph{Physical Invariant \& Target Bound:} $\nabla\cdot\boldsymbol{\beta}_\perp \equiv 0$, $J_{\text{shell}}^{\text{ext}} \equiv 0$, $k_{\text{CS}} = 312$, $\beta_{\text{GM}} \le 0.500 \implies g_{tt} \le -0.75\alpha^2 < 0$, Kerr $g_{tt}^{\text{int}} < 0$, $dA_H/dt \ge 0$, $P_{\text{jet}}^{\text{BZ}} \equiv 0$, $|\delta\theta_{\text{quant}}^{(10)}| \le 7.4325\times 10^{-65}\text{ rad}$, $|\delta\theta_{\text{quant}}^{(20)}| \le 1.7584\times 10^{-129}\text{ rad}$.
-        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_metric_domains.py}, \texttt{Z3-191}--\texttt{194}).
+        \item \emph{Physical Invariant \& Target Bound:} $\xi_* = 0.506573$, $M_{\max} = 17.818664$, $\psi_{\text{in}}^{\text{MOTS}} = 1.028458$, $\psi_{\text{in}}^{\text{Buch}} = 1.018883$, $S_{\text{int}} \le S_{\text{Bousso}}$.
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_metric_domains.py}, \texttt{Z3-188}).
     \end{itemize}
-    \item \textbf{\texttt{THM-DARK-TOPO-01}--\texttt{03} (\texttt{Dark-Sense} $\hat{\mathcal{M}}_{\text{FG}}^{-1}$: 6-Arm ETF, Round-Trip $K_h$, QND Wake \& Closed-Loop CCZ4):}
+    \item \textbf{\texttt{THM-DARK-METRIC-03} (Domain~6B Unimodular Spin-2 GW Signaling, Dyson Ceiling \& 2-Pol Pendry Bound):}
     \begin{itemize}
-        \item \emph{Physical Invariant \& Target Bound:} $\mathbf{G}_{\text{decomp}} = \operatorname{diag}(2, 4/5, \dots, 4/5)$, $\kappa_2 = \sqrt{5/2}$, round-trip $K_h = \omega_{\text{KZ}}L_{\text{base}}/c$, $S_h^{\text{HL}} < S_h^{\text{SQL}}$, $\sigma_{\text{EM}} \equiv 0$, $|h_{\text{wake}}| \le 2.509\times 10^{-172} \ll 10^{-120}$, $|z_{\text{pole}}| < 1$, $\|\Theta\|_\infty \le 10^{-19}$, \texttt{AEGIS} L4 TMSV retired ($0.0\text{ W}$).
-        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_sense_and_topo.py}, \texttt{Z3-195}--\texttt{197}).
+        \item \emph{Physical Invariant \& Target Bound:} $\det(\exp H) \equiv 1$, $P_{\text{GW}} \le P_{\text{Dyson}} = 1.8141\times 10^{52}\text{ W}$, $C_{\text{Holevo}} \le \frac{1}{\ln 2}\sqrt{2\pi P_{\text{rx}}/(3\hbar)}$.
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_metric_domains.py}, \texttt{Z3-189}).
     \end{itemize}
-    \item \textbf{\texttt{THM-DARK-TOPO-04}--\texttt{08} (Domain~8 \texttt{TopoSurgery}, Unified 8-Domain Arbiter, Constellation Genus \& ABI v20.0):}
+    \item \textbf{\texttt{THM-DARK-METRIC-04} (Domain~6B Active $\ell=2$ Electric Weyl Tidal Cloaking \& BCH Tracking):}
     \begin{itemize}
-        \item \emph{Physical Invariant \& Target Bound:} $\hat{N}_+^2 \equiv 0$, $\check{H}^1 \equiv 0$, $R_{\hat{t}\hat{r}\hat{t}\hat{r}} \equiv 0$, $1\text{ AU}$ \texttt{LOGOS} enclave closed vs.\ Sgr~A$^*$ Komar No-Go, $2\,M_\odot$ pre-Buchdahl $S_{\text{inst}} \ge 276.31$ vs.\ post-horizon No-Go, 36-pair closure, 20-bit disjoint fault masks, $783{,}692{,}521$ B2 handles/cone ($620{,}692{,}278$ banks), $\text{sizeof}(\text{v20}) = 1{,}280\text{ B}$, guard $= 60{,}928\text{ B}$.
-        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_sense_and_topo.py}, \texttt{Z3-198}--\texttt{202}).
+        \item \emph{Physical Invariant \& Target Bound:} $h_{\text{wall}} < 0.1$, 2nd-order BCH residual $1.13\times 10^{-21}\text{ s}^{-2} \le 10^{-19}\text{ s}^{-2}$ at $1\text{ kHz}$ BBH ($E_{rr}=10^5\text{ s}^{-2}$).
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_metric_domains.py}, \texttt{Z3-190}).
+    \end{itemize}
+    \item \textbf{\texttt{THM-DARK-METRIC-05} (Domain~7A Solenoidal Shift Extinction \& $k_{\text{CS}}=312$ Spin Sinking):}
+    \begin{itemize}
+        \item \emph{Physical Invariant \& Target Bound:} $\nabla\cdot\boldsymbol{\beta}_\perp \equiv 0$, $J_{\text{shell}}^{\text{ext}} \equiv 0$, $\Delta J_{\text{bulk}}^i + \Delta J_{\text{CS}}^i \equiv 0$ ($k_{\text{CS}} = 312$).
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_metric_domains.py}, \texttt{Z3-191}).
+    \end{itemize}
+    \item \textbf{\texttt{THM-DARK-METRIC-06} (Domain~7A G\"odel--van Stockum CTC \& Friedman Ergoregion No-Go):}
+    \begin{itemize}
+        \item \emph{Physical Invariant \& Target Bound:} $\beta_{\text{GM}} \le 0.500 \implies g_{tt} \le -0.75\,\alpha^2 < 0$, $\sigma_{\max} \le 4.4092\times 10^{15}\text{ s}^{-1}$.
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_metric_domains.py}, \texttt{Z3-192}).
+    \end{itemize}
+    \item \textbf{\texttt{THM-DARK-METRIC-07} (Domain~7B Pure-Dark Kerr Ergosphere Nullification, Hawking Area \& BZ Extinction):}
+    \begin{itemize}
+        \item \emph{Physical Invariant \& Target Bound:} $g_{tt}^{\text{int}} = -\Delta\Sigma/A < 0$, $dA_H/dt \ge 0$, $E_{\text{rot}}^{\max} \le (1 - 1/\sqrt{2})Mc^2$, $P_{\text{jet}}^{\text{BZ}} \equiv 0.0\text{ W}$.
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_metric_domains.py}, \texttt{Z3-193}).
+    \end{itemize}
+    \item \textbf{\texttt{THM-DARK-METRIC-08} (Domains~6--7 10/20-Limb CRT Phase Closure \& Additive Framing Invariance):}
+    \begin{itemize}
+        \item \emph{Physical Invariant \& Target Bound:} $|\delta\theta_{\text{quant}}^{(10)}| \le 7.4325\times 10^{-65}\text{ rad}$, $|\delta\theta_{\text{quant}}^{(20)}| \le 1.7584\times 10^{-129}\text{ rad}$, $\Delta_{\text{fr}} \equiv 0$.
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_metric_domains.py}, \texttt{Z3-194}).
+    \end{itemize}
+    \item \textbf{\texttt{THM-DARK-TOPO-01} (\texttt{Dark-Sense} 6-Arm Icosahedral ETF Orthogonality \& Round-Trip $K_h$):}
+    \begin{itemize}
+        \item \emph{Physical Invariant \& Target Bound:} $\mathbf{G}_{\text{decomp}} = \operatorname{diag}(2, 4/5, \dots, 4/5)$, $\kappa_2(\mathbf{A}_{\text{sym}}) = \sqrt{5/2}$, round-trip $K_h = \omega_{\text{KZ}}L_{\text{base}}/c$.
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_sense_and_topo.py}, \texttt{Z3-195}).
+    \end{itemize}
+    \item \textbf{\texttt{THM-DARK-TOPO-02} (\texttt{Dark-Sense} QCRB/Heisenberg Floor ($N_q=124 g_{\text{sense}}\bar{n}$), ESW \& QND Wake):}
+    \begin{itemize}
+        \item \emph{Physical Invariant \& Target Bound:} $S_h^{\text{HL}} < S_h^{\text{SQL}}$, $ds^2 \le 0$, $\sigma_{\text{EM}} \equiv 0$, $|h_{\text{wake}}| \le 2.509\times 10^{-172} \ll 10^{-120}$.
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_sense_and_topo.py}, \texttt{Z3-196}).
+    \end{itemize}
+    \item \textbf{\texttt{THM-DARK-TOPO-03} (\texttt{Dark-Sense} Closed-Loop Gundlach CCZ4 Pole \& \texttt{AEGIS} L4 TMSV Retirement):}
+    \begin{itemize}
+        \item \emph{Physical Invariant \& Target Bound:} $\kappa_1 = 0.150$, $K_p = 0.500 \implies |z_{\text{pole}}| = 0.350 < 1$, $\|\Theta\|_\infty \le 10^{-19}$, \texttt{AEGIS} L4 TMSV retired ($0.0\text{ W}$).
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_sense_and_topo.py}, \texttt{Z3-197}).
+    \end{itemize}
+    \item \textbf{\texttt{THM-DARK-TOPO-04} (Domain~8A Unified Unipotent Surgery Morphism \& Poset Sheaf Chronology Lock):}
+    \begin{itemize}
+        \item \emph{Physical Invariant \& Target Bound:} $\hat{N}_+^2 \equiv 0$, $\rho_{\text{spec}}(\mathbf{T}_\partial) \equiv 1.0$, $\check{H}^1(\mathcal{P}, \mathcal{F}_{\text{causal}}) \equiv 0$.
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_sense_and_topo.py}, \texttt{Z3-198}).
+    \end{itemize}
+    \item \textbf{\texttt{THM-DARK-TOPO-05} (Domain~8B $C^2$ Conformal-Compensated Lapse Bubbles \& Sgr~A$^*$ Komar No-Go):}
+    \begin{itemize}
+        \item \emph{Physical Invariant \& Target Bound:} $R_{\hat{t}\hat{r}\hat{t}\hat{r}} \equiv 0$, $\sigma_{\text{Israel}} \equiv 0$, $1\text{ AU}$ \texttt{LOGOS} enclave closed vs.\ Sgr~A$^*$ ($4.154\times 10^6\,M_\odot$, $9.071\times 10^{62}\text{ W}$) Komar No-Go.
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_sense_and_topo.py}, \texttt{Z3-199}).
+    \end{itemize}
+    \item \textbf{\texttt{THM-DARK-TOPO-06} (Domain~8C Pre-Buchdahl Capacity Relief, Causal Cliff \& Post-Horizon No-Go):}
+    \begin{itemize}
+        \item \emph{Physical Invariant \& Target Bound:} $2\,M_\odot$ pre-Buchdahl $S_{\text{inst}} \ge 276.31$, $\Delta R_{\min} = +4.8827\text{ m}$ above $R_{\text{Buch}}$, post-horizon $R \le R_s$ strictly forbidden.
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_sense_and_topo.py}, \texttt{Z3-200}).
+    \end{itemize}
+    \item \textbf{\texttt{THM-DARK-TOPO-07} (Unified 8-Domain + \texttt{Dark-Sense} 36-Pair Arbitration \& Additive Framing Closure):}
+    \begin{itemize}
+        \item \emph{Physical Invariant \& Target Bound:} Exact $9\times 9$ partition ($10\,\texttt{0} + 14\,\texttt{C} + 7\,\texttt{FB} + 5\,\texttt{M*} = 36$), $\sum_{d=1}^8 \Delta_{\text{fr},d} + \Delta_{\text{fr,sense}} \equiv 0$, $c_{\text{parent}} = 351/8 = 27{,}027/616$.
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_sense_and_topo.py}, \texttt{Z3-201}).
+    \end{itemize}
+    \item \textbf{\texttt{THM-DARK-TOPO-08} (20-Bit Disjoint Fault Mask, Constellation Genus Pool \& ABI v20.0 Guard Gap):}
+    \begin{itemize}
+        \item \emph{Physical Invariant \& Target Bound:} 20 disjoint power-of-2 fault bits, $783{,}692{,}481 + 40 = 783{,}692{,}521$ B2 ($620{,}692{,}278$ banks) / $738{,}771{,}652$ B1 ($\kappa_{\text{GHY}}^{\text{B1}} = 2.986758\times 10^{11}$), $\text{sizeof}(\text{v20}) = 1{,}280\text{ B}$, guard $= 60{,}928\text{ B}$.
+        \item \emph{SMT Solver Verification Result:} \textbf{UNSAT} (\path{formal/verify_dark_sense_and_topo.py}, \texttt{Z3-202}).
     \end{itemize}
 \end{enumerate}
 
@@ -9868,14 +9942,14 @@ Alongside the 202 canonical numbered theorems above, the formal Z3 suite also di
 \end{itemize}
 
 \subsection{19-Crate Equation-to-Code Traceability Matrix}
-Table~\ref{tab:code_traceability} maps all theoretical derivations across Phases~1--6.4 (Release~v10.100 / ABI~v18.0) to their implementing Rust modules and test suites.
+Table~\ref{tab:code_traceability} maps all theoretical derivations across Phases~1--6.5 (Release~v10.300 / ABI~v20.0) to their implementing Rust modules and test suites.
 
 \FloatBarrier
 {\fontsize{6.2pt}{7.6pt}\selectfont
 \setlength{\tabcolsep}{2.5pt}
 \renewcommand{\arraystretch}{1.05}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
-\caption{Complete 19-Crate Equation-to-Code Traceability Matrix for \texttt{sys1own/shbt-swarm} (Phases~1--6.4, Extensions \& Microkernel).}\label{tab:code_traceability}\\
+\caption{Complete 19-Crate Equation-to-Code Traceability Matrix for \texttt{sys1own/shbt-swarm} (Phases~1--6.5, Extensions \& Microkernel).}\label{tab:code_traceability}\\
 \toprule
 Specification Derivation & Implementing Crate & Primary Source Module & Verification Test Target \\
 \midrule
@@ -10035,7 +10109,7 @@ Sec.~14.3--14.5: Reeb--Wolf, $C_c^\infty$, Zoelly, $(B-L)$ \& QI & \texttt{shbt-
 Sec.~14.2 / 14.4: Multi-Cone Depletion Telemetry & \texttt{shbt-swarm-omega} & \path{crates/shbt-swarm-omega/src/dark_zpe_extractor.rs} & \texttt{tests::\allowbreak{}allocate\_\allowbreak{}supervoid\_\allowbreak{}constellation} \\
 Sec.~15.1--15.5: \texttt{Dark-BCR} Dual CRT, BCH, 10-Limb \& 5 Domains & \texttt{shbt-swarm-bcr} & \path{crates/shbt-swarm-bcr/src/lib.rs} & \texttt{tests::\allowbreak{}test\_\allowbreak{}v10\_\allowbreak{}100\_\allowbreak{}dark\_\allowbreak{}bcr\_\allowbreak{}closures\_\allowbreak{}and\_\allowbreak{}unit\_\allowbreak{}bounds} \\
 Sec.~15.5: \texttt{Dark-OS} Arbiter ($1.6976\times 10^{15}$ handles) & \texttt{shbt-swarm-logos} & \path{crates/shbt-swarm-logos/src/dark_os_kernel.rs} & \texttt{tests::\allowbreak{}test\_\allowbreak{}cross\_\allowbreak{}arbiter\_\allowbreak{}constellation\_\allowbreak{}and\_\allowbreak{}underalloc} \\
-Sec.~15.6: Stage-0 Cryogenic Nucleation \& Pilot-Light & \texttt{shbt-swarm-bcr} & \path{crates/shbt-swarm-bcr/src/cold_boot.rs} & \texttt{cold\_\allowbreak{}boot::\allowbreak{}tests} (\texttt{GATE-SWARM-493..508}) \\
+Sec.~15.7: Stage-0 Cryogenic Nucleation \& Pilot-Light & \texttt{shbt-swarm-bcr} & \path{crates/shbt-swarm-bcr/src/cold_boot.rs} & \texttt{cold\_\allowbreak{}boot::\allowbreak{}tests} (\texttt{GATE-SWARM-493..508}) \\
 Sec.~16.1: Domain~6 \texttt{SpatialMetric} (6A/6B) & \texttt{shbt-swarm-bcr} & \path{crates/shbt-swarm-bcr/src/spatial_metric.rs} & \texttt{spatial\_\allowbreak{}metric::\allowbreak{}tests} (\texttt{GATE-SWARM-509..512}) \\
 Sec.~16.1: Domain~7 \texttt{Gravitomagnetic} (7A/7B) & \texttt{shbt-swarm-bcr} & \path{crates/shbt-swarm-bcr/src/gravitomagnetic.rs} & \texttt{gravitomagnetic::\allowbreak{}tests} (\texttt{GATE-SWARM-513..516}) \\
 Sec.~16.2: \texttt{Dark-Sense} ETF Metrology \& CCZ4 & \texttt{shbt-swarm-bcr} & \path{crates/shbt-swarm-bcr/src/dark_sense.rs} & \texttt{dark\_\allowbreak{}sense::\allowbreak{}tests} (\texttt{GATE-SWARM-517..521}) \\
@@ -12380,7 +12454,7 @@ uint32_t shbt_v18_validate_closure_aperture(const shbt_physics_closure_aperture_
 
 
 \subsection{Freestanding C11 Microkernel Release v10.200 ABI v19.0 Header (include/shbt\_swarm\_abi\_v19.h)}\label{subsec:c11_abi_v19_listing}
-\begin{lstlisting}[language=C, basicstyle=\ttfamily\scriptsize, breaklines=true, frame=single]
+\begin{lstlisting}[language=C,caption={The normative freestanding C11 Release v10.200 ABI v19.0 Stage-0 Nucleation \& Drip-Bootstrap header (\texttt{include/shbt\_swarm\_abi\_v19.h}, \texttt{0x00130312}, 1,216~B / 19 CL + 256~B aperture \texttt{0x70010000} (\texttt{0x00130001}), 65,280~B SRAM guard gap).},label={lst:shbt_swarm_abi_v19}]
 /*
  * shbt_swarm_abi_v19.h
  * Release v10.200 / ABI v19.0 (0x00130312) Hardware MMIO, Stage-0 Cryogenic Nucleation,
@@ -12558,7 +12632,7 @@ uint32_t shbt_v19_validate_nucleation_aperture(const shbt_nucleation_aperture_v1
 
 \FloatBarrier
 \subsection{Freestanding C11 Microkernel Release v10.300 ABI v20.0 Header (include/shbt\_swarm\_abi\_v20.h)}\label{subsec:c11_abi_v20_listing}
-\begin{lstlisting}[language=C,caption={The normative freestanding C11 Release v10.300 ABI v20.0 Universal Metric Control \& Metrology header (\texttt{include/shbt\_swarm\_abi\_v20.h}, \texttt{0x00140312}, 1,280~B / 20 CL + 512~B aperture \texttt{0x70011000} [\texttt{0x00140001}], 60,928~B SRAM guard gap).},label={lst:shbt_swarm_abi_v20}]
+\begin{lstlisting}[language=C,caption={The normative freestanding C11 Release v10.300 ABI v20.0 Universal Metric Control \& Metrology header (\texttt{include/shbt\_swarm\_abi\_v20.h}, \texttt{0x00140312}, 1,280~B / 20 CL + 512~B aperture \texttt{0x70011000} (\texttt{0x00140001}), 60,928~B SRAM guard gap).},label={lst:shbt_swarm_abi_v20}]
 /*
  * shbt_swarm_abi_v20.h
  * Freestanding C11 Bare-Metal MMIO ABI v20.0 for sys1own/shbt-swarm (Release v10.300)

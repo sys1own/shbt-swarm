@@ -94,7 +94,7 @@ pub fn run_universal_metric_v10_300_twin() -> UniversalMetricTwinReport {
         power_budget_w: D6_P_ZPE_APEX_W,
         counter_shell_enabled: true,
     });
-    let m_sgr = 4.3e6 * D8_M_SUN_KG;
+    let m_sgr = 4.154e6 * D8_M_SUN_KG;
     let m_geom = D8_G_N * m_sgr / (D8_C_M_S * D8_C_M_S);
     let r_h = m_geom * (1.0 + (1.0 - 0.998_f64 * 0.998_f64).sqrt());
     let kerr = d7.interface_kerr_ergosphere(&KerrPenroseFloerCmd {

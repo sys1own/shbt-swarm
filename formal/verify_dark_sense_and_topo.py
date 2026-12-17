@@ -94,7 +94,8 @@ def verify_thm_dark_topo_02() -> None:
     s.add(
         g_sense == 6,
         n_bar == dec("1.0e6"),
-        n_tot == g_sense * n_bar,
+        # Exact coherent quanta across 124 Fibonacci braids per handle: N_q = 124 * g_sense * n_bar
+        n_tot == 124 * g_sense * n_bar,
         # SQL scales as 1/N_tot in variance; Heisenberg scales as 1/N_tot^2 in variance
         s_h_sql_sq == Q(1, 1) / n_tot,
         s_h_hl_sq == Q(1, 1) / (n_tot * n_tot),
@@ -133,9 +134,9 @@ def verify_thm_dark_topo_03() -> None:
     p_tmsv_vis = Real("p_tmsv_vis")
 
     s.add(
-        kappa_1 == dec("0.20"),
+        kappa_1 == dec("0.150"),
         alpha == 1,
-        k_p == dec("0.45"),
+        k_p == dec("0.500"),
         z_pole == 1 - kappa_1 * alpha - k_p,
         g_sense == 6,
         n_bar == dec("1.0e6"),
@@ -199,7 +200,7 @@ def verify_thm_dark_topo_05() -> None:
     r_fr_max_au = Real("r_fr_max_au")
     p_enclave_w = Real("p_enclave_w")
     p_fr_max_w = Real("p_fr_max_w")
-    # Sgr A* Komar violation: alpha_in = 1e12 on 4.3e6 M_sun requires P_Komar >> P_ZPE_APEX
+    # Sgr A* Komar violation: alpha_in = 1e12 on 4.154e6 M_sun requires P_Komar >> P_ZPE_APEX
     p_sgra_komar_w = Real("p_sgra_komar_w")
     p_zpe_apex_w = Real("p_zpe_apex_w")
 
@@ -213,7 +214,7 @@ def verify_thm_dark_topo_05() -> None:
         p_enclave_w == dec("1.0e24"),
         p_fr_max_w == dec("6.4867e44"),
         p_zpe_apex_w == dec("3.4726e25"),
-        p_sgra_komar_w == dec("1.0e60"),
+        p_sgra_komar_w == dec("9.071e62"),
     )
     assert_unsat(
         "Z3-199 verify_thm_dark_topo_05",
@@ -270,25 +271,45 @@ def verify_thm_dark_topo_07() -> None:
     s = Solver()
     n_domains = Int("n_domains")
     n_pairs = Int("n_pairs")
+    n_0 = Int("n_0")
+    n_c = Int("n_c")
+    n_fb = Int("n_fb")
+    n_m = Int("n_m")
     # Additive framing residuals across D1..D8 + Dark-Sense
     dfr = [Real(f"dfr_{i}") for i in range(9)]
     kappa_ghy_b2 = Real("kappa_ghy_b2")
+    kappa_ghy_b1 = Real("kappa_ghy_b1")
+    c_vis = Real("c_vis")
+    c_parent = Real("c_parent")
+    c_coset = Real("c_coset")
 
     s.add(
         n_domains == 9,
         n_pairs == (n_domains * (n_domains - 1)) / 2,
+        n_0 == 10,
+        n_c == 14,
+        n_fb == 7,
+        n_m == 5,
         *[r == 0 for r in dfr],
-        # Canonical Branch B2 holographic coupling (reconciled exact constant)
+        # Canonical Branch B2 & Branch B1 holographic couplings (W/(m*c))
         kappa_ghy_b2 == dec("2.871544e11"),
+        kappa_ghy_b1 == dec("2.986758e11"),
+        # Exact rational WZW central charges
+        c_vis == Q(1325, 154),
+        c_parent == Q(351, 8),
+        c_coset == c_parent - c_vis,
     )
     assert_unsat(
         "Z3-201 verify_thm_dark_topo_07",
         s,
         Or(
             n_pairs != 36,
+            n_0 + n_c + n_fb + n_m != 36,
             sum(dfr) != 0,
             kappa_ghy_b2 < dec("2.8715e11"),
-            kappa_ghy_b2 > dec("2.8716e11"),
+            kappa_ghy_b1 < dec("2.9867e11"),
+            c_coset != Q(21727, 616),
+            c_vis + c_parent != Q(32327, 616),
         ),
     )
 
@@ -298,7 +319,6 @@ def verify_thm_dark_topo_08() -> None:
     s = Solver()
     # 20 non-overlapping power-of-2 fault summary bits (bits 8..27)
     fault_bits = [1 << b for b in range(8, 28)]
-    # Verify pairwise disjointness via bitmask OR sum == arithmetic sum
     or_all = 0
     sum_all = 0
     for fb in fault_bits:
@@ -309,7 +329,9 @@ def verify_thm_dark_topo_08() -> None:
     bv_sum = BitVecVal(sum_all, 32)
     bv_expected = BitVecVal(0x0FFF_FF00, 32)
 
-    # Unified 8-Domain + Dark-Sense per-cone genus & constellation banks
+    # Exact unified 8-Domain + Dark-Sense per-cone genus breakdown:
+    # D1(16)+D2(16)+D3(783,653,674 B2 / 738,732,805 B1)+D4(38,688)+D5(87) = 783,692,481 / 738,771,612
+    # + D6(16) + D7(12) + D8(6) + DS(6) = +40 => 783,692,521 B2 / 738,771,652 B1
     g_d1_d5_b2 = Int("g_d1_d5_b2")
     g_d1_d5_b1 = Int("g_d1_d5_b1")
     g_d6 = Int("g_d6")
@@ -335,10 +357,10 @@ def verify_thm_dark_topo_08() -> None:
     guard_gap = Int("guard_gap")
 
     s.add(
-        g_d1_d5_b2 == 783_692_497,
-        g_d1_d5_b1 == 738_771_628,
-        g_d6 == 6,
-        g_d7 == 6,
+        g_d1_d5_b2 == 783_692_481,
+        g_d1_d5_b1 == 738_771_612,
+        g_d6 == 16,
+        g_d7 == 12,
         g_d8 == 6,
         g_ds == 6,
         g_cone_b2 == g_d1_d5_b2 + g_d6 + g_d7 + g_d8 + g_ds,

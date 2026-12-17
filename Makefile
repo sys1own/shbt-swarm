@@ -24,10 +24,11 @@ audit:
 	cargo run --release -p shbt-swarm-cli --bin swarm-audit
 
 pdf: audit
-	cd docs && pdflatex -interaction=nonstopmode -halt-on-error -jobname=swarm main.tex && pdflatex -interaction=nonstopmode -halt-on-error -jobname=swarm main.tex && pdflatex -interaction=nonstopmode -halt-on-error -jobname=swarm main.tex
-	cp docs/swarm.pdf swarm.pdf
-	pdflatex -interaction=nonstopmode -halt-on-error -jobname=operators operators.tex && pdflatex -interaction=nonstopmode -halt-on-error -jobname=operators operators.tex && pdflatex -interaction=nonstopmode -halt-on-error -jobname=operators operators.tex
+	TEXINPUTS=".:docs:" pdflatex -interaction=nonstopmode -halt-on-error -jobname=swarm docs/main.tex && TEXINPUTS=".:docs:" pdflatex -interaction=nonstopmode -halt-on-error -jobname=swarm docs/main.tex && TEXINPUTS=".:docs:" pdflatex -interaction=nonstopmode -halt-on-error -jobname=swarm docs/main.tex
+	cp swarm.pdf docs/swarm.pdf
+	TEXINPUTS=".:docs:" pdflatex -interaction=nonstopmode -halt-on-error -jobname=operators docs/operators.tex && TEXINPUTS=".:docs:" pdflatex -interaction=nonstopmode -halt-on-error -jobname=operators docs/operators.tex && TEXINPUTS=".:docs:" pdflatex -interaction=nonstopmode -halt-on-error -jobname=operators docs/operators.tex
 	cp operators.pdf docs/operators.pdf
+	rm -f swarm.aux swarm.log swarm.out swarm.toc operators.aux operators.log operators.out operators.toc
 
 clean:
 	$(MAKE) -C kernel clean

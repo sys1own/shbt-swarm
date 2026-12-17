@@ -166,9 +166,9 @@ def verify_thm_dark_metric_03() -> None:
         # Benchmark 1 TW spin-2 GW beacon
         p_tx == dec("1.0e12"),
         h0_near == dec("1.0e-15"),
-        # 2-polarization Pendry bound: C_Pendry^2 = (2 / ln 2) * sqrt(pi * P_tx / (3 * hbar))
+        # Exact 2-polarization Pendry bound: C_Pendry = (1 / ln 2) * sqrt(2 * pi * P_rx / (3 * hbar))
         c_pendry_2pol > 0,
-        c_pendry_2pol * c_pendry_2pol * ln2 * ln2 == 4 * (pi * p_tx) / (3 * hbar),
+        c_pendry_2pol * c_pendry_2pol * ln2 * ln2 == 2 * (pi * p_tx) / (3 * hbar),
         # Realistic Holevo throughput strictly bounded by Pendry ceiling
         c_holevo == Q(9, 10) * c_pendry_2pol,
     )

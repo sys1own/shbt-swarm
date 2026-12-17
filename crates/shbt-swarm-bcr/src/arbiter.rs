@@ -41,20 +41,23 @@ pub enum PairwiseRelation {
     MutexOverlap = 3,
 }
 
-/// Canonical 9x9 symmetric coexistence matrix for [D1, D2, D3, D4, D5, D6, D7, D8, Dark-Sense].
+/// Canonical 9x9 symmetric coexistence matrix for [D1, D2, D3, D4, D5, D6, D7, D8, Dark-Sense]:
+/// Exactly 10 `0` (D5 vs D1,D2,D3,D4,D6,D7,DS + (D1,D2), (D1,D7), (D2,D7)),
+/// 14 `C` (BCH/framing-coupled incl. (D1,D3) & (D6,D8)), 7 `FB` (DS vs D1,D2,D3,D4,D6,D7,D8),
+/// and 5 `M*` ((D1,D8), (D2,D8), (D3,D8), (D4,D8), (D7,D8)). Total = 36 unordered pairs.
 pub const PAIRWISE_COEXISTENCE_9X9: [[PairwiseRelation; 9]; 9] = {
     use PairwiseRelation::{Commuting as Z, Cooperative as C, Feedback as F, MutexOverlap as M};
     [
         // D1  D2  D3  D4  D5  D6  D7  D8  DS
-        [  Z,  C,  M,  C,  Z,  C,  C,  C,  F ], // D1 MatterFold
-        [  C,  Z,  C,  C,  Z,  C,  C,  C,  F ], // D2 GhostGravity
-        [  M,  C,  Z,  C,  Z,  C,  C,  M,  F ], // D3 WarpSoliton (mutex w/ D1 bulk fold & D8A pinch)
-        [  C,  C,  C,  Z,  Z,  C,  Z,  C,  F ], // D4 CrossLapseLens
-        [  Z,  Z,  Z,  Z,  Z,  Z,  Z,  Z,  F ], // D5 QuineImprint
+        [  Z,  Z,  C,  C,  Z,  C,  Z,  M,  F ], // D1 MatterFold
+        [  Z,  Z,  C,  C,  Z,  C,  Z,  M,  F ], // D2 GhostGravity
+        [  C,  C,  Z,  C,  Z,  C,  C,  M,  F ], // D3 WarpSoliton
+        [  C,  C,  C,  Z,  Z,  C,  C,  M,  F ], // D4 CrossLapseLens
+        [  Z,  Z,  Z,  Z,  Z,  Z,  Z,  C,  Z ], // D5 QuineImprint
         [  C,  C,  C,  C,  Z,  Z,  C,  C,  F ], // D6 SpatialMetric (cooperates w/ D8C pre-Buchdahl)
-        [  C,  C,  C,  Z,  Z,  C,  Z,  C,  F ], // D7 Gravitomagnetic
-        [  C,  C,  M,  C,  Z,  C,  C,  Z,  F ], // D8 TopoSurgery (mutex w/ D3 active warp on same shell)
-        [  F,  F,  F,  F,  F,  F,  F,  F,  Z ], // Dark-Sense (passive feedback to all 8 domains)
+        [  Z,  Z,  C,  C,  Z,  C,  Z,  M,  F ], // D7 Gravitomagnetic
+        [  M,  M,  M,  M,  C,  C,  M,  Z,  F ], // D8 TopoSurgery (5 M* mutex pairs w/ D1,D2,D3,D4,D7)
+        [  F,  F,  F,  F,  Z,  F,  F,  F,  Z ], // Dark-Sense (7 FB pairs; commutes w/ D5)
     ]
 };
 
@@ -178,6 +181,21 @@ mod tests {
         assert_eq!(v.fault_mask, 0);
         assert_eq!(v.constellation_genus_used, 1_800_851_746_161_026);
         assert_eq!(v.crt_banks_allocated, 620_692_278);
+
+        // Verify symmetry and exact 10 0 + 14 C + 7 FB + 5 M* = 36 unordered pairs
+        let (mut n0, mut nc, mut nfb, mut nm) = (0u32, 0u32, 0u32, 0u32);
+        for i in 0..9 {
+            for j in (i + 1)..9 {
+                assert_eq!(PAIRWISE_COEXISTENCE_9X9[i][j], PAIRWISE_COEXISTENCE_9X9[j][i]);
+                match PAIRWISE_COEXISTENCE_9X9[i][j] {
+                    PairwiseRelation::Commuting => n0 += 1,
+                    PairwiseRelation::Cooperative => nc += 1,
+                    PairwiseRelation::Feedback => nfb += 1,
+                    PairwiseRelation::MutexOverlap => nm += 1,
+                }
+            }
+        }
+        assert_eq!((n0, nc, nfb, nm), (10, 14, 7, 5));
 
         // Overlapping D3 (bit 2) + D8 (bit 7) must trip M* mutex 0x08000000 + 0x4000
         let mut req_mutex = req_b2;

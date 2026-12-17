@@ -361,7 +361,7 @@ mod tests {
     #[test]
     fn test_d7b_kerr_ergosphere_hawking_and_bz_extinction() {
         let mut st = GravitomagneticState::new(12);
-        let m_sgr = 4.3e6 * 1.98847e30;
+        let m_sgr = 4.154e6 * 1.98847e30;
         let m_geom = D7_G_N * m_sgr / (D7_C_M_S * D7_C_M_S);
         let a_star = 0.998;
         let r_h = m_geom * (1.0 + sqrt_f64(1.0 - a_star * a_star));

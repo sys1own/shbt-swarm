@@ -238,10 +238,10 @@ Implemented across `shbt-swarm-bcr::cold_boot`, `shbt-swarm-omega::dark_zpe_extr
 ### 1.15 Phase 6.5 Universal 10-DOF Metric Control, `Dark-Sense`, Domain 8 `TopoSurgery` & Unified 8-Domain Arbiter (`0x70011000`, `THM-DARK-METRIC-01..08`, `THM-DARK-TOPO-01..08`, `GATE-SWARM-509..532`)
 
 Implemented across `shbt-swarm-bcr::{spatial_metric, gravitomagnetic, dark_sense, topo_surgery, arbiter}`, `shbt-swarm-aegis::{layer4_retire, layer6_bridge}`, `shbt-swarm-omega::kerr_dark_bridge`, `shbt-swarm-mmio::abi_v20`, `shbt-swarm-sim::universal_metric_sim`, and ABI v20.0 (`CL19` + `0x70011000`, 512 B):
-- **Domain 6 (`SpatialMetric`):** Smooth *C*<sup>2</sup> conformal pockets (`lam = 9`, `xi_* = 0.506573`, `M_max = 17.818664`, Wheeler Bag-of-Gold MOTS `1.028458` / Buchdahl `1.018883` & Bousso neck No-Go), unimodular `det(exp H) == 1` spin-2 GW signaling (`P_GW <= P_Dyson`, Holevo ≤ 2-pol Pendry), active ℓ=2 electric Weyl tidal cloaking (2nd-order BCH tracking `1.13e-21 s^-2 <= 1e-19` at `1 kHz` BBH vs `100 GHz` saturation), and cooperative anisotropic tangential-stress support for Domain 8C.
-- **Domain 7 (`Gravitomagnetic`):** Solenoidal shift torque (`div(beta_perp) == 0`, `J_shell^ext == 0`, `k_CS = 312` spin sinking, `beta_GM <= 0.500` CTC/Friedman No-Go) and pure-dark Kerr ergosphere nullification (`g_tt^int < 0`, Hawking `dA_H/dt >= 0`, Christodoulou ≤ `0.292893 M c^2`, `P_jet^BZ == 0 W`, promoting Tier-C `THM-OMEGA-08-EXT`).
-- **`Dark-Sense` (`M_FG^-1`):** 6-arm icosahedral ETF (`G_decomp = diag(2, 4/5, ..., 4/5)`, `kappa_2 = sqrt(5/2)`), reconciled round-trip `K_h = omega_KZ * L_base / c`, isotropic QND wake `<= 2.509e-172`, closed-loop Gundlach CCZ4 (`|z_pole| = 0.350 < 1`, `||Theta||_inf = 3.76e-20`), retiring `AEGIS` Layer 4 visible TMSV optics to `0 W` Tier B/C standby.
-- **Domain 8 (`TopoSurgery`) & Unified 8-Domain Arbiter:** 8A unipotent surgery + sheaf `H^1 == 0` (`AEGIS` L6 delegation), 8B *C*<sup>2</sup> conformal-compensated lapse bubbles (`R_trtr == 0`, 1 AU `LOGOS` closed vs Sgr A\* Komar No-Go), 8C 2 *M*<sub>☉</sub> pre-Buchdahl capacity relief (`S_inst >= 276.31`, `dR_min = +4.8827 m`) vs post-horizon No-Go, 36-pair coexistence matrix, 20 disjoint fault bits, and canonical Branch B2 constellation pool (`783,692,521` handles/cone, `1,800,851,746,161,026` total handles, `620,692,278` stacked CRT banks).
+- **Domain 6 (`SpatialMetric`):** Smooth *C*<sup>2</sup> conformal pockets (`lam = 9`, `xi_* = 0.506573`, `M_max = 17.818664`, Wheeler Bag-of-Gold MOTS `1.028458` / Buchdahl `1.018883` & Bousso neck No-Go), unimodular `det(exp H) == 1` spin-2 GW signaling (`P_GW <= P_Dyson`, Holevo ≤ 2-pol Pendry `(1/ln 2)*sqrt(2 pi P_rx / (3 hbar))`), active ℓ=2 electric Weyl tidal cloaking (2nd-order BCH tracking `1.13e-21 s^-2 <= 1e-19` at `1 kHz` BBH vs `100 GHz` saturation), and cooperative anisotropic tangential-stress support for Domain 8C.
+- **Domain 7 (`Gravitomagnetic`):** Solenoidal shift torque (`div(beta_perp) == 0`, `J_shell^ext == 0`, `k_CS = 312` spin sinking, `beta_GM <= 0.500` CTC/Friedman No-Go) and pure-dark Kerr ergosphere nullification (`g_tt^int < 0`, Hawking `dA_H/dt >= 0`, Christodoulou ≤ `0.292893 M c^2`, `P_jet^BZ == 0 W`, promoting Tier-C `THM-OMEGA-08-EXT`; Sgr A\* `4.154 × 10`<sup>6</sup> *M*<sub>☉</sub>).
+- **`Dark-Sense` (`M_FG^-1`):** 6-arm icosahedral ETF (`G_decomp = diag(2, 4/5, ..., 4/5)`, `kappa_2 = sqrt(5/2)`), reconciled round-trip `K_h = omega_KZ * L_base / c`, `N_q = 124 * g_sense * n_bar`, isotropic QND wake `<= 2.509e-172`, closed-loop Gundlach CCZ4 (`kappa_1 = 0.150, K_p = 0.500 -> |z_pole| = 0.350 < 1`, `||Theta||_inf = 3.76e-20`), retiring `AEGIS` Layer 4 visible TMSV optics to `0 W` Tier B/C standby.
+- **Domain 8 (`TopoSurgery`) & Unified 8-Domain Arbiter:** 8A unipotent surgery + sheaf `H^1 == 0` (`AEGIS` L6 delegation), 8B *C*<sup>2</sup> conformal-compensated lapse bubbles (`R_trtr == 0`, 1 AU `LOGOS` closed vs Sgr A\* `4.154 × 10`<sup>6</sup> *M*<sub>☉</sub> Komar No-Go `9.071 × 10`<sup>62</sup> W), 8C 2 *M*<sub>☉</sub> pre-Buchdahl capacity relief (`S_inst >= 276.31`, `dR_min = +4.8827 m`) vs post-horizon No-Go, exact 36-pair coexistence partition (`10 0 + 14 C + 7 FB + 5 M*`), 20 disjoint fault bits, and canonical Branch B2 constellation pool (`783,692,481 + 40 = 783,692,521` handles/cone, `1,800,851,746,161,026` total handles, `620,692,278` stacked CRT banks; Branch B1 `738,771,612 + 40 = 738,771,652` handles/cone, `kappa_GHY^B1 = 2.986758 × 10^11 W/(m*c)`).
 
 ## 2. Nineteen-Crate Rust Workspace Topology & Dependencies
 
@@ -251,10 +251,10 @@ The implementation is structured as a **19-crate** Cargo workspace (`#[no_std]` 
 graph TD
     subgraph Tier_A_Foundation["Tier A Foundation & Pure-Dark Actuation"]
         core["shbt-swarm-core"]
-        mmio["shbt-swarm-mmio (ABI v19.0)"]
-        bcr["shbt-swarm-bcr (Dark-BCR + cold_boot)"]
+        mmio["shbt-swarm-mmio (ABI v20.0)"]
+        bcr["shbt-swarm-bcr (Domains 1-8 + Dark-Sense + cold_boot)"]
         logos["shbt-swarm-logos (Dark-OS + Arbiter)"]
-        omega["shbt-swarm-omega (Planck Dark-ZPE / Supervoid)"]
+        omega["shbt-swarm-omega (Planck Dark-ZPE / Kerr Bridge)"]
         courier["shbt-swarm-courier (GHY B1..B3 / Super-KdV)"]
         foundry["shbt-swarm-foundry (Supervoid 0x7000D000)"]
         apotheosis["shbt-swarm-apotheosis"]

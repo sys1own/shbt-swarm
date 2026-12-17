@@ -233,7 +233,7 @@ pub fn evaluate_v10_300_universal_metric_gates() -> Vec<GateAuditResult> {
     ));
 
     // GATE-SWARM-515: Domain 7B Pure-Dark Kerr Ergosphere Nullification, Hawking Area & BZ Extinction
-    let m_sgr = 4.3e6 * D8_M_SUN_KG;
+    let m_sgr = 4.154e6 * D8_M_SUN_KG;
     let m_geom = D7_G_N * m_sgr / (D7_C_M_S * D7_C_M_S);
     let r_h = m_geom * (1.0 + (1.0 - 0.998_f64 * 0.998_f64).sqrt());
     let kerr_cmd = KerrPenroseFloerCmd {

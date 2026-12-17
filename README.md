@@ -15,7 +15,7 @@
 - **Release v10.300 Apex Subsystems:** [13B.1 Phase 6.3: Focused Supervoid Synthesis (`0x7000D000`)](#section-13b-1) | [13B.2 Phase 6.4: `Dark-BCR` Domains 1–5 (`0x7000E000`)](#section-13b-2) | [13B.3 Multi-Domain Arbiter (`0x7000F000`)](#section-13b-3) | [13B.4 Minimal Cryogenic Stage-0 & Pilot-Light (`0x70010000`)](#section-13b-4) | [13B.5 Phase 6.5: 10-DOF Metric Control, `Dark-Sense` & `TopoSurgery` (`0x70011000`)](#section-13b-5)
 - **Tier B-Lab & Tier B-Mobile Cold-Start (`g_alloc = 0`):** [13B.4 Pathway A 10 mK Cryogenic Stage-0 (`2.022 pJ`, `0 W` Post-Lock)](#section-13b-4) | [8.6–8.7 Legacy Shipboard 8×8 HBT/PIC Rotators & `SHBT-MAR-312X` / `SHBT-LANR` Failover](#section-8-6) | [8. Full `SHBT-MAR-312X` Specification](#section-8)
 - **Tier C Baryonic & Stellar-Harvest Archive:** [9. 6th-Gen `SHBT-MAR-OMEGA` Continuous Reactor (Archived Tier C)](#section-9) | [10. Phase 5A: Stellar/Degenerate Harvesting (`SHBT-OMEGA-312`, Archived Tier C)](#section-10) | [11. Stage-1 Borrmann Computronium (`SHBT-LOGOS-312`, Archived Tier C)](#section-11)
-- **Hardware Contract, Formal Proofs & Monographs:** [14. ABI v20.0 (`0x00140312` / `0x00140001`) & 19-Crate Rust Workspace Map](#section-14) | [15. Verification (`532/532 HIL PASS`, `202/202 Z3 UNSAT` Across 45 Scripts)](#section-15) | [16. 10-Repository Crosswalk](#section-16) | [Master Monograph (`swarm.pdf`)](swarm.pdf) | [Universal Superoperator Compendium (`docs/operators.pdf`)](docs/operators.pdf) | [Build & Audit Commands](#commands)
+- **Hardware Contract, Formal Proofs & Monographs:** [14. ABI v20.0 (`0x00140312` / `0x00140001`) & 19-Crate Rust Workspace Map](#section-14) | [15. Verification (`532/532 HIL PASS`, `202/202 Z3 UNSAT` Across 45 Scripts)](#section-15) | [16. 10-Repository Crosswalk](#section-16) | [Master Monograph (`swarm.pdf`)](swarm.pdf) | [Universal Superoperator Compendium (`operators.pdf`)](operators.pdf) | [Build & Audit Commands](#commands)
 - *Full Chapter Index:* [Sec 2: No-Cloning](#section-2) · [Sec 3: Cloner](#section-3) · [Sec 4: `SHBT-STEN`](#section-4) · [Sec 5: Consensus & Shield](#section-5) · [Sec 6: Matter Folding](#section-6) · [Sec 7: 202.55 Mt City Stack](#section-7)
 
 ---
@@ -1776,19 +1776,19 @@ Implemented across `crates/shbt-swarm-bcr/src/cold_boot.rs`, `crates/shbt-swarm-
 <a id="section-13b-5"></a>
 ### 13B.5 Release v10.300 / ABI v20.0: Complete 10-DOF Universal Metric Control, Pure-Dark Metrology & Topological Surgery (`0x70011000`, `THM-DARK-METRIC-01..08`, `THM-DARK-TOPO-01..08`)
 
-Release v10.300 completes all ten independent ADM gravitational degrees of freedom (`alpha`, `beta^i`, `gamma_ij = psi^4 gamma_tilde_ij`) inside pure-dark `V_dark` (`theta_core = pi/2`, `sigma_EM == 0`), accompanied by the standalone [`docs/operators.pdf`](docs/operators.pdf) Universal Tier-A Superoperator Compendium:
+Release v10.300 completes all ten independent ADM gravitational degrees of freedom (`alpha`, `beta^i`, `gamma_ij = psi^4 gamma_tilde_ij`) inside pure-dark `V_dark` (`theta_core = pi/2`, `sigma_EM == 0`), accompanied by the standalone [`operators.pdf`](operators.pdf) (synced at [`docs/operators.pdf`](docs/operators.pdf), source `docs/operators.tex`) Universal Tier-A Superoperator Compendium:
 
 #### Unified 8-Domain + `Dark-Sense` Matrix
 
 | Operator / Domain | Physical DOF Owned | Rust Module (`#![no_std]`) | Key Verified Invariant | Z3 & HIL Closure |
 | :--- | :--- | :--- | :--- | :--- |
 | **Domain 6A (`SpatialMetric` Pockets)** | Conformal factor *ψ* (1 DOF) | `shbt-swarm-bcr::spatial_metric` | Smooth *C*<sup>2</sup> pocket (`lam = 9`, `xi_* = 0.506573`, `M_max = 17.818664`); MOTS `1.028458` / Buchdahl `1.018883` & Bousso neck No-Go | `Z3-187..188`, `GATE-SWARM-509..510` |
-| **Domain 6B (`SpatialMetric` GW & Cloak)** | Unimodular *γ̃*<sub>*ij*</sub> (5 DOF) | `shbt-swarm-bcr::spatial_metric` | `det(exp H) == 1`, Dyson cap `1.8141 × 10`<sup>52</sup> W, Holevo ≤ 2-pol Pendry; 1 kHz BBH ℓ=2 tidal residual `1.13 × 10`<sup>−21</sup> s<sup>−2</sup> ≤ 10<sup>−19</sup> | `Z3-189..190`, `GATE-SWARM-511..512` |
+| **Domain 6B (`SpatialMetric` GW & Cloak)** | Unimodular *γ̃*<sub>*ij*</sub> (5 DOF) | `shbt-swarm-bcr::spatial_metric` | `det(exp H) == 1`, Dyson cap `1.8141 × 10`<sup>52</sup> W, Holevo ≤ 2-pol Pendry `(1/ln 2)*sqrt(2 pi P_rx / (3 hbar))`; 1 kHz BBH ℓ=2 tidal residual `1.13 × 10`<sup>−21</sup> s<sup>−2</sup> ≤ 10<sup>−19</sup> | `Z3-189..190`, `GATE-SWARM-511..512` |
 | **Domain 7A (`Gravitomagnetic` Torque)** | Solenoidal shift **β**<sub>⊥</sub> (2 DOF) | `shbt-swarm-bcr::gravitomagnetic` | `div(beta_perp) == 0`, `J_shell^ext == 0`, `k_CS = 312` spin sink, `beta_GM <= 0.500` (`g_tt <= -0.75 alpha^2 < 0`) CTC No-Go | `Z3-191..192`, `GATE-SWARM-513..514` |
-| **Domain 7B (`Gravitomagnetic` Kerr)** | Kerr ergosphere frame dragging | `shbt-swarm-bcr::gravitomagnetic`, `shbt-swarm-omega::kerr_dark_bridge` | `g_tt^int < 0`, Hawking `dA_H/dt >= 0`, Christodoulou ≤ 0.292893 *Mc*<sup>2</sup>, `P_jet^BZ == 0.0 W` (Tier-C `THM-OMEGA-08-EXT` promoted) | `Z3-193..194`, `GATE-SWARM-515..516` |
-| **<b>`Dark-Sense`</b> (Adjoint Metrology)** | Inverse Fefferman–Graham 10-DOF | `shbt-swarm-bcr::dark_sense`, `shbt-swarm-aegis::layer4_retire` | 6-arm icosahedral ETF `G_decomp = diag(2, 4/5, ..., 4/5)`, round-trip `K_h = omega_KZ * L_base / c`, `|h_wake| <= 2.509 × 10`<sup>−172</sup>, `||Theta||_inf = 3.76 × 10`<sup>−20</sup>; `AEGIS` L4 TMSV retired (`0 W`) | `Z3-195..197`, `GATE-SWARM-517..521` |
-| **Domain 8A/8B/8C (`TopoSurgery`)** | Global topology, lapse bubbles & relief | `shbt-swarm-bcr::topo_surgery`, `shbt-swarm-aegis::layer6_bridge` | 8A unipotent surgery + sheaf `H^1 == 0`; 8B *C*<sup>2</sup> conformal compensator `R_trtr == 0`, 1 AU `LOGOS` closed vs Sgr A\* Komar No-Go; 8C 2 *M*<sub>☉</sub> pre-Buchdahl `S_inst >= 276.31` vs post-horizon No-Go | `Z3-198..200`, `GATE-SWARM-522..526` |
-| **Unified 8-Domain Arbiter & ABI v20.0** | 9×9 (36-pair) arbitration & MMIO | `shbt-swarm-bcr::arbiter`, `shbt-swarm-mmio::abi_v20` | 36-pair closure (`0`/`C`/`FB`/`M*`), 20 disjoint power-of-2 fault bits, Branch B2 `783,692,521` handles/cone (`620,692,278` banks), `1,280 B` master + `512 B` aperture `0x70011000` + `60,928 B` guard | `Z3-201..202`, `GATE-SWARM-527..532` |
+| **Domain 7B (`Gravitomagnetic` Kerr)** | Kerr ergosphere frame dragging | `shbt-swarm-bcr::gravitomagnetic`, `shbt-swarm-omega::kerr_dark_bridge` | `g_tt^int < 0`, Hawking `dA_H/dt >= 0`, Christodoulou ≤ 0.292893 *Mc*<sup>2</sup>, `P_jet^BZ == 0.0 W` (Tier-C `THM-OMEGA-08-EXT` promoted; Sgr A\* `4.154 × 10`<sup>6</sup> *M*<sub>☉</sub>) | `Z3-193..194`, `GATE-SWARM-515..516` |
+| **<b>`Dark-Sense`</b> (Adjoint Metrology)** | Inverse Fefferman–Graham 10-DOF | `shbt-swarm-bcr::dark_sense`, `shbt-swarm-aegis::layer4_retire` | 6-arm icosahedral ETF `G_decomp = diag(2, 4/5, ..., 4/5)`, round-trip `K_h = omega_KZ * L_base / c`, `N_q = 124 * g_sense * n_bar`, `|h_wake| <= 2.509 × 10`<sup>−172</sup>, Gundlach `kappa_1 = 0.150, K_p = 0.500` (`z_pole = 0.350`, `||Theta||_inf = 3.76 × 10`<sup>−20</sup>); `AEGIS` L4 TMSV retired (`0 W`) | `Z3-195..197`, `GATE-SWARM-517..521` |
+| **Domain 8A/8B/8C (`TopoSurgery`)** | Global topology, lapse bubbles & relief | `shbt-swarm-bcr::topo_surgery`, `shbt-swarm-aegis::layer6_bridge` | 8A unipotent surgery + sheaf `H^1 == 0`; 8B *C*<sup>2</sup> conformal compensator `R_trtr == 0`, 1 AU `LOGOS` closed vs Sgr A\* (`4.154 × 10`<sup>6</sup> *M*<sub>☉</sub>) Komar No-Go (`9.071 × 10`<sup>62</sup> W); 8C 2 *M*<sub>☉</sub> pre-Buchdahl `S_inst >= 276.31` vs post-horizon No-Go | `Z3-198..200`, `GATE-SWARM-522..526` |
+| **Unified 8-Domain Arbiter & ABI v20.0** | 9×9 (36-pair) arbitration & MMIO | `shbt-swarm-bcr::arbiter`, `shbt-swarm-mmio::abi_v20` | Exact 36-pair partition (`10 0 + 14 C + 7 FB + 5 M*`), 20 disjoint power-of-2 fault bits, Branch B2 `783,692,481 + 40 = 783,692,521` handles/cone (`620,692,278` banks) / B1 `738,771,612 + 40 = 738,771,652` (`kappa_GHY^B1 = 2.986758 × 10^11`), `1,280 B` master + `512 B` aperture `0x70011000` + `60,928 B` guard | `Z3-201..202`, `GATE-SWARM-527..532` |
 
 ---
 
@@ -2449,18 +2449,17 @@ cargo run --release -p shbt-swarm-cli --bin swarm-audit
 cargo run --release -p shbt-swarm-hil --bin swarm-audit -- --verify-all-gates --expect-pass 532
 ```
 
-### 5. Compile Master Technical Monograph (`swarm.pdf`) & Standalone Universal Superoperator Compendium (`docs/operators.pdf`)
+### 5. Compile Master Technical Monograph (`swarm.pdf`) & Standalone Universal Superoperator Compendium (`operators.pdf`)
+All raw LaTeX sources live strictly under `docs/` (`docs/main.tex` and `docs/operators.tex`), producing compiled root PDFs (`swarm.pdf` and `operators.pdf`, mirrored identically to `docs/swarm.pdf` and `docs/operators.pdf`):
 ```bash
 cp docs/main.tex docs/swarm.tex
-cd docs
-pdflatex -interaction=nonstopmode -halt-on-error -jobname=swarm main.tex
-pdflatex -interaction=nonstopmode -halt-on-error -jobname=swarm main.tex
-pdflatex -interaction=nonstopmode -halt-on-error -jobname=swarm main.tex
-cp swarm.pdf ../swarm.pdf
-cd ..
-cp operators.tex docs/operators.tex
-pdflatex -interaction=nonstopmode -halt-on-error -jobname=operators operators.tex
-pdflatex -interaction=nonstopmode -halt-on-error -jobname=operators operators.tex
-pdflatex -interaction=nonstopmode -halt-on-error -jobname=operators operators.tex
+TEXINPUTS=".:docs:" pdflatex -interaction=nonstopmode -halt-on-error -jobname=swarm docs/main.tex
+TEXINPUTS=".:docs:" pdflatex -interaction=nonstopmode -halt-on-error -jobname=swarm docs/main.tex
+TEXINPUTS=".:docs:" pdflatex -interaction=nonstopmode -halt-on-error -jobname=swarm docs/main.tex
+cp swarm.pdf docs/swarm.pdf
+
+TEXINPUTS=".:docs:" pdflatex -interaction=nonstopmode -halt-on-error -jobname=operators docs/operators.tex
+TEXINPUTS=".:docs:" pdflatex -interaction=nonstopmode -halt-on-error -jobname=operators docs/operators.tex
+TEXINPUTS=".:docs:" pdflatex -interaction=nonstopmode -halt-on-error -jobname=operators docs/operators.tex
 cp operators.pdf docs/operators.pdf
 ```
